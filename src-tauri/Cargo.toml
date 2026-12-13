@@ -1,6 +1,6 @@
 [package]
 name = "jafar"
-version = "0.1.0"
+version = "0.0.1"
 description = "Jafar — find the best SNIs for Xray VLESS REALITY"
 authors = ["Jafar Contributors"]
 edition = "2021"

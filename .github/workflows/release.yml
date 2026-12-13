@@ -1,4 +1,4 @@
-name: Release SNI Hunter
+name: Release Jafar
 
 on:
   push:
@@ -25,8 +25,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libsecret-1-dev
 
-      - name: Go probe unit tests
-        run: cd probe && go test -v ./...
+      - name: Go core & probe unit tests
+        run: |
+          (cd core && go test -race -v ./...)
+          (cd probe && go test -v ./...)
 
       - name: Frontend install & typecheck/build
         run: npm ci && npm run build
@@ -103,8 +105,13 @@ jobs:
           # TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
           tagName: v__VERSION__
-          releaseName: "SNI Hunter v__VERSION__"
-          releaseBody: "Cross-platform VLESS REALITY SNI scanner & recommender. Note: builds are unsigned unless signing secrets are configured."
-          releaseDraft: true
-          prerelease: false
+          releaseName: "Jafar v__VERSION__"
+          releaseBody: |
+            ## Jafar v__VERSION__ — Sees Every SNI
+
+            Cross-platform VLESS REALITY SNI scanner for Iran (Desktop app, Web UI, NX Panel & Hashem addon).
+
+            > **Note:** Pre-release builds are unsigned. On macOS run `xattr -cr "/Applications/Jafar.app"` if Gatekeeper blocks it; on Windows click **More info → Run anyway**.
+          releaseDraft: false
+          prerelease: true
           args: ${{ matrix.args }}

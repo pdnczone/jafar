@@ -1,77 +1,109 @@
-# SNI Hunter
+<p align="center">
+  <img src="assets/brand/jafar-wordmark.svg" alt="Jafar — Sees Every SNI" width="420" />
+</p>
 
-Cross-platform desktop app (macOS & Windows first, Linux supported) for discovering, testing, and ranking the best SNI / `dest` candidates for an Xray **VLESS REALITY** inbound.
+<p align="center">
+  <strong>Find the best SNI for your VLESS REALITY setup — tested live from your own servers inside Iran, through the filter, to your servers abroad.</strong>
+</p>
 
-## Architecture & Highlights
-- **Desktop Shell & Backend (`src-tauri/`)**: Tauri 2 (Rust)
-  - Pure-Rust SSH & SFTP (`russh` + `russh-sftp`) with **TOFU host-key verification** (displays SHA-256 fingerprint on first connect, stores it in SQLite, and warns loudly if it ever changes).
-  - **OS Keychain** (`keyring`): SSH passwords and private-key passphrases are stored in macOS Keychain / Windows Credential Manager — never in plain text or SQLite.
-  - **Offline ASN/GeoIP (`src-tauri/resources/asn/ip2asn-v4-u32.tsv.gz`)**: Bundled CC0 `iptoasn` IPv4 database loaded into memory for microsecond ASN/country/CDN detection, with optional API fallback.
-  - **SQLite (`rusqlite`)**: Versioned schema for servers, curated + custom SNI library, scan runs, per-SNI results, and settings.
-- **Scoring Engine (Single Shared Go Core — `probe/internal/scoring`)**: Hard REALITY disqualifiers (TLS 1.3 + X25519 + ALPN `h2` + valid cert + SAN match + reachable), configurable 6-factor weighted scoring, and Top 10 one-line reasons live in Go so both the Tauri desktop app and the upcoming NX Panel Addon share one source of truth.
-- **Transport-Agnostic Frontend (`src/lib/client/`)**: All React screens talk to a `SniHunterClient` interface backed by Tauri IPC (`tauriClient`), HTTP REST + SSE (`httpClient` via `npm run build:web`), or in-memory browser preview (`previewClient`).
-- **NX Panel Addon (`addon/`, Milestone M6)**: Reserved build target for a standalone Go server embedding the `dist-web/` React bundle, sharing `probe/internal/...`, using its own SQLite DB, and talking to NX Panel via API token + webhook.
-  - **In-App Scheduler**: Background periodic re-scans (Off / 1h / 6h / 24h) while the app is open, building historical stability trends.
-- **Remote & Local Probe Agent (`probe/`)**: Go (`CGO_ENABLED=0`) static binaries for `linux/amd64`, `linux/arm64`, and native host OS (`sni-probe-local`)
-  - **uTLS Chrome Fingerprint (`refraction-networking/utls`)**: Uses `utls.HelloChrome_Auto` for the REALITY path test so DPI observes the exact same ClientHello as real REALITY clients (`fp=chrome`).
-  - **Foreign Responder Modes**:
-    1. `temp_responder`: Automatically starts a temporary TLS 1.3 responder on the Foreign VPS (default `:443` or custom port), generates an ephemeral cert matching the requested SNI, and streams 512 KB of test payload to measure throughput & DPI throttling — then auto-stops when the scan ends.
-    2. `existing_xray`: Sends uTLS Chrome ClientHellos directly to an existing Xray REALITY inbound on `:443`.
-  - **Local PC Mode**: Runs the native `sni-probe-local` binary directly from your home/mobile ISP in Iran and displays **Iran VPS vs Local PC** results side by side.
-  - **Discover Mode**: Runs on the **Foreign VPS** with rate limiting to scan the foreign server's `/24` (or custom CIDR) for TLS 1.3 + `h2` neighbors and harvest their certificate SANs.
-- **Frontend (`src/`)**: React + TypeScript + Vite + TailwindCSS + shadcn/ui + Framer Motion + Recharts + `i18next` (full **English LTR** & **Persian RTL** with offline-bundled **Vazirmatn** font, Dark & Light themes).
+<p align="center">
+  <a href="https://github.com/pdnczone/jafar/releases"><img src="https://img.shields.io/github/v/release/pdnczone/jafar?include_prereleases&style=flat-square&color=3DDC97&labelColor=111317" alt="Release" /></a>
+  <a href="https://github.com/pdnczone/jafar/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/pdnczone/jafar/release.yml?style=flat-square&label=build&labelColor=111317" alt="Build Status" /></a>
+  <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-181B20?style=flat-square&labelColor=111317" alt="Platforms" />
+  <img src="https://img.shields.io/badge/i18n-English%20%7C%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-181B20?style=flat-square&labelColor=111317" alt="Languages" />
+</p>
 
 ---
 
-## Local Development & Build Steps
+## What is Jafar?
+
+Jafar finds the best SNI / `dest` candidates for **Xray VLESS REALITY**. Instead of guessing from stale lists on the internet, Jafar tests hundreds of domains from your own Iran servers (and your local PC side by side), across the filter wall, to your foreign servers — showing which ones pass cleanly, which get reset, and which are throttled. Then you copy the winner into your config with one click.
+
+<div dir="rtl" align="right">
+
+### جعفر چیست؟
+
+جعفر بهترین SNI را برای کانفیگ **VLESS REALITY** پیدا می‌کند. صدها دامنه را از سرورهای خودت داخل ایران (و هم‌زمان از اینترنت سیستم خودت)، از پشت فیلتر، تا سرورهای خارجت تست می‌کند و نشان می‌دهد کدام رد می‌شود، کدام ریست می‌خورد و کدام کند است. بعد بهترینش را با یک کلیک در کانفیگت کپی می‌کنی.
+
+</div>
+
+---
+
+## Highlights
+
+- **Zero-Thinking Flow**: Visual network map (`Your PC` & `Iran servers` → `Filter wall` → `Foreign servers` → `SNI site`) with live packet flow, clear **A / B / C / F** grades, and one-click copy (`SNI`, `realitySettings`, `serverNames + dest`, or full VLESS REALITY inbound JSON).
+- **Multi-Server & Per-Pair Matrix**: Test any number of Iran and foreign servers together; inspect per-pair pass/fail dot matrices and Iran VPS vs Local PC results side by side.
+- **Real uTLS Chrome Fingerprint**: Uses `refraction-networking/utls` (`HelloChrome_Auto`) so DPI sees the exact same ClientHello as real REALITY clients (`fp=chrome`).
+- **Temporary Responder & Existing Xray Modes**: Automatically spins up a short-lived TLS 1.3 responder on a free port on your foreign server (measuring throughput & DPI throttling) and tears it down when done — or probes your existing Xray REALITY inbound directly.
+- **Security First**: Pure-Rust SSH/SFTP (`russh`) with **TOFU host-key verification** (SHA-256 fingerprint + loud warning if a host key ever changes), OS Keychain secret storage, and offline CC0 `iptoasn` GeoIP/ASN database.
+- **Panel Ecosystem**:
+  - **Hashem Panel Addon**: Automatic fleet & tunnel mirroring (central + standalone Peer Link), Ed25519 single sign-on, SSH-free node-channel probes with CPU/Autopilot guards, and confirmed Xray Reality SNI apply with foreign-side pre-check and 45-second automatic rollback.
+  - **NX Panel Mode**: Automatic Iran/Abroad topology classification (`core/nxclassify`) with reverse/direct tunnel awareness.
+- **Bilingual & Accessible**: Full **English (LTR)** and **Persian / فارسی (RTL)** with bundled Geist & Vazirmatn fonts, Dark & Light themes (WCAG AA contrast), and responsive desktop/mobile layouts.
+
+---
+
+## Download & Test (`v0.0.1`)
+
+Grab the latest pre-release installer for your platform from the [Releases page](https://github.com/pdnczone/jafar/releases):
+
+| Platform | Artifact | Notes |
+| --- | --- | --- |
+| **macOS (Apple Silicon / Intel)** | `.dmg` | Unsigned pre-release: if Gatekeeper warns, run `xattr -cr "/Applications/Jafar.app"` |
+| **Windows (x64)** | `.msi` / `.exe` | Unsigned pre-release: click **More info → Run anyway** |
+| **Linux (x64)** | `.AppImage` / `.deb` | `chmod +x Jafar_*.AppImage && ./Jafar_*.AppImage` |
+
+---
+
+## Architecture
+
+```text
+├── src/            React + TypeScript + Vite + Tailwind CSS + Framer Motion (EN/FA, Dark/Light)
+├── src-tauri/      Tauri 2 (Rust) desktop shell, russh/TOFU, Keychain, SQLite, offline ASN DB
+├── probe/          Go static probe & ephemeral REALITY responder (linux/amd64, linux/arm64, host)
+├── core/           Shared Go packages: Hashem fleet/SSE/SSO mirror & NX topology classifier
+└── assets/brand/   Official Jafar SVG icon & wordmark
+```
+
+---
+
+## Local Development
 
 ### Prerequisites
 - **Node.js** 20+ & `npm`
-- **Rust** (`rustup`, `cargo`, `rustc`)
 - **Go** 1.24+
+- **Rust** (`rustup`, `cargo`) — required for Tauri desktop builds
 
-### 1. Build Go `sni-probe` binaries (linux/amd64, linux/arm64, and host local)
+### Quick Start
 ```bash
+# 1. Build Go probe binaries
 ./probe/scripts/build-probes.sh
-```
 
-### 2. Install frontend dependencies & run in dev mode
-```bash
+# 2. Install frontend dependencies
 npm install
 
-# Run full Tauri desktop app (starts Vite + Rust backend)
-npm run tauri dev
-
-# Or run frontend-only browser preview on http://127.0.0.1:1420
+# 3. Run in browser preview (http://127.0.0.1:1420)
 npm run dev
+
+# Or run the full Tauri desktop app
+npm run tauri dev
 ```
 
-### 3. Run all unit tests
+### Tests & Production Build
 ```bash
-# Go probe & uTLS responder loopback tests
-cd probe && go test -v ./...
+# Go core & probe tests
+(cd core && go test -race -v ./...)
+(cd probe && go test -v ./...)
 
-# Rust scoring, JSONL parser, offline ASN DB, and SQLite tests
-cd src-tauri && cargo test
+# Rust backend tests
+(cd src-tauri && cargo test)
 
-# Frontend TypeScript check & production build
+# Frontend typecheck & production bundle
 npm run build
-```
-
-### 4. Build native desktop installers locally
-```bash
-npm run tauri build
 ```
 
 ---
 
-## Code Signing & Notarization (macOS & Windows)
-
-By default, `.github/workflows/release.yml` ships **unsigned** installers (`.dmg`, `.msi`, `.exe`, `.AppImage`) so anyone can build and test immediately.
-
-- **Running unsigned builds**:
-  - **macOS**: Right-click `SNI Hunter.app` → Open, or run `xattr -cr "/Applications/SNI Hunter.app"` if Gatekeeper blocks the unsigned binary.
-  - **Windows**: Click **More info → Run anyway** on the SmartScreen prompt.
-- **Enabling official signing in GitHub Actions**:
-  - **macOS (Apple Developer ID + Notarization)**: Add `APPLE_CERTIFICATE` (base64 `.p12`), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (app-specific password), and `APPLE_TEAM_ID` to GitHub Repository Secrets, then uncomment the macOS signing env block in `.github/workflows/release.yml`.
-  - **Windows (Authenticode)**: Obtain an EV/OV code signing certificate (or Azure Trusted Signing), configure `tauri.conf.json` `bundle.windows.certificateThumbprint` / `signCommand`, and add the signing secret to GitHub Actions.
+<p align="center">
+  <img src="assets/brand/jafar-icon.svg" alt="Jafar" width="22" valign="middle" /> &nbsp;<strong>DNC made this</strong>
+</p>
