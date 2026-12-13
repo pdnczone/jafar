@@ -17,7 +17,7 @@ jobs:
           node-version: 20
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version: "1.26"
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install Linux Tauri system deps
@@ -25,13 +25,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libsecret-1-dev
 
-      - name: Go core & probe unit tests
+      - name: Go core, probe & NX addon unit tests + manifest check
         run: |
           (cd core && go test -race -v ./...)
           (cd probe && go test -v ./...)
+          (cd addon && go test -race -v ./... && go run github.com/nx-panel/addon-kit/cmd/nx-addon check ../nx-addon.json)
 
-      - name: Frontend install & typecheck/build
-        run: npm ci && npm run build
+      - name: Frontend install, Hashem parity test & build
+        run: npm ci && npm run test:parity && npm run build && npm run build:web
 
       - name: Rust backend unit tests
         run: cd src-tauri && cargo test
@@ -79,7 +80,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version: "1.26"
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -130,9 +131,9 @@ jobs:
 
             Cross-platform VLESS REALITY SNI scanner for Iran (Desktop app, Web UI, NX Panel & Hashem addon).
 
-            > **Unsigned pre-release:** On macOS run `xattr -dr com.apple.quarantine /Applications/Jafar.app`; on Windows click **More info → Run anyway**.
+            > **Unsigned builds:** On macOS run `xattr -dr com.apple.quarantine /Applications/Jafar.app`; on Windows click **More info → Run anyway**.
           releaseDraft: false
-          prerelease: true
+          prerelease: false
           args: ${{ matrix.args }}
 
       - name: Verify bundled app & sni-probe-local architectures match (macOS)
@@ -208,3 +209,54 @@ jobs:
           if ($p.HasExited) { throw "FAIL: Windows Jafar exited with code $($p.ExitCode) before 15s!" }
           Stop-Process -Id $p.Id -Force
           Write-Host "PASS: Windows Jafar stayed running for 15s"
+
+  build-server-and-addons:
+    name: Build Linux Server, Hashem Bundles, NX Addon & Checksums
+    needs: [test, build-installers]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Build web UI
+        run: npm ci && npm run build:web
+
+      - name: Build Linux server, NX addon, and Hashem bundles (amd64 + arm64)
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          mkdir -p release-assets
+          for ARCH in amd64 arm64; do
+            (cd core && CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -ldflags="-s -w" -o "../release-assets/jafar-server-linux-${ARCH}" ./cmd/jafar-server)
+            (cd addon && CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -ldflags="-s -w" -o "../release-assets/jafar-addon-linux-${ARCH}" .)
+            chmod +x scripts/build-hashem-bundle.sh
+          done
+          ./scripts/build-hashem-bundle.sh "$VER"
+          cp dist-bundles/jafar-bundle-v"${VER}"-linux-*.tar.gz release-assets/
+          cp nx-addon.json deploy/compose.yml install.sh release-assets/
+          cp src-tauri/resources/sni-db.json src-tauri/resources/sni-db.sha256 release-assets/
+          (cd release-assets && sha256sum * > SHA256SUMS)
+          cat release-assets/SHA256SUMS
+
+      - name: Upload server, addon & bundle assets to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" release-assets/* --clobber
+
+      - name: Build & push NX addon Docker image (ghcr.io)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -f deploy/Dockerfile -t "ghcr.io/pdnczone/jafar-addon:${VER}" -t "ghcr.io/pdnczone/jafar-addon:latest" .
+          docker push "ghcr.io/pdnczone/jafar-addon:${VER}"
+          docker push "ghcr.io/pdnczone/jafar-addon:latest"

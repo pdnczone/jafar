@@ -93,7 +93,17 @@ On Windows, choose **More info → Run anyway**.
 
 ### Inside Hashem
 
-Open **Jafar** in Hashem's menu and press **Install**. Your Hashem servers and tunnels appear in Jafar without any setup, and you open it from Hashem without a second login.
+Open **Jafar** in Hashem's menu and press **Install**. Your Hashem servers and tunnels appear in Jafar without any setup, and you open it from Hashem without a second login. You can also connect the Jafar desktop app to Hashem via **Settings → Connected apps** for full remote control of your fleet.
+
+### NX Panel addon
+
+Install from the NX Panel addon directory (slug `jafar`), or run:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/pdnczone/jafar/main/install.sh) --method script
+```
+
+Use `--method docker` for the Docker Compose deployment (`deploy/compose.yml`, image `ghcr.io/pdnczone/jafar-addon`). Jafar auto-detects your Iran/Abroad nodes and tunnel direction, and applies winning SNIs with diff preview and Undo.
 
 ## Features
 
