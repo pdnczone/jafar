@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="228" fill="#0B0C0E"/>
+  <rect x="1.5" y="1.5" width="1021" height="1021" rx="226.5" fill="none" stroke="#22262D" stroke-width="3"/>
+  <g transform="translate(0,-28)">
+  <!-- lenses: concentric rings = thick glass + signal -->
+  <circle cx="330" cy="540" r="158" fill="#111317"/>
+  <circle cx="694" cy="540" r="158" fill="#111317"/>
+  <g fill="none" stroke="#3DDC97" stroke-width="6">
+    <circle cx="330" cy="540" r="128" opacity=".22"/><circle cx="330" cy="540" r="100" opacity=".35"/>
+    <circle cx="330" cy="540" r="74" opacity=".5"/><circle cx="330" cy="540" r="50" opacity=".7"/>
+    <circle cx="694" cy="540" r="128" opacity=".22"/><circle cx="694" cy="540" r="100" opacity=".35"/>
+    <circle cx="694" cy="540" r="74" opacity=".5"/><circle cx="694" cy="540" r="50" opacity=".7"/>
+  </g>
+  <!-- magnified eyes -->
+  <circle cx="348" cy="548" r="30" fill="#3DDC97"/><circle cx="712" cy="548" r="30" fill="#3DDC97"/>
+  <circle cx="358" cy="538" r="9" fill="#0B0C0E"/><circle cx="722" cy="538" r="9" fill="#0B0C0E"/>
+  <!-- thick frame -->
+  <g fill="none" stroke="#ECECEA" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="330" cy="540" r="158"/><circle cx="694" cy="540" r="158"/>
+    <path d="M470 500 Q512 462 554 500"/><path d="M174 510 L112 474"/><path d="M850 510 L912 474"/>
+  </g>
+  <!-- glints -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity=".85">
+    <path d="M232 470 A118 118 0 0 1 286 420"/><path d="M596 470 A118 118 0 0 1 650 420"/>
+  </g>
+  </g>
+</svg>

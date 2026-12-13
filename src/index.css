@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #FAFAF9;
+    --surface: #FFFFFF;
+    --raised: #F2F2F0;
+    --border: #E5E5E2;
+    --text: #111317;
+    --muted: #6B7078;
+
+    --accent: #3DDC97;
+    --accent-text: #0B7A54;
+    --accent-fg: #0B0C0E;
+
+    --ok: #3DDC97;
+    --ok-text: #0B7A54;
+    --ok-soft: #6EE0AE;
+    --ok-soft-text: #1B7F58;
+    --warn: #E8B04B;
+    --warn-text: #8A5A00;
+    --fail: #E5484D;
+    --fail-text: #C4262B;
+    --neutral: #8B9099;
+
+    --zone-iran: #FAFAF9;
+    --zone-abroad: #ECECE7;
+    --wall-fill: #E0E0DA;
+    --wall-fill-alt: #D2D2CA;
+    --wall-stroke: #6B7078;
+    --line-active: #0B7A54;
+    --line-idle: #8B9099;
+
+    --radius-control: 6px;
+    --radius-panel: 8px;
+  }
+
+  .dark {
+    --bg: #0B0C0E;
+    --surface: #111317;
+    --raised: #181B20;
+    --border: #22262D;
+    --text: #ECECEA;
+    --muted: #8B9099;
+
+    --accent: #3DDC97;
+    --accent-text: #3DDC97;
+    --accent-fg: #0B0C0E;
+
+    --ok: #3DDC97;
+    --ok-text: #3DDC97;
+    --ok-soft: #86E8BE;
+    --ok-soft-text: #86E8BE;
+    --warn: #E8B04B;
+    --warn-text: #E8B04B;
+    --fail: #E5484D;
+    --fail-text: #E5484D;
+    --neutral: #8B9099;
+
+    --zone-iran: #0B0C0E;
+    --zone-abroad: #12151B;
+    --wall-fill: #1A1E26;
+    --wall-fill-alt: #232833;
+    --wall-stroke: #404754;
+    --line-active: #3DDC97;
+    --line-idle: #383F4B;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Geist Sans", Vazirmatn, system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html[dir="rtl"] body {
+    font-family: Vazirmatn, "Geist Sans", system-ui, sans-serif;
+  }
+
+  .font-mono,
+  code,
+  pre {
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signal Lab subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Logo micro-motion (disabled under prefers-reduced-motion) */
+@keyframes jafar-pupil-scan {
+  0%, 100% {
+    transform: translateX(-22px);
+  }
+  50% {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes jafar-ring-pulse {
+  0% {
+    stroke-width: 6px;
+    opacity: 0.8;
+  }
+  45% {
+    stroke-width: 14px;
+    opacity: 1;
+  }
+  100% {
+    stroke-width: 6px;
+    opacity: 1;
+  }
+}
+
+.jafar-pupil-scanning {
+  animation: jafar-pupil-scan 2.4s ease-in-out infinite;
+}
+
+.jafar-ring-pulsing {
+  animation: jafar-ring-pulse 720ms ease-out 1;
+}
+
+@keyframes jafar-flow-dash {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.jafar-flow-line {
+  animation: jafar-flow-dash 1.1s linear infinite;
+}
+
+@keyframes jafar-slot-pulse {
+  0%, 100% {
+    stroke-opacity: 0.45;
+  }
+  50% {
+    stroke-opacity: 1;
+  }
+}
+
+.jafar-slot-pulse-1 {
+  animation: jafar-slot-pulse 2.4s ease-in-out infinite;
+}
+
+.jafar-slot-pulse-2 {
+  animation: jafar-slot-pulse 2.4s ease-in-out 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jafar-pupil-scanning,
+  .jafar-ring-pulsing,
+  .jafar-flow-line,
+  .jafar-slot-pulse-1,
+  .jafar-slot-pulse-2 {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

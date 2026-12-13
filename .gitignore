@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-web/
+src-tauri/target/
+src-tauri/gen/schemas/
+.DS_Store
+.env
+.env.*
+.agent/
+*.db
+*.db-wal
+*.db-shm
