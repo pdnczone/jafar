@@ -4,10 +4,13 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Columns3,
+  Download,
   History as HistoryIcon,
   LayoutList,
   Play,
   Search,
+  SlidersHorizontal,
   Table2,
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -48,6 +51,18 @@ export function ResultsPage({
   const [error, setError] = useState<string | null>(null);
 
   const [viewMode, setViewMode] = useState<ResultsViewMode>(initialView);
+  const [advancedMode, setAdvancedMode] = useState(false);
+  const [colPickerOpen, setColPickerOpen] = useState(false);
+  const [visibleCols, setVisibleCols] = useState<Record<string, boolean>>({
+    score: true,
+    tls: true,
+    cert: true,
+    http: true,
+    asn: true,
+    dpi: true,
+    reality: true,
+    latency: true,
+  });
   const [comparePrev, setComparePrev] = useState(false);
   const [gradeFilter, setGradeFilter] = useState<GradeLetter | "ALL">("ALL");
   const [query, setQuery] = useState("");
@@ -178,6 +193,85 @@ export function ResultsPage({
     }
   };
 
+  const toggleCol = (key: string) => {
+    setVisibleCols((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const exportScan = (fmt: "json" | "csv") => {
+    const rows = filteredRows;
+    let content = "";
+    let mime = "application/json";
+    if (fmt === "json") {
+      content = JSON.stringify(rows, null, 2);
+    } else {
+      mime = "text/csv;charset=utf-8";
+      const header = [
+        "domain",
+        "grade",
+        "score",
+        "eligible",
+        "dpi_status",
+        "reality_success_rate",
+        "reality_avg_ms",
+        "reality_throughput_kbps",
+        "tcp_min_ms",
+        "tcp_avg_ms",
+        "tcp_jitter_ms",
+        "tls_version",
+        "tls_key_exchange",
+        "tls_alpn",
+        "cert_valid",
+        "ocsp_stapling",
+        "http_status",
+        "asn",
+        "asn_org",
+        "country",
+        "is_cdn",
+        "resolved_ips",
+      ].join(",");
+      const esc = (v: unknown) => {
+        const s = v == null ? "" : String(v);
+        return s.includes(",") || s.includes('"') ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = rows.map((r) =>
+        [
+          r.domain,
+          getGradeInfo(r).letter,
+          r.score.toFixed(1),
+          r.eligible,
+          r.dpiStatus ?? "",
+          r.realitySuccessRate != null ? Math.round(r.realitySuccessRate * 100) + "%" : "",
+          r.realityAvgMs ?? "",
+          r.realityThroughputKbps ?? "",
+          r.tcpMinMs ?? "",
+          r.tcpAvgMs ?? "",
+          r.tcpJitterMs ?? "",
+          r.tlsVersion ?? "",
+          r.tlsKeyExchange ?? "",
+          r.tlsAlpn ?? "",
+          r.certValid,
+          r.ocspStapling,
+          r.httpStatus ?? "",
+          r.asn ?? "",
+          r.asnOrg ?? "",
+          r.country ?? "",
+          r.isCdn,
+          r.resolvedIps.join(";"),
+        ]
+          .map(esc)
+          .join(",")
+      );
+      content = [header, ...lines].join("\n");
+    }
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `jafar-scan-${selectedScanId.slice(0, 8) || "results"}.${fmt}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const renderSortIcon = (field: SortField) =>
     sortField !== field ? (
       <ArrowUpDown className="h-3 w-3 text-muted/60" strokeWidth={1.5} />
@@ -228,7 +322,7 @@ export function ResultsPage({
                 >
                   {scans.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.startedAt.slice(0, 16).replace("T", " ")} · 5 servers · {s.totalTargets} SNIs
+                      {s.startedAt.slice(0, 16).replace("T", " ")} · {servers.length || 1} {servers.length === 1 ? "server" : "servers"} · {s.totalTargets} SNIs
                     </option>
                   ))}
                 </select>
@@ -249,8 +343,88 @@ export function ResultsPage({
               </button>
             </div>
 
-            {/* View switcher: List | Detailed | History */}
-            <div className="inline-flex rounded-[6px] border border-border bg-surface p-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Advanced toggle */}
+              <button
+                type="button"
+                onClick={() => {
+                  setAdvancedMode((prev) => {
+                    const next = !prev;
+                    if (next) setViewMode("table");
+                    return next;
+                  });
+                }}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-2.5 text-[12px] font-medium transition-colors",
+                  advancedMode
+                    ? "border-accent bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-accent-text"
+                    : "border-border bg-surface text-muted hover:text-text"
+                )}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Advanced</span>
+              </button>
+
+              {advancedMode && (
+                <>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setColPickerOpen((o) => !o)}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-surface px-2.5 text-[12px] font-medium text-muted hover:text-text"
+                    >
+                      <Columns3 className="h-3.5 w-3.5" />
+                      <span>Columns</span>
+                    </button>
+                    {colPickerOpen && (
+                      <div className="absolute end-0 top-9 z-30 w-44 rounded-[8px] border border-border bg-surface p-2 shadow-xl">
+                        {[
+                          ["score", "Score"],
+                          ["tls", "TLS / X25519 / ALPN"],
+                          ["cert", "Cert / OCSP"],
+                          ["http", "HTTP"],
+                          ["asn", "ASN / Org / CDN"],
+                          ["dpi", "DPI Status"],
+                          ["reality", "REALITY"],
+                          ["latency", "TCP Latency"],
+                        ].map(([k, label]) => (
+                          <label
+                            key={k}
+                            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1 text-[12px] text-text hover:bg-raised"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={!!visibleCols[k]}
+                              onChange={() => toggleCol(k)}
+                              className="accent-[var(--accent)]"
+                            />
+                            <span>{label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => exportScan("json")}
+                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 text-[12px] font-medium text-muted hover:text-text"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>JSON</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => exportScan("csv")}
+                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 text-[12px] font-medium text-muted hover:text-text"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>CSV</span>
+                  </button>
+                </>
+              )}
+
+              {/* View switcher: List | Detailed | History */}
+              <div className="inline-flex rounded-[6px] border border-border bg-surface p-0.5">
               {(
                 [
                   { id: "list", label: "List", icon: LayoutList },
@@ -276,6 +450,7 @@ export function ResultsPage({
                   </button>
                 );
               })}
+              </div>
             </div>
           </div>
 
@@ -354,66 +529,141 @@ export function ResultsPage({
               />
             </div>
           ) : viewMode === "table" ? (
-            <table className="w-full border-collapse text-start">
-              <thead className="sticky top-0 z-10 border-b border-border bg-surface text-[12px] font-medium text-muted">
-                <tr className="h-8">
-                  <th className="ps-5 pe-3 text-start font-medium">
-                    <button type="button" onClick={() => toggleSort("domain")} className="inline-flex items-center gap-1 hover:text-text">
-                      {t("results.colDomain")} {renderSortIcon("domain")}
-                    </button>
-                  </th>
-                  <th className="px-3 text-start font-medium">Grade</th>
-                  <th className="px-3 text-start font-medium">{t("results.colSignal")}</th>
-                  <th className="px-3 text-end font-medium">
-                    <button type="button" onClick={() => toggleSort("reality")} className="inline-flex items-center gap-1 hover:text-text">
-                      {t("results.colReality")} {renderSortIcon("reality")}
-                    </button>
-                  </th>
-                  <th className="ps-3 pe-5 text-end font-medium">
-                    <button type="button" onClick={() => toggleSort("latency")} className="inline-flex items-center gap-1 hover:text-text">
-                      {t("results.colLatency")} {renderSortIcon("latency")}
-                    </button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border text-[13px]">
-                {filteredRows.map((row) => (
-                  <tr
-                    key={row.id}
-                    onClick={() => setSelectedDomain(row.domain)}
-                    className={cn(
-                      "h-9 cursor-pointer transition-colors",
-                      row.domain === selectedDomain ? "bg-raised" : "bg-bg hover:bg-surface"
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-start">
+                <thead className="sticky top-0 z-10 border-b border-border bg-surface text-[12px] font-medium text-muted">
+                  <tr className="h-8">
+                    <th className="ps-5 pe-3 text-start font-medium">
+                      <button type="button" onClick={() => toggleSort("domain")} className="inline-flex items-center gap-1 hover:text-text">
+                        {t("results.colDomain")} {renderSortIcon("domain")}
+                      </button>
+                    </th>
+                    <th className="px-3 text-start font-medium">Grade</th>
+                    {advancedMode && visibleCols.score && (
+                      <th className="px-3 text-end font-medium">
+                        <button type="button" onClick={() => toggleSort("score")} className="inline-flex items-center gap-1 hover:text-text">
+                          Score {renderSortIcon("score")}
+                        </button>
+                      </th>
                     )}
-                  >
-                    <td className="ps-5 pe-3">
-                      <bdi dir="ltr" className={cn("font-mono", !row.eligible && "text-muted line-through")}>
-                        {row.domain}
-                      </bdi>
-                    </td>
-                    <td className="px-3">
-                      <GradeBadge grade={getGradeInfo(row)} size="sm" />
-                    </td>
-                    <td className="px-3">
-                      <SignalStrip attempts={deriveAttempts(row)} />
-                    </td>
-                    <td className="px-3 text-end">
-                      <bdi dir="ltr" className="font-mono text-[12px] tabular-nums">
-                        {row.realitySuccessRate != null ? `${Math.round(row.realitySuccessRate * 100)}%` : "—"}
-                      </bdi>
-                    </td>
-                    <td className="ps-3 pe-5 text-end">
-                      <div dir="ltr" className="inline-flex items-center gap-2">
-                        <LatencySparkline values={row.latencySeries} />
-                        <span className="w-[46px] text-end font-mono text-[12px] tabular-nums">
-                          {row.tcpAvgMs != null ? `${Math.round(row.tcpAvgMs)} ms` : "—"}
-                        </span>
-                      </div>
-                    </td>
+                    <th className="px-3 text-start font-medium">{t("results.colSignal")}</th>
+                    {advancedMode && visibleCols.tls && (
+                      <th className="px-3 text-start font-medium">TLS / KX / ALPN</th>
+                    )}
+                    {advancedMode && visibleCols.cert && (
+                      <th className="px-3 text-start font-medium">Cert / OCSP</th>
+                    )}
+                    {advancedMode && visibleCols.http && (
+                      <th className="px-3 text-end font-medium">HTTP</th>
+                    )}
+                    {advancedMode && visibleCols.asn && (
+                      <th className="px-3 text-start font-medium">ASN / Org</th>
+                    )}
+                    {advancedMode && visibleCols.dpi && (
+                      <th className="px-3 text-start font-medium">DPI</th>
+                    )}
+                    {(!advancedMode || visibleCols.reality) && (
+                      <th className="px-3 text-end font-medium">
+                        <button type="button" onClick={() => toggleSort("reality")} className="inline-flex items-center gap-1 hover:text-text">
+                          {t("results.colReality")} {renderSortIcon("reality")}
+                        </button>
+                      </th>
+                    )}
+                    {(!advancedMode || visibleCols.latency) && (
+                      <th className="ps-3 pe-5 text-end font-medium">
+                        <button type="button" onClick={() => toggleSort("latency")} className="inline-flex items-center gap-1 hover:text-text">
+                          {t("results.colLatency")} {renderSortIcon("latency")}
+                        </button>
+                      </th>
+                    )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border text-[13px]">
+                  {filteredRows.map((row) => (
+                    <tr
+                      key={row.id}
+                      onClick={() => setSelectedDomain(row.domain)}
+                      className={cn(
+                        "h-9 cursor-pointer transition-colors",
+                        row.domain === selectedDomain ? "bg-raised" : "bg-bg hover:bg-surface"
+                      )}
+                    >
+                      <td className="ps-5 pe-3">
+                        <bdi dir="ltr" className={cn("font-mono", !row.eligible && "text-muted line-through")}>
+                          {row.domain}
+                        </bdi>
+                      </td>
+                      <td className="px-3">
+                        <GradeBadge grade={getGradeInfo(row)} size="sm" />
+                      </td>
+                      {advancedMode && visibleCols.score && (
+                        <td className="px-3 text-end">
+                          <bdi dir="ltr" className="font-mono text-[12px] tabular-nums text-text">
+                            {row.score.toFixed(1)}
+                          </bdi>
+                        </td>
+                      )}
+                      <td className="px-3">
+                        <SignalStrip attempts={deriveAttempts(row)} />
+                      </td>
+                      {advancedMode && visibleCols.tls && (
+                        <td className="px-3">
+                          <bdi dir="ltr" className="whitespace-nowrap font-mono text-[11.5px] text-muted">
+                            {row.tlsVersion ?? "—"} · {row.tlsKeyExchange ?? "—"} · {row.tlsAlpn ?? "—"}
+                          </bdi>
+                        </td>
+                      )}
+                      {advancedMode && visibleCols.cert && (
+                        <td className="px-3">
+                          <bdi dir="ltr" className="whitespace-nowrap font-mono text-[11.5px] text-muted">
+                            {row.certValid && row.certSanMatch ? "OK" : "Bad"} · {row.ocspStapling ? "OCSP" : "—"}
+                          </bdi>
+                        </td>
+                      )}
+                      {advancedMode && visibleCols.http && (
+                        <td className="px-3 text-end">
+                          <bdi dir="ltr" className="font-mono text-[11.5px] text-muted tabular-nums">
+                            {row.httpStatus ?? "—"}
+                            {row.httpRedirectCrossDomain ? " ↗" : ""}
+                          </bdi>
+                        </td>
+                      )}
+                      {advancedMode && visibleCols.asn && (
+                        <td className="px-3">
+                          <bdi dir="ltr" className="block max-w-[160px] truncate font-mono text-[11.5px] text-muted">
+                            {row.asn ? `AS${row.asn}` : "—"} {row.asnOrg ?? ""} {row.isCdn ? "(CDN)" : ""}
+                          </bdi>
+                        </td>
+                      )}
+                      {advancedMode && visibleCols.dpi && (
+                        <td className="px-3">
+                          <bdi dir="ltr" className="font-mono text-[11.5px] uppercase text-muted">
+                            {row.dpiStatus ?? "—"}
+                          </bdi>
+                        </td>
+                      )}
+                      {(!advancedMode || visibleCols.reality) && (
+                        <td className="px-3 text-end">
+                          <bdi dir="ltr" className="font-mono text-[12px] tabular-nums">
+                            {row.realitySuccessRate != null ? `${Math.round(row.realitySuccessRate * 100)}%` : "—"}
+                          </bdi>
+                        </td>
+                      )}
+                      {(!advancedMode || visibleCols.latency) && (
+                        <td className="ps-3 pe-5 text-end">
+                          <div dir="ltr" className="inline-flex items-center gap-2">
+                            <LatencySparkline values={row.latencySeries} />
+                            <span className="w-[56px] text-end font-mono text-[12px] tabular-nums">
+                              {row.tcpAvgMs != null ? `${Math.round(row.tcpAvgMs)} ms` : "—"}
+                            </span>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             /* History Tab: per-SNI stability sparklines & grade changes over last N runs */
             <div className="space-y-3 p-5">
@@ -485,6 +735,8 @@ export function ResultsPage({
         <SniDetailPanel
           primary={selectedPrimary}
           localResult={selectedLocal}
+          advanced={advancedMode}
+          onToggleAdvanced={() => setAdvancedMode((v) => !v)}
           onClose={() => setSelectedDomain(null)}
         />
       )}

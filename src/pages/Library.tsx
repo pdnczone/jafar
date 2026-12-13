@@ -11,12 +11,14 @@ import {
   MoreHorizontal,
   Play,
   Plus,
+  RefreshCw,
   Search,
   Star,
   Tag,
   Trash2,
   X,
 } from "lucide-react";
+import * as api from "@/lib/api";
 import type { ScanResult, Server, SniInput, SniRecord } from "@/lib/types";
 import { getGradeInfo } from "@/lib/grades";
 import { GradeBadge } from "@/components/jafar/GradeBadge";
@@ -37,6 +39,7 @@ interface LibraryProps {
     isBlacklisted?: boolean
   ) => Promise<void>;
   onDeleteSni: (id: string) => Promise<void>;
+  onScanDomains?: (domains: string[]) => void;
   onRefresh: () => Promise<void>;
   onNotify?: (msg: string, undo?: () => void) => void;
 }
@@ -56,11 +59,14 @@ export function Library({
   onAddSni,
   onToggleFlag,
   onDeleteSni,
+  onScanDomains,
+  onRefresh,
   onNotify,
 }: LibraryProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [filterKind, setFilterKind] = useState<string>("all");
+  const [updatingDb, setUpdatingDb] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [discoverOpen, setDiscoverOpen] = useState(initialDiscoverOpen);
@@ -68,7 +74,17 @@ export function Library({
   const [pasteText, setPasteText] = useState("");
   const [rowMenuId, setRowMenuId] = useState<string | null>(null);
   const [addedDiscovered, setAddedDiscovered] = useState<string[]>([]);
-  const [discoverCidr, setDiscoverCidr] = useState("95.216.144.0/24");
+  const [discoverCidr, setDiscoverCidr] = useState("");
+  const [discoverRunning, setDiscoverRunning] = useState(false);
+  const [discoveredItems, setDiscoveredItems] = useState<
+    { ip: string; domain: string; tls: string; ms: number }[]
+  >(() =>
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("demo") === "1"
+      ? DEMO_DISCOVERED
+      : []
+  );
 
   const resultByDomain = useMemo(() => {
     const map = new Map<string, ScanResult>();
@@ -83,12 +99,19 @@ export function Library({
     [snis]
   );
 
+  const isIranSni = (s: SniRecord) =>
+    s.category === "iranian" ||
+    s.tags.some((tg) => tg.toLowerCase() === "iran") ||
+    s.domain.endsWith(".ir");
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return snis.filter((s) => {
       if (filterKind === "favorites" && !s.isFavorite) return false;
       if (filterKind === "blacklisted" && !s.isBlacklisted) return false;
       if (filterKind === "never" && resultByDomain.has(s.domain)) return false;
+      if (filterKind === "country:ir" && !isIranSni(s)) return false;
+      if (filterKind === "country:foreign" && isIranSni(s)) return false;
       if (filterKind.startsWith("cat:") && s.category !== filterKind.slice(4)) return false;
       if (q) {
         const hay = `${s.domain} ${s.provider} ${s.category} ${s.tags.join(" ")}`.toLowerCase();
@@ -131,6 +154,8 @@ export function Library({
 
   const filterItems = [
     { id: "all", label: "All", count: snis.length },
+    { id: "country:foreign", label: "Foreign", count: snis.filter((s) => !isIranSni(s)).length },
+    { id: "country:ir", label: "Iranian (IR)", count: snis.filter((s) => isIranSni(s)).length },
     { id: "favorites", label: "Favourites", count: snis.filter((s) => s.isFavorite).length },
     { id: "blacklisted", label: "Blacklisted", count: snis.filter((s) => s.isBlacklisted).length },
     { id: "never", label: "Never tested", count: snis.filter((s) => !resultByDomain.has(s.domain)).length },
@@ -212,6 +237,38 @@ export function Library({
                 className="h-8 ps-8 text-[12px]"
               />
             </div>
+
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={updatingDb}
+              onClick={async () => {
+                setUpdatingDb(true);
+                try {
+                  const res = await api.updateSniDatabase();
+                  await onRefresh();
+                  onNotify?.(`SNI list updated (+${res.added} from ${res.source})`);
+                } catch (err) {
+                  onNotify?.(String(err));
+                } finally {
+                  setUpdatingDb(false);
+                }
+              }}
+              className="h-8 px-2.5"
+            >
+              <RefreshCw className={cn("h-3.5 w-3.5", updatingDb && "animate-spin")} strokeWidth={1.5} />
+              <span>Update list</span>
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onScanDomains?.([])}
+              className="h-8 px-2.5"
+            >
+              <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>Scan all</span>
+            </Button>
 
             {/* Add SNIs split button */}
             <div className="relative inline-flex">
@@ -408,15 +465,35 @@ export function Library({
               <bdi dir="ltr" className="font-mono">{selectedIds.length}</bdi> selected
             </span>
             <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const doms = snis
+                    .filter((s) => selectedIds.includes(s.id))
+                    .map((s) => s.domain);
+                  if (doms.length > 0) onScanDomains?.(doms);
+                }}
+              >
                 <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
-                <span>Test selected</span>
+                <span>Scan selected</span>
               </Button>
               <Button size="sm" variant="outline">
                 <Tag className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Add tag</span>
               </Button>
-              <Button size="sm" variant="outline">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const doms = snis
+                    .filter((s) => selectedIds.includes(s.id))
+                    .map((s) => s.domain)
+                    .join("\n");
+                  navigator.clipboard?.writeText(doms).catch(() => {});
+                  onNotify?.(`Copied ${selectedIds.length} domains`);
+                }}
+              >
                 <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Export</span>
               </Button>
@@ -481,14 +558,54 @@ export function Library({
                   dir="ltr"
                   value={discoverCidr}
                   onChange={(e) => setDiscoverCidr(e.target.value)}
+                  placeholder="e.g. 95.216.144.0/24"
                   className="h-9 font-mono text-[13px]"
                 />
-                <Button className="h-9 shrink-0 px-4">Scan</Button>
+                <Button
+                  className="h-9 shrink-0 px-4"
+                  disabled={discoverRunning || !discoverCidr.trim()}
+                  onClick={async () => {
+                    setDiscoverRunning(true);
+                    setDiscoveredItems([]);
+                    try {
+                      const unlisten = await api.listenDiscoverEvents((ev) => {
+                        if (ev.eventType === "discover" && ev.result) {
+                          const r = ev.result;
+                          setDiscoveredItems((prev) => [
+                            ...prev,
+                            ...r.domains.map((domain) => ({
+                              ip: r.ip,
+                              domain,
+                              tls: `${r.tlsVersion} · ${r.alpn}`,
+                              ms: Math.round(r.latencyMs),
+                            })),
+                          ]);
+                        } else if (ev.eventType === "done") {
+                          setDiscoverRunning(false);
+                          unlisten();
+                        }
+                      });
+                      await api.startDiscover({ cidr: discoverCidr.trim() });
+                    } catch (err) {
+                      setDiscoverRunning(false);
+                      onNotify?.(String(err));
+                    }
+                  }}
+                >
+                  {discoverRunning ? "Scanning…" : "Scan"}
+                </Button>
               </div>
             </div>
 
             <div className="divide-y divide-border rounded-[8px] border border-border bg-bg">
-              {DEMO_DISCOVERED.map((item) => {
+              {discoveredItems.length === 0 && (
+                <div className="px-3 py-6 text-center text-[12px] text-muted">
+                  {discoverRunning
+                    ? "Probing subnet neighbors…"
+                    : "Enter a CIDR subnet and click Scan to discover TLS 1.3 + h2 neighbors."}
+                </div>
+              )}
+              {discoveredItems.map((item) => {
                 const added = addedDiscovered.includes(item.domain);
                 return (
                   <div

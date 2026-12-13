@@ -19,7 +19,6 @@ import {
   Plus,
   QrCode,
   Radar,
-  RefreshCw,
   RotateCcw,
   Search,
   Server as ServerIcon,
@@ -28,7 +27,13 @@ import {
   Sliders,
   type LucideIcon,
 } from "lucide-react";
-import type { AppSettings, ScanResult, Server, ServerInput } from "@/lib/types";
+import type {
+  AppSettings,
+  HashemConnection,
+  ScanResult,
+  Server,
+  ServerInput,
+} from "@/lib/types";
 import { JafarLogo } from "@/components/jafar/JafarLogo";
 import { DirectionArrow } from "@/components/jafar/DirectionArrow";
 import { GradeBadge } from "@/components/jafar/GradeBadge";
@@ -56,6 +61,10 @@ interface SettingsProps {
   results: ScanResult[];
   asnEntriesCount: number;
   initialSection?: SettingsSection;
+  hashemConn?: HashemConnection | null;
+  hashemStatus?: "disconnected" | "connected" | "revoked";
+  onOpenConnectHashem?: () => void;
+  onDisconnectHashem?: () => Promise<void>;
   onSaveSettings: (next: AppSettings) => Promise<void>;
   onSaveServer?: (input: ServerInput) => Promise<void>;
   onDeleteServer?: (id: string) => Promise<void>;
@@ -225,8 +234,12 @@ export function Settings({
   results,
   asnEntriesCount,
   initialSection = "general",
+  hashemConn = null,
+  hashemStatus = "disconnected",
+  onOpenConnectHashem,
+  onDisconnectHashem,
   onSaveSettings,
-  onSaveServer,
+  onSaveServer: _onSaveServer,
   onDeleteServer,
   onNotify,
 }: SettingsProps) {
@@ -237,7 +250,7 @@ export function Settings({
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState<AppSettings>(settings);
-  const [activeSni, setActiveSni] = useState("swcdn.apple.com");
+  const [activeSni, setActiveSni] = useState("");
   const [themePref, setThemePref] = useState<"dark" | "light" | "system">(settings.theme);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [scheduleDays, setScheduleDays] = useState<string[]>(["Mon", "Wed", "Fri", "Sun"]);
@@ -901,55 +914,86 @@ export function Settings({
             </div>
           )}
 
-          {/* 7. NX PANEL */}
+          {/* 7. HASHEM & NX PANEL */}
           {section === "nx" && (
             <div className="space-y-6">
               <div className="flex items-start justify-between gap-3">
                 <SectionHeader
-                  title={t("settings.secNxPanel")}
-                  subtitle="Connected panel status, granted scopes, topology, and agent limits."
+                  title={isFa ? "پنل هاشم / NX" : "Hashem & NX Panel"}
+                  subtitle={
+                    isFa
+                      ? "اتصال امن به پنل هاشم با کلید دستگاه Ed25519 و همگام‌سازی خودکار سرورها و تانل‌ها."
+                      : "Pair with Hashem using an Ed25519 device key (stored in OS keychain) to sync servers and tunnels automatically."
+                  }
                 />
-                <Button variant="outline" size="sm" className="h-9">
-                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Re-detect</span>
-                </Button>
+                {hashemConn && hashemStatus === "connected" ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 border-fail/40 text-fail-text hover:bg-fail/10"
+                    onClick={() => onDisconnectHashem?.()}
+                  >
+                    {isFa ? "قطع اتصال" : "Disconnect"}
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    className="h-9"
+                    onClick={() => onOpenConnectHashem?.()}
+                  >
+                    {isFa ? "اتصال به هاشم" : "Connect Hashem"}
+                  </Button>
+                )}
               </div>
 
-              <SettingsGroup title="Connection">
-                <SettingRow label="Panel URL" hint="NX Panel v0.1.0">
-                  <bdi dir="ltr" className="font-mono text-[13px] text-text">
-                    https://panel.example.com:2095
-                  </bdi>
+              <SettingsGroup title={isFa ? "اتصال هاشم" : "Hashem connection"}>
+                <SettingRow
+                  label={isFa ? "وضعیت" : "Status"}
+                  hint={
+                    hashemStatus === "connected" && hashemConn
+                      ? isFa
+                        ? `متصل با نقش ${hashemConn.role}`
+                        : `Connected as ${hashemConn.role}`
+                      : hashemStatus === "revoked"
+                        ? isFa
+                          ? "این دستگاه در هاشم لغو شده است"
+                          : "Device was revoked from Hashem Connected apps"
+                        : isFa
+                          ? "به هیچ پنل هاشمی متصل نیست"
+                          : "Not connected to a Hashem panel"
+                  }
+                >
+                  {hashemStatus === "connected" ? (
+                    <Badge variant="ok">{isFa ? "متصل" : "Connected"}</Badge>
+                  ) : hashemStatus === "revoked" ? (
+                    <Badge variant="fail">{isFa ? "قطع‌شده (لغو)" : "Disconnected"}</Badge>
+                  ) : (
+                    <Badge variant="outline">{isFa ? "متصل نیست" : "Not connected"}</Badge>
+                  )}
                 </SettingRow>
-                <SettingRow label="Detected topology" hint="2 tunnels (1 reverse, 1 direct) · 1 direct node">
-                  <Badge variant="ok">Synced</Badge>
-                </SettingRow>
-              </SettingsGroup>
-
-              <SettingsGroup title="Granted scopes">
-                {[
-                  { scope: "nodes:read", desc: "Read node list & live connect events" },
-                  { scope: "tunnels:read", desc: "Detect relay/origin roles and reverse/direct modes" },
-                  { scope: "templates:read", desc: "Inspect inbounds assigned to nodes" },
-                  { scope: "pool:read", desc: "Read current REALITY serverNames" },
-                  { scope: "tunnels:write", desc: "Apply winning SNI to tunnel profiles" },
-                ].map((sc) => (
-                  <div key={sc.scope} className="flex min-h-[48px] items-center justify-between px-4 py-2">
-                    <div>
-                      <bdi dir="ltr" className="font-mono text-[13px] font-medium text-text">
-                        {sc.scope}
+                {hashemConn && (
+                  <>
+                    <SettingRow label={isFa ? "آدرس پنل" : "Panel URL"} hint={`Hashem ${hashemConn.panelVersion}`}>
+                      <bdi dir="ltr" className="font-mono text-[13px] text-text">
+                        {hashemConn.panelUrl}
                       </bdi>
-                      <div className="text-[12px] text-muted">{sc.desc}</div>
-                    </div>
-                    <Check className="h-4 w-4 text-ok-text" strokeWidth={2} />
-                  </div>
-                ))}
+                    </SettingRow>
+                    <SettingRow label={isFa ? "نام دستگاه" : "Device name"} hint={hashemConn.deviceId}>
+                      <span className="text-[13px] text-text">{hashemConn.deviceName}</span>
+                    </SettingRow>
+                    <SettingRow label={isFa ? "آخرین همگام‌سازی" : "Last sync"}>
+                      <bdi dir="ltr" className="font-mono text-[12px] text-muted">
+                        {hashemConn.lastSyncAt || hashemConn.pairedAt}
+                      </bdi>
+                    </SettingRow>
+                  </>
+                )}
               </SettingsGroup>
 
               <SettingsGroup title="Agent resource limits">
-                <SettingRow label="CPU priority & memory cap" hint="Keeps probes invisible to VPN users on nx-node">
+                <SettingRow label="CPU priority & memory cap" hint="Keeps probes invisible to VPN users on panel nodes">
                   <bdi dir="ltr" className="font-mono text-[12px] text-muted">
-                    nice 15 · 128 MB · max 8
+                    nice 15 · 128 MB · CPU &lt; 70% · max 8
                   </bdi>
                 </SettingRow>
               </SettingsGroup>
@@ -1092,12 +1136,13 @@ export function Settings({
       <AnimatePresence>
         {serverDialog && (
           <ServerDialog
+            open={true}
             mode={serverDialog.mode}
+            initialRole={serverDialog.server?.role ?? "iran"}
             existingServer={serverDialog.server ?? null}
             onClose={() => setServerDialog(null)}
-            onSubmit={async (input) => {
-              await onSaveServer?.(input);
-              onNotify?.(`Saved ${input.name}`);
+            onSaved={async (saved) => {
+              onNotify?.(`Saved ${saved.name}`);
             }}
           />
         )}

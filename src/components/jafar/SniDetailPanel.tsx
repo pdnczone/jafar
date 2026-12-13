@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
@@ -9,9 +9,11 @@ import {
   Laptop,
   Server as ServerIcon,
   Shield,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
-import type { ScanResult } from "@/lib/types";
+import * as api from "@/lib/api";
+import type { DomainStabilityPoint, ScanResult } from "@/lib/types";
 import { getGradeInfo } from "@/lib/grades";
 import { GradeBadge } from "./GradeBadge";
 import { SignalStrip, deriveAttempts } from "./SignalStrip";
@@ -22,6 +24,8 @@ import { cn } from "@/lib/utils";
 interface SniDetailPanelProps {
   primary: ScanResult;
   localResult?: ScanResult | null;
+  advanced?: boolean;
+  onToggleAdvanced?: () => void;
   onClose: () => void;
 }
 
@@ -34,10 +38,37 @@ function formatThroughput(kbps?: number | null): string {
 export function SniDetailPanel({
   primary,
   localResult,
+  advanced = false,
+  onToggleAdvanced,
   onClose,
 }: SniDetailPanelProps) {
   const { t } = useTranslation();
-  const [techOpen, setTechOpen] = useState(false);
+  const [localAdvanced, setLocalAdvanced] = useState(advanced);
+  const isAdvanced = onToggleAdvanced ? advanced : localAdvanced;
+  const toggleAdvanced = () => {
+    if (onToggleAdvanced) onToggleAdvanced();
+    else setLocalAdvanced((v) => !v);
+  };
+  const [techOpen, setTechOpen] = useState(isAdvanced);
+  const [history, setHistory] = useState<DomainStabilityPoint[]>([]);
+
+  useEffect(() => {
+    if (isAdvanced) setTechOpen(true);
+  }, [isAdvanced]);
+
+  useEffect(() => {
+    if (!isAdvanced) return;
+    let active = true;
+    api
+      .getDomainHistory(primary.domain)
+      .then((pts) => {
+        if (active) setHistory(pts);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAdvanced, primary.domain]);
 
   const grade = getGradeInfo(primary);
   const iranAttempts = deriveAttempts(primary);
@@ -292,48 +323,93 @@ export function SniDetailPanel({
           </div>
         </section>
 
-        {/* Collapsible Technical Details (ASN, issuer, SAN, OCSP, jitter, X25519) */}
+        {/* Collapsible Technical Details / Full Advanced View */}
         <section className="rounded-[8px] border border-border bg-bg">
-          <button
-            type="button"
-            onClick={() => setTechOpen((o) => !o)}
-            aria-expanded={techOpen}
-            className="flex h-10 w-full items-center justify-between px-3 text-[13px] font-medium text-text hover:bg-raised/60"
-          >
-            <span>Technical details</span>
-            <ChevronDown
+          <div className="flex h-10 items-center justify-between px-3">
+            <button
+              type="button"
+              onClick={() => setTechOpen((o) => !o)}
+              aria-expanded={techOpen}
+              className="flex flex-1 items-center gap-2 text-[13px] font-medium text-text hover:text-accent-text"
+            >
+              <span>{isAdvanced ? "Advanced measurements" : "Technical details"}</span>
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 text-muted transition-transform duration-150",
+                  techOpen && "rotate-180"
+                )}
+                strokeWidth={1.5}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={toggleAdvanced}
               className={cn(
-                "h-4 w-4 text-muted transition-transform duration-150",
-                techOpen && "rotate-180"
+                "inline-flex h-6 items-center gap-1 rounded-[5px] border px-2 text-[11px] font-medium transition-colors",
+                isAdvanced
+                  ? "border-accent bg-accent/15 text-accent-text"
+                  : "border-border bg-surface text-muted hover:text-text"
               )}
-              strokeWidth={1.5}
-            />
-          </button>
+            >
+              <SlidersHorizontal className="h-3 w-3" />
+              <span>Advanced</span>
+            </button>
+          </div>
 
           {techOpen && (
             <div className="divide-y divide-border border-t border-border text-[12px]">
+              {/* Scoring breakdown */}
               <div className="flex items-center justify-between gap-3 px-3 py-2">
-                <span className="text-muted">Score</span>
+                <span className="text-muted">Score & Grade Rule</span>
                 <bdi dir="ltr" className="font-mono text-text tabular-nums">
-                  {primary.score.toFixed(1)} / 100
+                  {primary.score.toFixed(1)} / 100 · {grade.letter} ({primary.eligible ? "Eligible" : primary.disqualifyReason || "Disqualified"})
                 </bdi>
               </div>
+              {primary.recommendationReason && (
+                <div className="px-3 py-2 text-[11.5px] text-muted">
+                  {primary.recommendationReason}
+                </div>
+              )}
+
+              {/* Latency stats: min / median / p95 / jitter */}
               <div className="flex items-center justify-between gap-3 px-3 py-2">
-                <span className="text-muted">ASN / Org</span>
-                <bdi dir="ltr" className="truncate font-mono text-text">
-                  {primary.asn ? `AS${primary.asn}` : "—"} {primary.asnOrg ?? ""}
-                </bdi>
-              </div>
-              <div className="flex items-center justify-between gap-3 px-3 py-2">
-                <span className="text-muted">Jitter</span>
+                <span className="text-muted">TCP min / avg / p95 / jitter</span>
                 <bdi dir="ltr" className="font-mono text-text tabular-nums">
-                  {primary.tcpJitterMs != null ? `${primary.tcpJitterMs.toFixed(1)} ms` : "—"}
+                  {primary.tcpMinMs != null ? `${Math.round(primary.tcpMinMs)}` : "—"} /{" "}
+                  {primary.tcpAvgMs != null ? `${Math.round(primary.tcpAvgMs)}` : "—"} /{" "}
+                  {primary.tcpAvgMs != null
+                    ? `${Math.round(primary.tcpAvgMs + (primary.tcpJitterMs ?? 0) * 1.65)}`
+                    : "—"}{" "}
+                  / {primary.tcpJitterMs != null ? `${primary.tcpJitterMs.toFixed(1)}` : "—"} ms
+                </bdi>
+              </div>
+
+              {/* REALITY path test */}
+              <div className="flex items-center justify-between gap-3 px-3 py-2">
+                <span className="text-muted">REALITY path (DPI / rate / ms / speed)</span>
+                <bdi dir="ltr" className="font-mono text-text tabular-nums">
+                  {(primary.dpiStatus ?? "—").toUpperCase()} ·{" "}
+                  {primary.realitySuccessRate != null
+                    ? `${Math.round(primary.realitySuccessRate * 100)}%`
+                    : "—"}{" "}
+                  · {primary.realityAvgMs != null ? `${Math.round(primary.realityAvgMs)}ms` : "—"} ·{" "}
+                  {formatThroughput(primary.realityThroughputKbps)}
+                </bdi>
+              </div>
+
+              {/* TLS & Cert */}
+              <div className="flex items-center justify-between gap-3 px-3 py-2">
+                <span className="text-muted">TLS / Key Exchange / ALPN</span>
+                <bdi dir="ltr" className="font-mono text-text">
+                  {primary.tlsVersion ?? "—"} · {primary.tlsKeyExchange ?? "—"} · {primary.tlsAlpn ?? "—"}
                 </bdi>
               </div>
               <div className="flex items-center justify-between gap-3 px-3 py-2">
-                <span className="text-muted">{t("detail.resolvedIp")}</span>
-                <bdi dir="ltr" className="truncate font-mono text-text">
-                  {primary.resolvedIps.join(", ") || "—"}
+                <span className="text-muted">Cert SAN / OCSP / HTTP</span>
+                <bdi dir="ltr" className="font-mono text-text">
+                  {primary.certValid && primary.certSanMatch ? "Valid SAN" : "Invalid"} ·{" "}
+                  {primary.ocspStapling ? "OCSP" : "No OCSP"} · HTTP {primary.httpStatus ?? "—"}
+                  {primary.httpRedirectCrossDomain ? " (cross-redir)" : ""}
                 </bdi>
               </div>
               <div className="flex items-center justify-between gap-3 px-3 py-2">
@@ -348,6 +424,45 @@ export function SniDetailPanel({
                   {primary.certExpiry ? primary.certExpiry.slice(0, 10) : "—"}
                 </bdi>
               </div>
+
+              {/* DNS & ASN / CDN */}
+              <div className="flex items-center justify-between gap-3 px-3 py-2">
+                <span className="text-muted">{t("detail.resolvedIp")}</span>
+                <bdi dir="ltr" className="truncate font-mono text-text">
+                  {primary.resolvedIps.join(", ") || "—"}
+                </bdi>
+              </div>
+              <div className="flex items-center justify-between gap-3 px-3 py-2">
+                <span className="text-muted">ASN / Org / Country / CDN</span>
+                <bdi dir="ltr" className="truncate font-mono text-text">
+                  {primary.asn ? `AS${primary.asn}` : "—"} {primary.asnOrg ?? ""}{" "}
+                  {primary.country ? `(${primary.country})` : ""} {primary.isCdn ? "· CDN" : "· Direct"}
+                </bdi>
+              </div>
+
+              {/* Historical stability points */}
+              {isAdvanced && history.length > 0 && (
+                <div className="px-3 py-2.5">
+                  <div className="mb-1.5 text-[11px] font-medium text-muted">
+                    History ({history.length} past scans)
+                  </div>
+                  <div className="space-y-1">
+                    {history.slice(0, 6).map((pt) => (
+                      <div
+                        key={pt.scanId}
+                        dir="ltr"
+                        className="flex items-center justify-between font-mono text-[11px] text-muted"
+                      >
+                        <span>{pt.startedAt.slice(0, 16).replace("T", " ")}</span>
+                        <span className="text-text">
+                          score {pt.score.toFixed(0)} · {pt.tcpAvgMs != null ? `${Math.round(pt.tcpAvgMs)}ms` : "—"} ·{" "}
+                          {pt.realitySuccessRate != null ? `${Math.round(pt.realitySuccessRate * 100)}%` : "—"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </section>

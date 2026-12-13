@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -8,12 +8,22 @@ import {
   Check,
   Clock,
   Laptop,
+  Link2,
+  Plus,
   Server as ServerIcon,
   ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
-import type { ScanResult, Server, ServerInput, ServerRole } from "@/lib/types";
+import * as api from "@/lib/api";
+import type {
+  HashemConnection,
+  ScanResult,
+  ScanRun,
+  Server,
+  ServerInput,
+  ServerRole,
+} from "@/lib/types";
 import { getGradeInfo, type GradeInfo } from "@/lib/grades";
 import {
   NetworkPathDiagram,
@@ -34,9 +44,17 @@ interface HomePageProps {
   selectedForeignIds: string[];
   onChangeSelection: (iranIds: string[], foreignIds: string[]) => void;
   allResults: ScanResult[];
+  scans?: ScanRun[];
+  totalSniCount?: number;
   localMode: boolean;
+  isDemoMode?: boolean;
   currentActiveSni?: string;
   lastScanRelative?: string | null;
+  hashemConn?: HashemConnection | null;
+  hashemStatus?: "disconnected" | "connected" | "revoked";
+  pendingScanDomains?: string[] | null;
+  onClearPendingScan?: () => void;
+  onOpenConnectHashem?: () => void;
   isNxMode?: boolean;
   nxLinks?: NxTopologyLink[];
   nxNewNodeIds?: string[];
@@ -45,6 +63,7 @@ interface HomePageProps {
   forcedDialog?: "empty" | "filled" | "connecting" | "tofu" | "error" | null;
   autoDemoScan?: boolean;
   onSaveServer: (input: ServerInput) => Promise<void>;
+  onRefreshAll?: () => Promise<void>;
   onOpenLibrary: () => void;
   onScanningChange?: (scanning: boolean) => void;
   onScanProgressChange?: (progress: number) => void;
@@ -58,32 +77,48 @@ interface LiveFeedItem {
 }
 
 const SPRING_CALM = { type: "spring" as const, stiffness: 380, damping: 34, mass: 0.9 };
-const TREND_VALUES = [58, 62, 60, 65, 71, 68, 74, 77, 79, 80];
+const DEMO_TREND_VALUES = [58, 62, 60, 65, 71, 68, 74, 77, 79, 80];
 
-function PassRateTrendCard() {
-  const { t, i18n } = useTranslation();
-  const isFa = i18n.language === "fa";
+function PassRateTrendCard({
+  values,
+  nextScanLabel,
+}: {
+  values: number[];
+  nextScanLabel?: string | null;
+}) {
+  const { t } = useTranslation();
+  if (values.length < 2) return null;
   const w = 280;
   const h = 72;
   const padX = 8;
   const padY = 10;
-  const stepX = (w - padX * 2) / (TREND_VALUES.length - 1);
+  const stepX = (w - padX * 2) / (values.length - 1);
 
-  const pts = TREND_VALUES.map((v, i) => {
-    const x = padX + i * stepX;
-    const y = h - padY - ((v - 40) / 60) * (h - padY * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
+  const pts = values
+    .map((v, i) => {
+      const x = padX + i * stepX;
+      const y = h - padY - (Math.max(0, Math.min(100, v)) / 100) * (h - padY * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
 
-  const last = TREND_VALUES[TREND_VALUES.length - 1];
+  const first = values[0];
+  const last = values[values.length - 1];
+  const delta = last - first;
 
   return (
     <div className="rounded-[8px] border border-border bg-surface p-4">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-[13px] font-medium text-text">{t("home.trendTitle")}</h3>
         <div className="flex items-baseline gap-2">
-          <bdi dir="ltr" className="font-mono text-[11px] font-medium text-ok-text tabular-nums">
-            +22 pts
+          <bdi
+            dir="ltr"
+            className={cn(
+              "font-mono text-[11px] font-medium tabular-nums",
+              delta >= 0 ? "text-ok-text" : "text-fail-text"
+            )}
+          >
+            {delta >= 0 ? `+${delta}` : delta} pts
           </bdi>
           <bdi dir="ltr" className="font-mono text-[14px] font-semibold text-text tabular-nums">
             {last}%
@@ -103,23 +138,25 @@ function PassRateTrendCard() {
             strokeLinejoin="round"
             points={pts}
           />
-          {TREND_VALUES.map((v, i) => {
-            if (i !== 0 && i !== TREND_VALUES.length - 1) return null;
+          {values.map((v, i) => {
+            if (i !== 0 && i !== values.length - 1) return null;
             const x = padX + i * stepX;
-            const y = h - padY - ((v - 40) / 60) * (h - padY * 2);
+            const y = h - padY - (Math.max(0, Math.min(100, v)) / 100) * (h - padY * 2);
             return <circle key={i} cx={x} cy={y} r="3" fill="var(--line-active)" />;
           })}
         </svg>
         <div className="mt-1 flex items-center justify-between font-mono text-[11px] text-muted">
-          <span>-10</span>
+          <span>-{values.length}</span>
           <span>Now</span>
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-1.5 border-t border-border pt-2.5 text-[12px] text-muted">
-        <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-        <span>{t("home.nextScan", { time: isFa ? "۵ ساعت دیگر" : "in 5h 45m" })}</span>
-      </div>
+      {nextScanLabel && (
+        <div className="mt-3 flex items-center gap-1.5 border-t border-border pt-2.5 text-[12px] text-muted">
+          <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+          <span>{t("home.nextScan", { time: nextScanLabel })}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -130,9 +167,17 @@ export function HomePage({
   selectedForeignIds,
   onChangeSelection,
   allResults,
+  scans = [],
+  totalSniCount = 0,
   localMode,
-  currentActiveSni = "swcdn.apple.com",
+  isDemoMode = false,
+  currentActiveSni,
   lastScanRelative,
+  hashemConn = null,
+  hashemStatus = "disconnected",
+  pendingScanDomains = null,
+  onClearPendingScan,
+  onOpenConnectHashem,
   isNxMode = false,
   nxLinks,
   nxNewNodeIds,
@@ -140,7 +185,8 @@ export function HomePage({
   forcedState,
   forcedDialog = null,
   autoDemoScan = false,
-  onSaveServer,
+  onSaveServer: _onSaveServer,
+  onRefreshAll,
   onOpenLibrary,
   onScanningChange,
   onScanProgressChange,
@@ -164,12 +210,14 @@ export function HomePage({
   const foreignServers = useMemo(() => servers.filter((s) => s.role === "foreign"), [servers]);
 
   const primaryResults = useMemo(
-    () => allResults.filter((r) => r.vantage !== "local"),
-    [allResults]
+    () => allResults.filter((r) => r.vantage !== "local" || iranServers.length === 0),
+    [allResults, iranServers.length]
   );
 
+  const [localOnlyChosen, setLocalOnlyChosen] = useState(false);
+
   const derivedInitial: HomeState =
-    iranServers.length === 0 || foreignServers.length === 0
+    iranServers.length === 0 && foreignServers.length === 0 && !localOnlyChosen
       ? "not_connected"
       : primaryResults.length > 0
         ? "done"
@@ -178,6 +226,14 @@ export function HomePage({
   const [internalState, setInternalState] = useState<HomeState>(
     autoDemoScan ? "ready" : (forcedState ?? derivedInitial)
   );
+  // Sync state when servers are loaded asynchronously from SQLite on startup
+  useEffect(() => {
+    if (forcedState) return;
+    if (internalState === "not_connected" && (iranServers.length > 0 || foreignServers.length > 0)) {
+      setInternalState(primaryResults.length > 0 ? "done" : "ready");
+    }
+  }, [forcedState, internalState, iranServers.length, foreignServers.length, primaryResults.length]);
+
   const [mapCollapsed, setMapCollapsed] = useState<boolean>(
     (forcedState ?? derivedInitial) === "done" && !isNxMode
   );
@@ -190,12 +246,116 @@ export function HomePage({
   const [appliedBackup, setAppliedBackup] = useState<{ oldSni: string; newSni: string; target: string } | null>(null);
   const [agentModalServer, setAgentModalServer] = useState<Server | null>(null);
 
-  // Live scanning state: unique domains, zero duplicates, real progressive list fill
+  // Real live scan state
+  const [liveResults, setLiveResults] = useState<ScanResult[]>([]);
+  const [liveCompleted, setLiveCompleted] = useState(0);
+  const [liveTotal, setLiveTotal] = useState(0);
+  const [liveStatusMsg, setLiveStatusMsg] = useState<string | null>(null);
+  const [scanErrorMsg, setScanErrorMsg] = useState<string | null>(null);
+  const unlistenRef = useRef<(() => void) | null>(null);
+
+  // Demo-only progressive index
   const [scannedIndex, setScannedIndex] = useState(
     forcedState === "scanning" ? 6 : primaryResults.length
   );
 
   const state: HomeState = forcedState ?? internalState;
+
+  const startRealOrDemoScan = useCallback(
+    async (overrideDomains?: string[] | null) => {
+      setScanErrorMsg(null);
+      setMapCollapsed(false);
+      if (isDemoMode) {
+        setScannedIndex(0);
+        setInternalState("scanning");
+        return;
+      }
+      setLiveResults([]);
+      setLiveCompleted(0);
+      setLiveTotal(overrideDomains?.length || totalSniCount || 0);
+      setLiveStatusMsg(
+        isFa ? "در حال آماده‌سازی اسکن…" : "Preparing scan…"
+      );
+      setInternalState("scanning");
+
+      try {
+        if (unlistenRef.current) {
+          unlistenRef.current();
+          unlistenRef.current = null;
+        }
+        const unlisten = await api.listenScanEvents((ev) => {
+          if (ev.total && ev.total > 0) setLiveTotal(ev.total);
+          if (ev.completed != null) setLiveCompleted(ev.completed);
+          if (ev.eventType === "status" && ev.message) {
+            setLiveStatusMsg(ev.message);
+          } else if (ev.eventType === "result" && ev.result) {
+            const r = ev.result;
+            setLiveResults((prev) => {
+              const filtered = prev.filter((x) => !(x.domain === r.domain && x.vantage === r.vantage));
+              return [...filtered, r];
+            });
+          } else if (ev.eventType === "error" && ev.message && !ev.domain) {
+            setScanErrorMsg(ev.message);
+          } else if (ev.eventType === "done") {
+            setInternalState("done");
+            setMapCollapsed(true);
+            setLiveStatusMsg(null);
+            onScanSuccessPulse?.();
+            onRefreshAll?.();
+            if (unlistenRef.current) {
+              unlistenRef.current();
+              unlistenRef.current = null;
+            }
+          }
+        });
+        unlistenRef.current = unlisten;
+
+        const includeLocal = localMode || iranServers.length === 0;
+        await api.startScan({
+          targetMode: overrideDomains && overrideDomains.length > 0 ? "selected" : "all",
+          domains: overrideDomains && overrideDomains.length > 0 ? overrideDomains : undefined,
+          includeLocal,
+        });
+      } catch (err) {
+        setScanErrorMsg(String(err));
+        setInternalState("ready");
+      }
+    },
+    [isDemoMode, isFa, iranServers.length, localMode, onRefreshAll, onScanSuccessPulse, totalSniCount]
+  );
+
+  // Trigger scan immediately when user clicked "Scan selected" / "Scan all" from Library
+  useEffect(() => {
+    if (!pendingScanDomains) return;
+    const doms = pendingScanDomains;
+    onClearPendingScan?.();
+    startRealOrDemoScan(doms.length > 0 ? doms : null);
+  }, [pendingScanDomains, onClearPendingScan, startRealOrDemoScan]);
+
+  useEffect(() => {
+    return () => {
+      if (unlistenRef.current) {
+        unlistenRef.current();
+        unlistenRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleCancelScan = async () => {
+    if (!isDemoMode) {
+      try {
+        await api.cancelScan();
+      } catch {
+        // ignore
+      }
+      if (unlistenRef.current) {
+        unlistenRef.current();
+        unlistenRef.current = null;
+      }
+    }
+    setLiveStatusMsg(null);
+    setInternalState("ready");
+  };
 
   useEffect(() => {
     onScanningChange?.(state === "scanning");
@@ -206,23 +366,29 @@ export function HomePage({
       onScanProgressChange?.(0);
       return;
     }
-    const denom = Math.max(primaryResults.length, 1);
-    onScanProgressChange?.(Math.min(1, Math.max(0.05, scannedIndex / denom)));
-  }, [state, scannedIndex, primaryResults.length, onScanProgressChange]);
+    if (isDemoMode) {
+      const denom = Math.max(primaryResults.length, 1);
+      onScanProgressChange?.(Math.min(1, Math.max(0.05, scannedIndex / denom)));
+    } else {
+      const denom = Math.max(liveTotal, 1);
+      onScanProgressChange?.(Math.min(1, Math.max(0.03, liveCompleted / denom)));
+    }
+  }, [state, isDemoMode, scannedIndex, primaryResults.length, liveCompleted, liveTotal, onScanProgressChange]);
 
-  // Auto-start demo scan for recording a full Ready -> Scanning -> Done video
+  // Auto-start demo scan (ONLY in dev ?demo=1 mode)
   useEffect(() => {
-    if (!autoDemoScan) return;
+    if (!isDemoMode || !autoDemoScan) return;
     const t1 = window.setTimeout(() => {
       setMapCollapsed(false);
       setScannedIndex(0);
       setInternalState("scanning");
     }, 1800);
     return () => window.clearTimeout(t1);
-  }, [autoDemoScan]);
+  }, [isDemoMode, autoDemoScan]);
 
-  // Progressive scan runner (fills results list live; auto hands over to Done at 120/120)
+  // Demo-only progressive scan runner (never runs in real/release builds)
   useEffect(() => {
+    if (!isDemoMode) return;
     if (state !== "scanning") return;
     if (forcedState === "scanning") return;
 
@@ -233,7 +399,6 @@ export function HomePage({
         const next = prev + 1;
         if (next >= total) {
           window.clearInterval(id);
-          // Hand over to Done immediately after final item renders
           window.setTimeout(() => {
             setInternalState("done");
             setMapCollapsed(true);
@@ -246,41 +411,46 @@ export function HomePage({
     }, intervalMs);
 
     return () => window.clearInterval(id);
-  }, [state, forcedState, primaryResults.length, autoDemoScan, onScanSuccessPulse]);
+  }, [isDemoMode, state, forcedState, primaryResults.length, autoDemoScan, onScanSuccessPulse]);
 
   // Keyboard shortcut: Cmd+Enter / Ctrl+Enter starts scan
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && state !== "not_connected" && state !== "scanning") {
         e.preventDefault();
-        setScannedIndex(0);
-        setInternalState("scanning");
+        startRealOrDemoScan(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state]);
+  }, [state, startRealOrDemoScan]);
 
   const activeResults =
     state === "scanning"
-      ? primaryResults.slice(0, Math.min(scannedIndex, primaryResults.length))
-      : state === "done"
-        ? primaryResults
-        : primaryResults;
+      ? isDemoMode
+        ? primaryResults.slice(0, Math.min(scannedIndex, primaryResults.length))
+        : liveResults
+      : primaryResults;
 
   // Unique live feed (last 5 tested, newest first, keyed by unique result id)
   const liveFeed: LiveFeedItem[] = useMemo(() => {
-    const slice = primaryResults.slice(0, Math.max(1, scannedIndex));
+    const slice = isDemoMode
+      ? primaryResults.slice(0, Math.max(1, scannedIndex))
+      : liveResults;
     return [...slice]
       .reverse()
       .slice(0, 5)
       .map((r) => ({ id: r.id, domain: r.domain, grade: getGradeInfo(r) }));
-  }, [primaryResults, scannedIndex]);
+  }, [isDemoMode, primaryResults, scannedIndex, liveResults]);
 
-  const totalScanDisplay = 120;
+  const totalScanDisplay = isDemoMode
+    ? Math.max(primaryResults.length, 10)
+    : liveTotal || totalSniCount || primaryResults.length;
   const doneDisplay =
     state === "scanning"
-      ? Math.min(totalScanDisplay, Math.round((scannedIndex / Math.max(primaryResults.length, 1)) * totalScanDisplay))
+      ? isDemoMode
+        ? Math.min(totalScanDisplay, scannedIndex)
+        : Math.min(totalScanDisplay, liveCompleted || liveResults.length)
       : totalScanDisplay;
 
   const outcomeCounts = useMemo(() => {
@@ -293,15 +463,17 @@ export function HomePage({
       else if (g === "C") warn++;
       else fail++;
     }
-    const denom = Math.max(primaryResults.length, 1);
+    const denom = Math.max(totalScanDisplay, activeResults.length, 1);
     return {
       okPct: (ok / denom) * 100,
       warnPct: (warn / denom) * 100,
       failPct: (fail / denom) * 100,
     };
-  }, [activeResults, primaryResults.length]);
+  }, [activeResults, totalScanDisplay]);
 
   const selectedServerCount = selectedIranIds.length + selectedForeignIds.length;
+  const canScan = selectedServerCount > 0 || localMode || localOnlyChosen;
+  const missingForeign = foreignServers.length === 0;
   const selectedIranServers = iranServers.filter((s) => selectedIranIds.includes(s.id));
   const selectedForeignServers = foreignServers.filter((s) => selectedForeignIds.includes(s.id));
 
@@ -339,11 +511,26 @@ export function HomePage({
     onChangeSelection(selectedIranIds, next);
   };
 
-  const currentConfigResult = primaryResults.find((r) => r.domain === currentActiveSni);
+  const currentConfigResult = currentActiveSni
+    ? primaryResults.find((r) => r.domain === currentActiveSni)
+    : undefined;
   const currentConfigGrade = currentConfigResult ? getGradeInfo(currentConfigResult) : null;
 
-  const changes = useMemo(
-    () => [
+  const trendValues = useMemo(() => {
+    if (isDemoMode) return DEMO_TREND_VALUES;
+    const completed = scans
+      .filter((s) => s.status === "completed" && s.totalTargets > 0)
+      .slice(0, 10)
+      .reverse();
+    if (completed.length < 2) return [];
+    return completed.map((s) =>
+      Math.round((s.completedTargets / Math.max(s.totalTargets, 1)) * 100)
+    );
+  }, [isDemoMode, scans]);
+
+  const changes = useMemo(() => {
+    if (!isDemoMode) return [];
+    return [
       {
         id: "chg-1",
         kind: "drop" as const,
@@ -370,15 +557,14 @@ export function HomePage({
         after: "",
         time: isFa ? "۶ ساعت پیش" : "6h ago",
       },
-    ],
-    [isFa]
-  );
+    ];
+  }, [isDemoMode, isFa]);
 
   // --- STATE 1: ONBOARDING (FIRST RUN — NO SERVERS) ---
   if (state === "not_connected") {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-bg px-4 py-10 sm:px-6">
-        <div className="flex w-full max-w-[680px] flex-col items-center text-center">
+        <div className="flex w-full max-w-[780px] flex-col items-center text-center">
           {/* Large wordmark (>= 100px) with tagline */}
           <JafarLogo
             variant="wordmark"
@@ -392,37 +578,56 @@ export function HomePage({
               : "Choose how to test SNIs through the filter."}
           </p>
 
-          {/* Two large choice cards */}
-          <div className="mt-8 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+          {/* Three clear setup choices: Add Iran server / Test from this PC / Connect Hashem */}
+          <div className="mt-8 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => setModalRole("iran")}
-              className="group flex flex-col items-start rounded-[8px] border border-border bg-surface p-6 text-start transition-all duration-150 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+              className="group flex flex-col items-start rounded-[8px] border border-border bg-surface p-5 text-start transition-all duration-150 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border bg-raised text-accent-text">
                 <ServerIcon className="h-5 w-5" strokeWidth={1.5} />
               </div>
-              <div className="mt-4 text-[16px] font-semibold text-text">
+              <div className="mt-4 text-[15px] font-semibold text-text">
                 {isFa ? "افزودن سرور ایران" : "Add Iran server"}
               </div>
-              <div className="mt-1 text-[13px] text-muted">
+              <div className="mt-1 text-[12.5px] text-muted">
                 {isFa ? "تست از سرورهای ایران و خارج" : "Test from your VPS in Iran"}
               </div>
             </button>
 
             <button
               type="button"
-              onClick={() => setInternalState("ready")}
-              className="group flex flex-col items-start rounded-[8px] border border-border bg-surface p-6 text-start transition-all duration-150 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+              onClick={() => {
+                setLocalOnlyChosen(true);
+                setInternalState("ready");
+              }}
+              className="group flex flex-col items-start rounded-[8px] border border-border bg-surface p-5 text-start transition-all duration-150 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border bg-raised text-text">
                 <Laptop className="h-5 w-5" strokeWidth={1.5} />
               </div>
-              <div className="mt-4 text-[16px] font-semibold text-text">
+              <div className="mt-4 text-[15px] font-semibold text-text">
                 {isFa ? "تست فقط از همین سیستم" : "Test from this PC only"}
               </div>
-              <div className="mt-1 text-[13px] text-muted">
+              <div className="mt-1 text-[12.5px] text-muted">
                 {isFa ? "بدون نیاز به SSH" : "Use your home or mobile ISP"}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenConnectHashem?.()}
+              className="group flex flex-col items-start rounded-[8px] border border-border bg-surface p-5 text-start transition-all duration-150 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border bg-raised text-accent-text">
+                <Link2 className="h-5 w-5" strokeWidth={1.5} />
+              </div>
+              <div className="mt-4 text-[15px] font-semibold text-text">
+                {isFa ? "اتصال به پنل هاشم" : "Connect Hashem"}
+              </div>
+              <div className="mt-1 text-[12.5px] text-muted">
+                {isFa ? "دریافت خودکار سرورها و تانل‌ها" : "Import servers & tunnels automatically"}
               </div>
             </button>
           </div>
@@ -431,12 +636,12 @@ export function HomePage({
         <AnimatePresence>
           {modalRole && (
             <ServerDialog
+              open={true}
               mode="add"
               initialRole={modalRole}
-              forcedDemoState={forcedDialog}
               onClose={() => setModalRole(null)}
-              onSubmit={async (input) => {
-                await onSaveServer(input);
+              onSaved={async () => {
+                await onRefreshAll?.();
                 setInternalState("ready");
               }}
             />
@@ -450,9 +655,75 @@ export function HomePage({
   return (
     <div className="relative flex h-full w-full flex-col overflow-y-auto bg-bg">
       <div className="mx-auto flex w-full max-w-[1220px] flex-col gap-6 px-4 py-5 pb-24 sm:px-6 md:pb-8">
-        {/* Preset bar above the multi-server map */}
+        {/* 3-step setup progress strip (always clickable, never a dead end) */}
+        {!hashemConn && (iranServers.length === 0 || foreignServers.length === 0) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-surface px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+              <button
+                type="button"
+                onClick={() => setModalRole("iran")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 font-medium transition-colors",
+                  iranServers.length > 0 || localOnlyChosen
+                    ? "border-ok/35 bg-ok/10 text-ok-text"
+                    : "border-accent bg-accent/10 text-accent-text hover:bg-accent/15"
+                )}
+              >
+                {iranServers.length > 0 || localOnlyChosen ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+                {iranServers.length > 0
+                  ? isFa ? "سرور ایران" : "Iran server"
+                  : localOnlyChosen
+                    ? isFa ? "همین سیستم" : "This PC"
+                    : isFa ? "افزودن سرور ایران" : "Add Iran server"}
+              </button>
+              <span className="text-muted">→</span>
+              <button
+                type="button"
+                onClick={() => setModalRole("foreign")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 font-medium transition-colors",
+                  foreignServers.length > 0
+                    ? "border-ok/35 bg-ok/10 text-ok-text"
+                    : "border-accent bg-accent/10 text-accent-text hover:bg-accent/15"
+                )}
+              >
+                {foreignServers.length > 0 ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+                {foreignServers.length > 0
+                  ? isFa ? "سرور خارج" : "Foreign server"
+                  : isFa ? "افزودن سرور خارج" : "Add foreign server"}
+              </button>
+              <span className="text-muted">→</span>
+              <button
+                type="button"
+                disabled={!canScan || state === "scanning"}
+                onClick={() => startRealOrDemoScan(null)}
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-raised px-2.5 py-1 font-medium text-text hover:border-accent disabled:opacity-45"
+              >
+                {isFa ? "اسکن" : "Scan"}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenConnectHashem?.()}
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-bg px-2.5 py-1 text-[12px] font-medium text-muted hover:border-accent hover:text-text"
+            >
+              <Link2 className="h-3.5 w-3.5 text-accent-text" />
+              {isFa ? "اتصال به هاشم" : "Connect Hashem"}
+            </button>
+          </div>
+        )}
+
+        {/* Preset bar + quick add slots above the multi-server map */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: "all", label: t("home.presetAll") },
@@ -474,14 +745,78 @@ export function HomePage({
                 {item.label}
               </button>
             ))}
+            {!hashemConn && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setModalRole("iran")}
+                  className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-dashed border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {isFa ? "سرور ایران" : "Iran"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalRole("foreign")}
+                  className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-dashed border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {isFa ? "سرور خارج" : "Foreign"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenConnectHashem?.()}
+                  className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
+                >
+                  <Link2 className="h-3.5 w-3.5 text-accent-text" />
+                  {isFa ? "هاشم" : "Hashem"}
+                </button>
+              </>
+            )}
           </div>
 
           <span className="text-[12px] text-muted">
-            {lastScanRelative
-              ? t("home.lastScan", { time: lastScanRelative })
-              : t("home.lastScanNever")}
+            {hashemStatus === "connected" && hashemConn
+              ? isFa
+                ? `هاشم متصل (${hashemConn.panelVersion})`
+                : `Hashem ${hashemConn.panelVersion}`
+              : lastScanRelative
+                ? t("home.lastScan", { time: lastScanRelative })
+                : t("home.lastScanNever")}
           </span>
         </div>
+
+        {/* Clear notice when scanning/ready without a foreign server */}
+        {missingForeign && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-warn/35 bg-warn/10 px-3.5 py-2 text-[12.5px] text-warn-text">
+            <span>
+              {isFa
+                ? "تست مسیر REALITY نیاز به سرور خارج دارد. بررسی‌های DNS، TLS 1.3، X25519، h2، گواهی، HTTP و ASN بدون سرور خارج هم انجام می‌شوند."
+                : "REALITY path testing needs a foreign server — DNS, TLS 1.3, X25519, h2, cert, HTTP & ASN checks still run."}
+            </span>
+            <button
+              type="button"
+              onClick={() => setModalRole("foreign")}
+              className="inline-flex items-center gap-1 rounded-[6px] border border-warn/45 bg-surface px-2.5 py-1 text-[12px] font-medium text-text hover:border-accent"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {isFa ? "افزودن سرور خارج" : "Add foreign server"}
+            </button>
+          </div>
+        )}
+
+        {scanErrorMsg && (
+          <div className="flex items-center justify-between gap-2 rounded-[8px] border border-fail/40 bg-fail/10 px-3.5 py-2 text-[12.5px] text-fail-text">
+            <span>{scanErrorMsg}</span>
+            <button
+              type="button"
+              onClick={() => setScanErrorMsg(null)}
+              className="text-muted hover:text-text"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
         {/* Multi-server Hero Network Map (collapses to compact ~200px strip in Done) */}
         <NetworkPathDiagram
@@ -545,10 +880,14 @@ export function HomePage({
                   />
                 </div>
 
+                {liveStatusMsg && (
+                  <p className="text-center text-[11.5px] text-muted">{liveStatusMsg}</p>
+                )}
+
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setInternalState("ready")}
+                  onClick={handleCancelScan}
                   className="min-h-[36px] px-4"
                 >
                   {t("home.cancel")}
@@ -601,14 +940,10 @@ export function HomePage({
               <motion.button
                 layoutId="jafar-scan-stage"
                 type="button"
-                disabled={selectedServerCount === 0}
+                disabled={!canScan}
                 onMouseEnter={() => setScanHovered(true)}
                 onMouseLeave={() => setScanHovered(false)}
-                onClick={() => {
-                  setMapCollapsed(false);
-                  setScannedIndex(0);
-                  setInternalState("scanning");
-                }}
+                onClick={() => startRealOrDemoScan(null)}
                 whileHover={prefersReduced ? undefined : { y: -1 }}
                 whileTap={prefersReduced ? undefined : { scale: 0.99 }}
                 transition={SPRING_CALM}
@@ -804,8 +1139,11 @@ export function HomePage({
               </div>
             )}
 
-            {/* 10-scan pass-rate trend */}
-            <PassRateTrendCard />
+            {/* 10-scan pass-rate trend (only shown when >= 2 scans exist) */}
+            <PassRateTrendCard
+              values={trendValues}
+              nextScanLabel={isDemoMode ? (isFa ? "۵ ساعت دیگر" : "in 5h 45m") : null}
+            />
           </div>
         </div>
       </div>
@@ -815,13 +1153,9 @@ export function HomePage({
         <div className="fixed inset-x-0 bottom-[58px] z-30 border-t border-border bg-surface px-4 py-2.5">
           <button
             type="button"
-            disabled={selectedServerCount === 0}
-            onClick={() => {
-              setMapCollapsed(false);
-              setScannedIndex(0);
-              setInternalState("scanning");
-            }}
-            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-[10px] bg-accent text-[15px] font-semibold text-accent-fg active:brightness-95"
+            disabled={!canScan}
+            onClick={() => startRealOrDemoScan(null)}
+            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-[10px] bg-accent text-[15px] font-semibold text-accent-fg active:brightness-95 disabled:opacity-45"
           >
             <JafarLogo variant="mark" className="h-5 w-auto text-accent-fg" />
             <span>
@@ -833,16 +1167,16 @@ export function HomePage({
         </div>
       )}
 
-      {/* Add / Edit server dialog (when opened on connected Home or via ?dialog=...) */}
+      {/* Add / Edit server dialog */}
       <AnimatePresence>
         {modalRole && (
           <ServerDialog
+            open={true}
             mode="add"
             initialRole={modalRole}
-            forcedDemoState={forcedDialog}
             onClose={() => setModalRole(null)}
-            onSubmit={async (input) => {
-              await onSaveServer(input);
+            onSaved={async () => {
+              await onRefreshAll?.();
             }}
           />
         )}
@@ -871,7 +1205,7 @@ export function HomePage({
               <div className="space-y-2 rounded-[6px] border border-border bg-bg p-3 font-mono text-[12px]">
                 <div className="text-muted">Target: tunnel-eu · profile #1 (REALITY)</div>
                 <div className="text-muted">Affected nodes: Tehran-Shatel-01, Hetzner-FSN1-02</div>
-                <div className="pt-1 text-fail-text">- {currentActiveSni}</div>
+                <div className="pt-1 text-fail-text">- {currentActiveSni ?? "—"}</div>
                 <div className="text-ok-text">+ {applyModalDomain}</div>
               </div>
               <div className="flex justify-end gap-2">
@@ -882,7 +1216,7 @@ export function HomePage({
                   size="sm"
                   onClick={() => {
                     setAppliedBackup({
-                      oldSni: currentActiveSni,
+                      oldSni: currentActiveSni ?? "—",
                       newSni: applyModalDomain,
                       target: "tunnel-eu (profile #1)",
                     });
