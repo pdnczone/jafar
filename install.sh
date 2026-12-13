@@ -158,6 +158,8 @@ if [[ -n "$BINARY_FILE" ]]; then
   fi
   if [[ "$BINARY_FILE" == *.tar.gz || "$BINARY_FILE" == *.tgz ]]; then
     tar -xzf "$BINARY_FILE" -C "$OPT_DIR"
+    [[ -f "${OPT_DIR}/bin/jafar-server" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-server" "${OPT_DIR}/jafar-server"
+    [[ -f "${OPT_DIR}/bin/jafar-probe" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-probe" "${OPT_DIR}/jafar-probe"
   else
     install -m 0755 "$BINARY_FILE" "${OPT_DIR}/jafar-server"
   fi
@@ -166,6 +168,8 @@ else
   if download_with_fallback "$ASSET_BUNDLE" "${TMP_DIR}/${ASSET_BUNDLE}" 2>/dev/null; then
     verify_sha256 "${TMP_DIR}/${ASSET_BUNDLE}" "${TMP_DIR}/SHA256SUMS" "$ASSET_BUNDLE"
     tar -xzf "${TMP_DIR}/${ASSET_BUNDLE}" -C "$OPT_DIR"
+    [[ -f "${OPT_DIR}/bin/jafar-server" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-server" "${OPT_DIR}/jafar-server"
+    [[ -f "${OPT_DIR}/bin/jafar-probe" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-probe" "${OPT_DIR}/jafar-probe"
   else
     download_with_fallback "$ASSET_BIN" "${TMP_DIR}/${ASSET_BIN}"
     verify_sha256 "${TMP_DIR}/${ASSET_BIN}" "${TMP_DIR}/SHA256SUMS" "$ASSET_BIN"
@@ -191,9 +195,9 @@ if [[ "$IS_UPGRADE" -eq 0 ]]; then
     PORT="$(shuf -i 20000-59999 -n 1 2>/dev/null || echo $((20000 + RANDOM)))"
   fi
   if [[ -z "$URL_PATH" ]]; then
-    URL_PATH="$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 12)"
+    URL_PATH="$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')"
   fi
-  GEN_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 16)"
+  GEN_PASS="$(od -An -N10 -tx1 /dev/urandom | tr -d ' \n')"
   "${OPT_DIR}/jafar-server" init-auth \
     --data-dir "$DATA_DIR" \
     --user "$ADMIN_USER" \
