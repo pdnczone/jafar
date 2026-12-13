@@ -46,6 +46,8 @@ export const listenDiscoverEvents = client.listenDiscoverEvents.bind(client);
 import type {
   HashemConnection,
   HashemFleet,
+  HashemFleetNode,
+  HashemFleetTunnel,
   HashemPairResponse,
   ServerInput,
   SniDbUpdateResult,
@@ -67,7 +69,7 @@ export async function verifyAndSaveServer(
     });
   }
   if (import.meta.env.VITE_RUNTIME_MODE === "web") {
-    const res = await fetch("/api/servers/verify", {
+    const res = await fetch("api/v1/servers/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ input, trustNewHost, trustChangedKey }),
@@ -199,10 +201,103 @@ export async function hashemSignedRequest<T = unknown>(
   return data as T;
 }
 
+export function normalizeHashemFleet(raw: unknown): HashemFleet {
+  if (!raw || typeof raw !== "object") {
+    return { nodes: [], tunnels: [] };
+  }
+  const obj = raw as Record<string, unknown>;
+  const rawNodes = Array.isArray(obj.nodes)
+    ? obj.nodes
+    : Array.isArray(obj.servers)
+      ? obj.servers
+      : [];
+
+  const nodes: HashemFleetNode[] = rawNodes
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map((n) => ({
+      id: String(n.id ?? ""),
+      name: String(n.name ?? n.ipv4 ?? n.id ?? "server"),
+      side: typeof n.side === "string" ? n.side : "",
+      ipv4: typeof n.ipv4 === "string" && n.ipv4 ? n.ipv4 : undefined,
+      online: Boolean(n.online),
+      kind: typeof n.kind === "string" ? n.kind : undefined,
+      hashemVersion:
+        typeof n.hashemVersion === "string"
+          ? n.hashemVersion
+          : typeof n.hashem_version === "string"
+            ? n.hashem_version
+            : undefined,
+    }));
+
+  const rawTunnels = Array.isArray(obj.tunnels) ? obj.tunnels : [];
+  const tunnels: HashemFleetTunnel[] = rawTunnels
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map((t) => {
+      const xray =
+        t.xray && typeof t.xray === "object" ? (t.xray as Record<string, unknown>) : undefined;
+      return {
+        id: String(t.id ?? ""),
+        name: String(t.name ?? t.id ?? "tunnel"),
+        engine: String(t.engine ?? ""),
+        iranNodeId:
+          t.iranNodeId != null
+            ? String(t.iranNodeId)
+            : t.iran_server_id != null
+              ? String(t.iran_server_id)
+              : "",
+        foreignNodeId:
+          t.foreignNodeId != null
+            ? String(t.foreignNodeId)
+            : t.foreign_server_id != null
+              ? String(t.foreign_server_id)
+              : "",
+        mode:
+          typeof t.mode === "string"
+            ? t.mode
+            : typeof xray?.mode === "string"
+              ? xray.mode
+              : undefined,
+        sni:
+          typeof t.sni === "string"
+            ? t.sni
+            : typeof xray?.sni === "string"
+              ? xray.sni
+              : undefined,
+        up:
+          typeof t.up === "boolean"
+            ? t.up
+            : typeof xray?.up === "boolean"
+              ? xray.up
+              : typeof t.healthy === "boolean"
+                ? t.healthy
+                : undefined,
+        healthy:
+          typeof t.healthy === "boolean"
+            ? t.healthy
+            : typeof xray?.up === "boolean"
+              ? xray.up
+              : undefined,
+      };
+    });
+
+  return {
+    panelVersion:
+      typeof obj.panelVersion === "string"
+        ? obj.panelVersion
+        : typeof obj.panel_version === "string"
+          ? obj.panel_version
+          : undefined,
+    hashem_version: typeof obj.hashem_version === "string" ? obj.hashem_version : undefined,
+    nodes,
+    tunnels,
+  };
+}
+
 export async function hashemFetchFleet(): Promise<HashemFleet> {
   if (isTauriRuntime()) {
     const { invoke } = await import("@tauri-apps/api/core");
-    return invoke<HashemFleet>("hashem_fetch_fleet");
+    const raw = await invoke<unknown>("hashem_fetch_fleet");
+    return normalizeHashemFleet(raw);
   }
   throw new Error("Hashem fleet requires the Jafar desktop app.");
 }

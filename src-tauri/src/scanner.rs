@@ -664,9 +664,10 @@ pub async fn run_foreign_discover(
         (g.get_settings()?, g.list_servers()?)
     };
 
+    let wanted = input.server_id.clone().filter(|id| !id.is_empty());
     let foreign_server = servers
         .into_iter()
-        .find(|s| s.role == "foreign")
+        .find(|s| s.role == "foreign" && wanted.as_ref().map_or(true, |id| &s.id == id))
         .ok_or_else(|| {
             "Discover mode runs on the Foreign VPS. Please add and test a Foreign VPS first."
                 .to_string()

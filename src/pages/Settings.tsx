@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -17,7 +17,6 @@ import {
   Network,
   Palette,
   Plus,
-  QrCode,
   Radar,
   RotateCcw,
   Search,
@@ -44,6 +43,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { isWebRuntime, webAuth, type WebAccount } from "@/lib/webAuth";
 
 export type SettingsSection =
   | "general"
@@ -246,7 +246,9 @@ export function Settings({
   const { t, i18n } = useTranslation();
   const isFa = i18n.language === "fa";
 
-  const [section, setSection] = useState<SettingsSection>(initialSection);
+  const [section, setSection] = useState<SettingsSection>(
+    initialSection === "security" && !isWebRuntime() ? "general" : initialSection
+  );
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState<AppSettings>(settings);
@@ -254,7 +256,6 @@ export function Settings({
   const [themePref, setThemePref] = useState<"dark" | "light" | "system">(settings.theme);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [scheduleDays, setScheduleDays] = useState<string[]>(["Mon", "Wed", "Fri", "Sun"]);
-  const [twoFaOpen, setTwoFaOpen] = useState(false);
   const [serverDialog, setServerDialog] = useState<{ mode: "add" | "edit"; server?: Server } | null>(null);
   const [menuServerId, setMenuServerId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
@@ -267,7 +268,9 @@ export function Settings({
     { id: "scanning", label: t("settings.secScanning"), icon: Radar },
     { id: "scoring", label: t("settings.secScoring"), icon: Sliders },
     { id: "appearance", label: t("settings.secAppearance"), icon: Palette },
-    { id: "security", label: t("settings.secSecurity"), icon: KeyRound },
+    ...(isWebRuntime()
+      ? [{ id: "security" as const, label: t("settings.secSecurity"), icon: KeyRound }]
+      : []),
     { id: "nx", label: t("settings.secNxPanel"), icon: Network },
     { id: "about", label: t("settings.secAbout"), icon: Info },
   ];
@@ -861,56 +864,18 @@ export function Settings({
             </div>
           )}
 
-          {/* 6. SECURITY */}
-          {section === "security" && (
+          {/* 6. SECURITY (server mode only: the desktop app has no web login) */}
+          {section === "security" && isWebRuntime() && (
             <div className="space-y-6">
               <SectionHeader
                 title={t("settings.secSecurity")}
-                subtitle="Protect remote web/server sessions, 2FA, and active devices."
+                subtitle={
+                  isFa
+                    ? "رمز و ورود دو مرحله‌ای پنل وب این سرور."
+                    : "Password and two-factor sign-in for this server's web panel."
+                }
               />
-
-              <SettingsGroup title="Authentication">
-                <SettingRow label={t("settings.secPassword")} hint={t("settings.secPasswordHint")}>
-                  <Button variant="outline" size="sm">Change</Button>
-                </SettingRow>
-                <SettingRow label={t("settings.sec2fa")} hint={t("settings.sec2faHint")}>
-                  <Switch checked={twoFaOpen} onCheckedChange={setTwoFaOpen} />
-                </SettingRow>
-                {twoFaOpen && (
-                  <div className="flex items-center gap-4 px-4 py-3">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-[8px] border border-border bg-bg">
-                      <QrCode className="h-10 w-10 text-text" strokeWidth={1.25} />
-                    </div>
-                    <div className="space-y-1 text-[12px]">
-                      <div className="font-medium text-text">Scan with authenticator app</div>
-                      <bdi dir="ltr" className="font-mono text-muted">
-                        JFR2-8K9X-4M2P-7Q1W
-                      </bdi>
-                    </div>
-                  </div>
-                )}
-              </SettingsGroup>
-
-              <SettingsGroup title="Active sessions">
-                {[
-                  { device: "macOS Desktop · Tauri", ip: "127.0.0.1", last: "Active now", current: true },
-                  { device: "Safari · iPhone", ip: "185.141.104.88", last: "2h ago", current: false },
-                ].map((sess) => (
-                  <div key={sess.device} className="flex min-h-[56px] items-center justify-between px-4 py-2.5">
-                    <div>
-                      <div className="text-[14px] font-medium text-text">{sess.device}</div>
-                      <div className="text-[12px] text-muted">
-                        <bdi dir="ltr" className="font-mono">{sess.ip}</bdi> · {sess.last}
-                      </div>
-                    </div>
-                    {sess.current ? (
-                      <Badge variant="ok">This device</Badge>
-                    ) : (
-                      <Button variant="outline" size="sm">Sign out</Button>
-                    )}
-                  </div>
-                ))}
-              </SettingsGroup>
+              <WebSecuritySection isFa={isFa} />
             </div>
           )}
 
@@ -983,7 +948,11 @@ export function Settings({
                     </SettingRow>
                     <SettingRow label={isFa ? "آخرین همگام‌سازی" : "Last sync"}>
                       <bdi dir="ltr" className="font-mono text-[12px] text-muted">
-                        {hashemConn.lastSyncAt || hashemConn.pairedAt}
+                        {hashemConn.lastSyncAt ||
+                          hashemConn.pairedAt ||
+                          (hashemConn.lastSync
+                            ? new Date(hashemConn.lastSync * 1000).toLocaleString()
+                            : "—")}
                       </bdi>
                     </SettingRow>
                   </>
@@ -1148,5 +1117,237 @@ export function Settings({
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+function WebSecuritySection({ isFa }: { isFa: boolean }) {
+  const [account, setAccount] = useState<WebAccount | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const [pwOpen, setPwOpen] = useState(false);
+  const [curPw, setCurPw] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [newPw2, setNewPw2] = useState("");
+
+  const [totpSetup, setTotpSetup] = useState<{ secret: string; otpauth: string } | null>(null);
+  const [totpCode, setTotpCode] = useState("");
+  const [disableOpen, setDisableOpen] = useState(false);
+  const [disablePw, setDisablePw] = useState("");
+
+  const load = () =>
+    webAuth
+      .me()
+      .then((a) => {
+        setAccount(a);
+        setLoadError(null);
+      })
+      .catch((e) => setLoadError(String(e?.message ?? e)));
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const run = async (fn: () => Promise<unknown>, okText: string) => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await fn();
+      setNotice({ ok: true, text: okText });
+      return true;
+    } catch (e) {
+      setNotice({ ok: false, text: String((e as Error)?.message ?? e) });
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loadError) {
+    return (
+      <div className="rounded-[8px] border border-border bg-surface px-4 py-3 text-[13px] text-muted">
+        {isFa ? "اطلاعات حساب در دسترس نیست: " : "Account details are not available: "}
+        <bdi dir="ltr" className="font-mono">{loadError}</bdi>
+      </div>
+    );
+  }
+  if (!account) {
+    return <div className="px-1 text-[13px] text-muted">{isFa ? "در حال بارگذاری…" : "Loading…"}</div>;
+  }
+
+  if (account.via_hashem_sso) {
+    return (
+      <div className="rounded-[8px] border border-border bg-surface px-4 py-3 text-[13px] text-muted">
+        {isFa
+          ? "با حساب پنل هاشم وارد شده‌اید. رمز و ورود دو مرحله‌ای را در هاشم مدیریت کنید."
+          : "You are signed in through the Hashem panel. Manage your password and 2FA in Hashem."}
+      </div>
+    );
+  }
+
+  const isAdmin = account.role === "admin";
+  const pwMismatch = newPw2.length > 0 && newPw !== newPw2;
+
+  return (
+    <>
+      {notice && (
+        <div
+          role="status"
+          className={cn(
+            "rounded-[8px] border px-4 py-2.5 text-[13px]",
+            notice.ok ? "border-ok/40 bg-ok/10 text-ok-text" : "border-fail/40 bg-fail/10 text-fail-text"
+          )}
+        >
+          {notice.text}
+        </div>
+      )}
+
+      <SettingsGroup title={isFa ? "حساب" : "Account"}>
+        <SettingRow label={isFa ? "نام کاربری" : "Username"} hint={account.role}>
+          <bdi dir="ltr" className="font-mono text-[13px] text-text">{account.username}</bdi>
+        </SettingRow>
+        <SettingRow label={isFa ? "رمز پنل وب" : "Web panel password"} hint={isFa ? "حداقل ۸ نویسه" : "At least 8 characters"}>
+          <Button variant="outline" size="sm" onClick={() => setPwOpen((v) => !v)}>
+            {isFa ? "تغییر" : "Change"}
+          </Button>
+        </SettingRow>
+        {pwOpen && (
+          <form
+            className="grid gap-2 px-4 pb-4 sm:grid-cols-3"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (pwMismatch) return;
+              const ok = await run(
+                () => webAuth.changePassword(curPw, newPw),
+                isFa ? "رمز تغییر کرد. نشست‌های دیگر خارج شدند." : "Password changed. Other sessions were signed out."
+              );
+              if (ok) {
+                setCurPw("");
+                setNewPw("");
+                setNewPw2("");
+                setPwOpen(false);
+              }
+            }}
+          >
+            <Input type="password" autoComplete="current-password" placeholder={isFa ? "رمز فعلی" : "Current password"} value={curPw} onChange={(e) => setCurPw(e.target.value)} required />
+            <Input type="password" autoComplete="new-password" minLength={8} placeholder={isFa ? "رمز جدید" : "New password"} value={newPw} onChange={(e) => setNewPw(e.target.value)} required />
+            <Input type="password" autoComplete="new-password" minLength={8} placeholder={isFa ? "تکرار رمز جدید" : "Repeat new password"} value={newPw2} onChange={(e) => setNewPw2(e.target.value)} required />
+            <div className="flex items-center justify-between gap-2 sm:col-span-3">
+              <span className="text-[12px] text-fail-text">{pwMismatch ? (isFa ? "دو رمز یکسان نیستند" : "Passwords do not match") : ""}</span>
+              <Button type="submit" size="sm" disabled={busy || pwMismatch}>
+                {isFa ? "ذخیره رمز" : "Save password"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup title={isFa ? "ورود دو مرحله‌ای" : "Two-factor sign-in"}>
+        <SettingRow
+          label={isFa ? "وضعیت" : "Status"}
+          hint={account.totp_enabled ? (isFa ? "فعال" : "On") : isFa ? "خاموش" : "Off"}
+        >
+          {isAdmin && !account.totp_enabled && !totpSetup && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setNotice(null);
+                try {
+                  setTotpSetup(await webAuth.totpSetup());
+                } catch (e) {
+                  setNotice({ ok: false, text: String((e as Error)?.message ?? e) });
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {isFa ? "راه‌اندازی" : "Set up"}
+            </Button>
+          )}
+          {isAdmin && account.totp_enabled && (
+            <Button variant="outline" size="sm" onClick={() => setDisableOpen((v) => !v)}>
+              {isFa ? "خاموش کردن" : "Turn off"}
+            </Button>
+          )}
+        </SettingRow>
+
+        {totpSetup && (
+          <form
+            className="space-y-2 px-4 pb-4 text-[13px]"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await run(() => webAuth.totpEnable(totpCode), isFa ? "ورود دو مرحله‌ای فعال شد." : "Two-factor sign-in is on.");
+              if (ok) {
+                setTotpSetup(null);
+                setTotpCode("");
+                load();
+              }
+            }}
+          >
+            <p className="text-muted">
+              {isFa
+                ? "این کلید را در برنامه احراز هویت (Google Authenticator، Aegis و…) وارد کنید، بعد کد ۶ رقمی را بنویسید."
+                : "Add this key to your authenticator app (Google Authenticator, Aegis…), then enter the 6-digit code."}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <bdi dir="ltr" className="select-all rounded-[6px] border border-border bg-bg px-2.5 py-1.5 font-mono text-[13px] tracking-wider text-text">
+                {totpSetup.secret}
+              </bdi>
+              <Button type="button" variant="outline" size="sm" onClick={() => navigator.clipboard?.writeText(totpSetup.otpauth).catch(() => {})}>
+                {isFa ? "کپی لینک otpauth" : "Copy otpauth link"}
+              </Button>
+            </div>
+            <div className="flex items-center gap-2">
+              <Input dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" value={totpCode} onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))} className="w-32 font-mono" required />
+              <Button type="submit" size="sm" disabled={busy || totpCode.length !== 6}>
+                {isFa ? "تأیید و فعال‌سازی" : "Verify and turn on"}
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setTotpSetup(null)}>
+                {isFa ? "انصراف" : "Cancel"}
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {disableOpen && account.totp_enabled && (
+          <form
+            className="flex flex-wrap items-center gap-2 px-4 pb-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await run(() => webAuth.totpDisable(disablePw), isFa ? "ورود دو مرحله‌ای خاموش شد." : "Two-factor sign-in is off.");
+              if (ok) {
+                setDisablePw("");
+                setDisableOpen(false);
+                load();
+              }
+            }}
+          >
+            <Input type="password" autoComplete="current-password" placeholder={isFa ? "رمز حساب" : "Account password"} value={disablePw} onChange={(e) => setDisablePw(e.target.value)} className="max-w-xs" required />
+            <Button type="submit" size="sm" variant="outline" disabled={busy}>
+              {isFa ? "خاموش کن" : "Turn off 2FA"}
+            </Button>
+          </form>
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup title={isFa ? "نشست" : "Session"}>
+        <SettingRow label={isFa ? "خروج از این مرورگر" : "Sign out of this browser"}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              await webAuth.logout().catch(() => {});
+              window.location.assign("login");
+            }}
+          >
+            {isFa ? "خروج" : "Sign out"}
+          </Button>
+        </SettingRow>
+      </SettingsGroup>
+    </>
   );
 }

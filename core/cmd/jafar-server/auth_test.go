@@ -88,3 +88,61 @@ func TestAuthArgon2idLockoutFirstLoginAndTOTP(t *testing.T) {
 		t.Fatalf("key missing: %v", err)
 	}
 }
+
+func TestTOTPSetupDoesNotReplaceActiveSecret(t *testing.T) {
+	dir := t.TempDir()
+	h, _ := hashPasswordArgon2id("Passw0rd!!")
+	am := newAuthManager(dir, ServerConfig{Username: "admin", PasswordHash: h})
+	now := time.Now()
+
+	first := am.beginTOTPSetup()
+	code, _ := totpCodeAt(first, now)
+	if err := am.enableTOTP(code, now); err != nil {
+		t.Fatalf("enable: %v", err)
+	}
+	if !am.totpEnabled() {
+		t.Fatal("expected 2FA enabled")
+	}
+
+	// Starting a second setup must not lock the admin out of the first secret.
+	second := am.beginTOTPSetup()
+	if am.cfg.TOTPSecret != first {
+		t.Fatal("active secret replaced before confirmation")
+	}
+	if err := am.enableTOTP("000000", now); err == nil && second != "" {
+		if c, _ := totpCodeAt(second, now); c != "000000" {
+			t.Fatal("enable accepted a wrong code")
+		}
+	}
+
+	if err := am.disableTOTP("wrong"); err == nil {
+		t.Fatal("disable accepted a wrong password")
+	}
+	if err := am.disableTOTP("Passw0rd!!"); err != nil {
+		t.Fatalf("disable: %v", err)
+	}
+	if am.totpEnabled() {
+		t.Fatal("expected 2FA disabled")
+	}
+}
+
+func TestChangePasswordSignsOutOtherSessions(t *testing.T) {
+	dir := t.TempDir()
+	h, _ := hashPasswordArgon2id("Passw0rd!!")
+	am := newAuthManager(dir, ServerConfig{Username: "admin", PasswordHash: h})
+	now := time.Now()
+	a, _, _, err := am.login("admin", "Passw0rd!!", "", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _, _, _ := am.login("admin", "Passw0rd!!", "", now)
+	if err := am.changePassword(a, "Passw0rd!!", "N3wPassw0rd!!"); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := am.getSession(a, now); !ok {
+		t.Fatal("current session should stay")
+	}
+	if _, ok := am.getSession(b, now); ok {
+		t.Fatal("other session should be signed out")
+	}
+}

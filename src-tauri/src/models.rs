@@ -205,6 +205,8 @@ pub struct DiscoverStartInput {
     pub cidr: String,
     pub rate_limit: Option<u32>,
     pub timeout_sec: Option<u32>,
+    #[serde(default)]
+    pub server_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

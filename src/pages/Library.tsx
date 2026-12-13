@@ -75,6 +75,9 @@ export function Library({
   const [rowMenuId, setRowMenuId] = useState<string | null>(null);
   const [addedDiscovered, setAddedDiscovered] = useState<string[]>([]);
   const [discoverCidr, setDiscoverCidr] = useState("");
+  const [discoverServerId, setDiscoverServerId] = useState("");
+  const activeDiscoverServerId =
+    foreignServers.find((s) => s.id === discoverServerId)?.id ?? foreignServers[0]?.id ?? "";
   const [discoverRunning, setDiscoverRunning] = useState(false);
   const [discoveredItems, setDiscoveredItems] = useState<
     { ip: string; domain: string; tls: string; ms: number }[]
@@ -540,12 +543,15 @@ export function Library({
                 <label className="text-[12px] text-muted">Foreign server</label>
                 <select
                   dir="ltr"
+                  value={activeDiscoverServerId}
+                  onChange={(e) => setDiscoverServerId(e.target.value)}
+                  disabled={foreignServers.length === 0 || discoverRunning}
                   className="h-9 w-full rounded-[6px] border border-border bg-bg px-2.5 font-mono text-[13px] text-text"
                 >
-                  {(foreignServers.length
-                    ? foreignServers
-                    : [{ id: "f1", name: "Hetzner-FSN1-02", host: "95.216.144.81" }]
-                  ).map((s) => (
+                  {foreignServers.length === 0 && (
+                    <option value="">No foreign server added yet</option>
+                  )}
+                  {foreignServers.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} ({s.host})
                     </option>
@@ -558,17 +564,18 @@ export function Library({
                   dir="ltr"
                   value={discoverCidr}
                   onChange={(e) => setDiscoverCidr(e.target.value)}
-                  placeholder="e.g. 95.216.144.0/24"
+                  placeholder="e.g. 203.0.113.0/24"
                   className="h-9 font-mono text-[13px]"
                 />
                 <Button
                   className="h-9 shrink-0 px-4"
-                  disabled={discoverRunning || !discoverCidr.trim()}
+                  disabled={discoverRunning || !discoverCidr.trim() || !activeDiscoverServerId}
                   onClick={async () => {
                     setDiscoverRunning(true);
                     setDiscoveredItems([]);
+                    let unlisten: (() => void) | null = null;
                     try {
-                      const unlisten = await api.listenDiscoverEvents((ev) => {
+                      unlisten = await api.listenDiscoverEvents((ev) => {
                         if (ev.eventType === "discover" && ev.result) {
                           const r = ev.result;
                           setDiscoveredItems((prev) => [
@@ -580,14 +587,20 @@ export function Library({
                               ms: Math.round(r.latencyMs),
                             })),
                           ]);
+                        } else if (ev.eventType === "error" && ev.message) {
+                          onNotify?.(ev.message);
                         } else if (ev.eventType === "done") {
                           setDiscoverRunning(false);
-                          unlisten();
+                          unlisten?.();
                         }
                       });
-                      await api.startDiscover({ cidr: discoverCidr.trim() });
+                      await api.startDiscover({
+                        cidr: discoverCidr.trim(),
+                        serverId: activeDiscoverServerId,
+                      });
                     } catch (err) {
                       setDiscoverRunning(false);
+                      unlisten?.();
                       onNotify?.(String(err));
                     }
                   }}

@@ -13,3 +13,11 @@ src-tauri/resources/probes/checksums.json
 *.db
 *.db-wal
 *.db-shm
+
+# Private agent/workspace material — never publish
+.agent/
+AGENTS.md
+docs/design-prompts/
+docs/release/
+*.key
+credentials.txt

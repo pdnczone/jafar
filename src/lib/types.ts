@@ -197,6 +197,8 @@ export interface DiscoverStartInput {
   cidr: string;
   rateLimit?: number;
   timeoutSec?: number;
+  /** Foreign server to run discovery from; defaults to the first one. */
+  serverId?: string;
 }
 
 export interface DiscoverProbeResult {

@@ -5,6 +5,9 @@ import path from "path";
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig(async () => ({
+  // The Linux server serves the panel under a random base path (/<path>/),
+  // so the web build must load its assets relative to index.html.
+  base: process.env.VITE_RUNTIME_MODE === "web" ? "./" : "/",
   plugins: [react()],
   resolve: {
     alias: {

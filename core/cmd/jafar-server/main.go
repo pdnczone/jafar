@@ -12,6 +12,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -239,15 +240,11 @@ func main() {
 			http.Error(w, `{"error":"forbidden"}`, http.StatusForbidden)
 			return
 		}
-		sec := generateTOTPSecret()
-		auth.mu.Lock()
-		auth.cfg.TOTPSecret = sec
-		_ = saveServerConfig(auth.dataDir, auth.cfg)
-		auth.mu.Unlock()
+		sec := auth.beginTOTPSetup()
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"secret":  sec,
-			"otpauth": fmt.Sprintf("otpauth://totp/Jafar:%s?secret=%s&issuer=Jafar", ent.Username, sec),
+			"otpauth": fmt.Sprintf("otpauth://totp/Jafar:%s?secret=%s&issuer=Jafar", url.PathEscape(ent.Username), sec),
 		})
 	})
 
@@ -266,19 +263,35 @@ func main() {
 			Code string `json:"code"`
 		}
 		_ = json.NewDecoder(io.LimitReader(r.Body, 4<<10)).Decode(&body)
-		auth.mu.Lock()
-		valid := auth.cfg.TOTPSecret != "" && verifyTOTP(auth.cfg.TOTPSecret, body.Code, time.Now())
-		if valid {
-			auth.cfg.TOTPEnabled = true
-			_ = saveServerConfig(auth.dataDir, auth.cfg)
-		}
-		auth.mu.Unlock()
-		if !valid {
-			http.Error(w, `{"error":"invalid 2FA code"}`, http.StatusBadRequest)
+		if err := auth.enableTOTP(strings.TrimSpace(body.Code), time.Now()); err != nil {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok", "totp_enabled": true})
+	})
+
+	mux.HandleFunc("POST "+prefix+"/api/auth/totp/disable", func(w http.ResponseWriter, r *http.Request) {
+		c, err := r.Cookie("jafar_session")
+		if err != nil {
+			writeJSONError(w, http.StatusUnauthorized, "not signed in")
+			return
+		}
+		ent, ok := auth.getSession(c.Value, time.Now())
+		if !ok || ent.Role != "admin" {
+			writeJSONError(w, http.StatusForbidden, "forbidden")
+			return
+		}
+		var body struct {
+			Password string `json:"password"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 4<<10)).Decode(&body)
+		if err := auth.disableTOTP(body.Password); err != nil {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok", "totp_enabled": false})
 	})
 
 	mux.HandleFunc("POST "+prefix+"/api/auth/logout", func(w http.ResponseWriter, r *http.Request) {
@@ -307,6 +320,7 @@ func main() {
 			"role":                 ent.Role,
 			"must_change_password": ent.MustChangePassword,
 			"via_hashem_sso":       ent.ViaHashemSSO,
+			"totp_enabled":         auth.totpEnabled(),
 		})
 	})
 
@@ -499,4 +513,10 @@ if (m) {
 	}
 
 	log.Fatal(http.ListenAndServe(addr, mux))
+}
+
+func writeJSONError(w http.ResponseWriter, status int, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }

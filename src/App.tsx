@@ -417,9 +417,12 @@ export function App() {
   };
 
   // Merge live Hashem fleet nodes when paired and connected
+  const fleetNodes = Array.isArray(hashemFleet?.nodes) ? hashemFleet.nodes : [];
+  const fleetTunnels = Array.isArray(hashemFleet?.tunnels) ? hashemFleet.tunnels : [];
+
   const hashemServers: Server[] =
     hashemStatus === "connected" && hashemFleet
-      ? hashemFleet.nodes.map((n) => ({
+      ? fleetNodes.map((n) => ({
           id: `hashem:${n.id}`,
           name: n.name,
           role: n.side === "iran" ? "iran" : "foreign",
@@ -453,9 +456,12 @@ export function App() {
         ? hashemServers.filter((s) => s.role === "foreign").map((s) => s.id)
         : selectedForeignIds;
 
+  const validHashemTunnels = fleetTunnels.filter(
+    (t) => t.iranNodeId !== "" && t.foreignNodeId !== ""
+  );
   const liveHashemLinks: NxTopologyLink[] | undefined =
-    hashemStatus === "connected" && hashemFleet && hashemFleet.tunnels.length > 0
-      ? hashemFleet.tunnels.map((t) => ({
+    hashemStatus === "connected" && hashemFleet && validHashemTunnels.length > 0
+      ? validHashemTunnels.map((t) => ({
           id: `hashem-tun-${t.id}`,
           fromServerId:
             t.mode === "reverse"

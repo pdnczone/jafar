@@ -62,6 +62,9 @@ type authManager struct {
 	sessions    map[string]sessionEntry
 	failedCount int
 	lockedUntil time.Time
+	// pendingTOTP holds a freshly generated secret until the admin proves it
+	// works with a valid code; the active secret is never replaced before that.
+	pendingTOTP string
 }
 
 func configPath(dataDir string) string {
@@ -276,11 +279,73 @@ func (a *authManager) changePassword(tok, currentPass, newPass string) error {
 	if err := saveServerConfig(a.dataDir, a.cfg); err != nil {
 		return err
 	}
+	// Sign out every other session: a password change must lock out anyone
+	// who was using the old password.
+	for k := range a.sessions {
+		if k != tok {
+			delete(a.sessions, k)
+		}
+	}
 	if ent, ok := a.sessions[tok]; ok {
 		ent.MustChangePassword = false
 		a.sessions[tok] = ent
 	}
 	return nil
+}
+
+// beginTOTPSetup creates a new pending secret. The active secret (if any)
+// keeps working until enableTOTP confirms the new one.
+func (a *authManager) beginTOTPSetup() string {
+	sec := generateTOTPSecret()
+	a.mu.Lock()
+	a.pendingTOTP = sec
+	a.mu.Unlock()
+	return sec
+}
+
+// enableTOTP promotes the pending secret once a valid code for it is given.
+func (a *authManager) enableTOTP(code string, now time.Time) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.pendingTOTP == "" {
+		return errors.New("start 2FA setup first")
+	}
+	if !verifyTOTP(a.pendingTOTP, code, now) {
+		return errors.New("invalid 2FA code")
+	}
+	prevSecret, prevEnabled := a.cfg.TOTPSecret, a.cfg.TOTPEnabled
+	a.cfg.TOTPSecret = a.pendingTOTP
+	a.cfg.TOTPEnabled = true
+	if err := saveServerConfig(a.dataDir, a.cfg); err != nil {
+		a.cfg.TOTPSecret, a.cfg.TOTPEnabled = prevSecret, prevEnabled
+		return err
+	}
+	a.pendingTOTP = ""
+	return nil
+}
+
+// disableTOTP turns 2FA off after re-checking the account password.
+func (a *authManager) disableTOTP(password string) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if !verifyPasswordArgon2id(password, a.cfg.PasswordHash) {
+		return errors.New("password is incorrect")
+	}
+	prevSecret, prevEnabled := a.cfg.TOTPSecret, a.cfg.TOTPEnabled
+	a.cfg.TOTPEnabled = false
+	a.cfg.TOTPSecret = ""
+	if err := saveServerConfig(a.dataDir, a.cfg); err != nil {
+		a.cfg.TOTPSecret, a.cfg.TOTPEnabled = prevSecret, prevEnabled
+		return err
+	}
+	a.pendingTOTP = ""
+	return nil
+}
+
+func (a *authManager) totpEnabled() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.cfg.TOTPEnabled && a.cfg.TOTPSecret != ""
 }
 
 // ensureSelfSignedCert generates a local ECDSA P-256 self-signed cert in <dataDir>/tls/.

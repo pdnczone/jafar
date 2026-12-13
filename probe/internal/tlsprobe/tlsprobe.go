@@ -90,8 +90,6 @@ func Probe(ctx context.Context, ip string, domain string, timeout time.Duration)
 		}
 
 		// Verify against system root CAs
-		opts := tls.Config{ServerName: domain}
-		_ = opts
 		verifyOpts := x509VerifyOpts(domain, state.PeerCertificates[1:])
 		if _, err := leaf.Verify(verifyOpts); err == nil {
 			res.CertValid = true
