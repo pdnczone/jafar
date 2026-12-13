@@ -1,6 +1,6 @@
 module github.com/jafar-project/jafar/addon
 
-go 1.26.0
+go 1.27.3
 
 require (
 	github.com/jafar-project/jafar/core v0.0.0-00010101000000-000000000000
