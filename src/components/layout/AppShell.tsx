@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpLeft,
   BookOpen,
+  Globe,
   Home as HomeIcon,
   Moon,
   PanelLeftClose,
@@ -459,14 +460,16 @@ export function AppShell({
                     aria-label={`${selectedIranCount} ${t("path.zoneIran")} · ${selectedAbroadCount} ${t("path.zoneAbroad")}`}
                     className="group/foot relative flex w-12 flex-col items-center justify-center gap-0.5 rounded-[8px] bg-bg/80 py-1.5 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                   >
-                    <span className="flex items-center gap-1.5 leading-none">
-                      <span className={cn("h-1.5 w-1.5 rounded-full", serversAllReady ? "bg-ok" : "bg-warn")} />
-                      <bdi dir="ltr" className="font-mono text-[11px] font-medium text-text tabular-nums">
+                    <span className="flex items-center gap-1 leading-none">
+                      <span className={cn("font-mono text-[9px] font-bold tracking-tight", serversAllReady ? "text-ok-text" : "text-warn-text")}>
+                        IR
+                      </span>
+                      <bdi dir="ltr" className="font-mono text-[11px] font-semibold text-text tabular-nums">
                         {selectedIranCount}
                       </bdi>
                     </span>
-                    <span className="flex items-center gap-1.5 leading-none">
-                      <span className="h-1.5 w-1.5 rounded-full bg-ok-soft" />
+                    <span className="flex items-center gap-1 leading-none">
+                      <Globe className="h-2.5 w-2.5 text-muted" strokeWidth={2} />
                       <bdi dir="ltr" className="font-mono text-[11px] font-medium text-muted tabular-nums">
                         {selectedAbroadCount}
                       </bdi>

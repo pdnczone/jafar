@@ -235,13 +235,13 @@ function ServerPillNode({
         </g>
       )}
 
-      {/* Optional NX missing-agent "Enable testing" pill directly on the node */}
+      {/* Optional NX/Hashem missing-agent "Enable testing" pill attached cleanly outside below the node */}
       {missingAgent && (
-        <g transform={`translate(${PILL_W / 2 - 48}, ${-h / 2 - 2})`}>
+        <g transform={`translate(0, ${h / 2 + 12})`}>
           <rect
-            x="-46"
+            x="-48"
             y="-9"
-            width="92"
+            width="96"
             height="18"
             rx="4"
             fill="var(--surface)"
@@ -787,8 +787,13 @@ export function NetworkPathDiagram({
               const sx = from.x + (to.x > from.x ? PILL_W / 2 + 2 : -PILL_W / 2 - 2);
               const ex = to.x + (to.x > from.x ? -PILL_W / 2 - 6 : PILL_W / 2 + 6);
               const stroke = isReverse ? "var(--warn)" : "var(--line-active)";
-              const labelX = isRtl ? WALL_X - 81 : WALL_X + 81;
-              const labelY = isReverse ? Math.min(from.y, to.y) + 8 : (from.y + to.y) / 2 - 12;
+              const parts = link.label ? link.label.split(" · ") : [];
+              const twoLine = parts.length === 2 && (link.label?.length ?? 0) > 14;
+              const pillW = twoLine ? 98 : 104;
+              const pillH = twoLine ? 28 : 20;
+              // Corridor between wall edge (WALL_X + 18) and Abroad pill edge (xAbroad - 108)
+              const labelX = isRtl ? WALL_X - 78 : WALL_X + 78;
+              const labelY = isReverse ? Math.min(from.y, to.y) + 8 : (from.y + to.y) / 2 - 4;
               return (
                 <g key={link.id}>
                   <path
@@ -808,23 +813,44 @@ export function NetworkPathDiagram({
                   {link.label && (
                     <g transform={`translate(${labelX}, ${labelY})`}>
                       <rect
-                        x="-58"
-                        y="-10"
-                        width="116"
-                        height="20"
+                        x={-pillW / 2}
+                        y={-pillH / 2}
+                        width={pillW}
+                        height={pillH}
                         rx="5"
                         fill="var(--surface)"
                         stroke={stroke}
                         strokeWidth="1.2"
                       />
-                      <text
-                        x="0"
-                        y="3.5"
-                        textAnchor="middle"
-                        className="fill-[var(--text)] font-mono text-[9.5px] font-medium"
-                      >
-                        {link.label}
-                      </text>
+                      {twoLine ? (
+                        <>
+                          <text
+                            x="0"
+                            y="-2.5"
+                            textAnchor="middle"
+                            className="fill-[var(--text)] font-mono text-[8.5px] font-semibold"
+                          >
+                            {parts[0]}
+                          </text>
+                          <text
+                            x="0"
+                            y="8.5"
+                            textAnchor="middle"
+                            className="fill-[var(--muted)] font-mono text-[8px] font-medium"
+                          >
+                            {parts[1]}
+                          </text>
+                        </>
+                      ) : (
+                        <text
+                          x="0"
+                          y="3.5"
+                          textAnchor="middle"
+                          className="fill-[var(--text)] font-mono text-[9px] font-medium"
+                        >
+                          {link.label}
+                        </text>
+                      )}
                     </g>
                   )}
                 </g>
