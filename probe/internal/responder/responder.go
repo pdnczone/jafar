@@ -24,7 +24,7 @@ type Server struct {
 }
 
 func New(port int, payloadBytes int) (*Server, error) {
-	if port <= 0 {
+	if port < 0 {
 		port = 443
 	}
 	if payloadBytes <= 0 {
