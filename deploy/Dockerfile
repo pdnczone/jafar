@@ -1,5 +1,6 @@
-FROM golang:1.26-alpine AS builder
+FROM golang:1.27-alpine AS builder
 WORKDIR /src
+ENV GOTOOLCHAIN=auto
 COPY core ./core
 COPY addon ./addon
 RUN cd addon && CGO_ENABLED=0 go build -ldflags="-s -w" -o /out/jafar-addon .
