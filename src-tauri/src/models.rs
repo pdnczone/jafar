@@ -35,6 +35,8 @@ pub struct ServerInput {
     pub username: String,
     pub auth_type: String,
     pub key_path: Option<String>,
+    #[serde(default)]
+    pub inline_key: Option<String>, // pasted private key PEM; stored only in OS keychain, never on disk
     pub secret: Option<String>, // password or key passphrase; stored only in OS keychain
     pub reality_mode: Option<String>,
     pub reality_port: Option<u16>,
@@ -187,8 +189,10 @@ impl Default for AppSettings {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ScanStartInput {
-    pub target_mode: String, // "all" | "favorites" | "category"
+    pub target_mode: String, // "all" | "favorites" | "category" | "selected"
     pub category: Option<String>,
+    #[serde(default)]
+    pub domains: Option<Vec<String>>,
     pub workers: Option<u32>,
     pub timeout_sec: Option<u32>,
     pub reality_attempts: Option<u32>,

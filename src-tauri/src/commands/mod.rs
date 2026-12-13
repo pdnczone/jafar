@@ -216,3 +216,221 @@ pub fn clear_last_crash_report(app: tauri::AppHandle) -> Result<(), String> {
     }
     Ok(())
 }
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VerifyAndSaveResponse {
+    pub test: SshTestResponse,
+    pub server: Option<Server>,
+}
+
+/// Real SSH verification BEFORE writing anything to SQLite or OS Keychain.
+/// If authentication fails or the user cancels TOFU, nothing is persisted.
+#[tauri::command]
+pub async fn verify_and_save_server(
+    state: State<'_, AppState>,
+    input: ServerInput,
+    trust_new_host: bool,
+    trust_changed_key: bool,
+) -> Result<VerifyAndSaveResponse, String> {
+    // Load existing server if editing so we preserve existing TOFU fingerprint and stored secret if omitted.
+    let existing = if let Some(ref id) = input.id {
+        let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+        db.list_servers()?.into_iter().find(|s| &s.id == id)
+    } else {
+        None
+    };
+
+    let expected_fp = if trust_changed_key {
+        None
+    } else {
+        existing.as_ref().and_then(|s| s.host_key_fingerprint.clone())
+    };
+    let expected_alg = if trust_changed_key {
+        None
+    } else {
+        existing.as_ref().and_then(|s| s.host_key_algorithm.clone())
+    };
+
+    let candidate = Server {
+        id: input.id.clone().unwrap_or_else(|| "pending".into()),
+        name: input.name.clone(),
+        role: input.role.clone(),
+        host: input.host.clone(),
+        port: input.port,
+        username: input.username.clone(),
+        auth_type: input.auth_type.clone(),
+        key_path: input.key_path.clone(),
+        has_secret: input.secret.as_deref().map(|s| !s.is_empty()).unwrap_or(false),
+        host_key_fingerprint: expected_fp,
+        host_key_algorithm: expected_alg,
+        reality_mode: input
+            .reality_mode
+            .clone()
+            .unwrap_or_else(|| "temp_responder".into()),
+        reality_port: input.reality_port.unwrap_or(443),
+        asn: None,
+        org: None,
+        country: None,
+        last_connected_at: None,
+        created_at: String::new(),
+        updated_at: String::new(),
+    };
+
+    let secret_override = match input.secret.as_deref().filter(|s| !s.is_empty()) {
+        Some(s) => Some(s.to_string()),
+        None => existing
+            .as_ref()
+            .and_then(|s| crate::keychain::get_server_secret(&s.id).ok().flatten()),
+    };
+    let inline_key_override = match input.inline_key.as_deref().filter(|s| !s.trim().is_empty()) {
+        Some(k) => Some(k.to_string()),
+        None => existing
+            .as_ref()
+            .and_then(|s| crate::keychain::get_inline_key(&s.id).ok().flatten()),
+    };
+
+    let (resp, new_tofu) = ssh::test_server_ssh_with_creds(
+        &candidate,
+        trust_new_host || trust_changed_key,
+        secret_override,
+        inline_key_override.clone(),
+    )
+    .await;
+
+    if resp.status != "ok" {
+        return Ok(VerifyAndSaveResponse {
+            test: resp,
+            server: None,
+        });
+    }
+
+    // Auth succeeded! Now persist server, inline key (keychain only), TOFU pin & ASN metadata.
+    let saved = {
+        let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+        let srv = db.save_server(input.clone())?;
+        if let Some(ref pem) = input.inline_key.as_deref().filter(|s| !s.trim().is_empty()) {
+            crate::keychain::set_inline_key(&srv.id, pem)?;
+        }
+        let asn_info = state.asn_db.lookup_ipv4(&srv.host);
+        let fp = new_tofu
+            .as_ref()
+            .map(|(f, _)| f.as_str())
+            .or(resp.fingerprint.as_deref());
+        let alg = new_tofu
+            .as_ref()
+            .map(|(_, a)| a.as_str())
+            .or(resp.algorithm.as_deref());
+        let _ = db.update_server_connection_meta(
+            &srv.id,
+            fp,
+            alg,
+            asn_info.as_ref().map(|a| a.asn),
+            asn_info.as_ref().map(|a| a.org.as_str()),
+            asn_info.as_ref().map(|a| a.country.as_str()),
+        );
+        db.list_servers()?
+            .into_iter()
+            .find(|s| s.id == srv.id)
+            .unwrap_or(srv)
+    };
+
+    Ok(VerifyAndSaveResponse {
+        test: resp,
+        server: Some(saved),
+    })
+}
+
+#[tauri::command]
+pub fn inspect_ssh_key(path_or_pem: String, is_inline: bool) -> ssh::SshKeyInspection {
+    ssh::inspect_ssh_key(&path_or_pem, is_inline)
+}
+
+#[tauri::command]
+pub fn list_local_ssh_keys() -> Vec<String> {
+    ssh::list_local_ssh_keys()
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SniDbUpdateResult {
+    pub source: String,
+    pub added: usize,
+    pub sha256: String,
+}
+
+#[tauri::command]
+pub async fn update_sni_database(
+    state: State<'_, AppState>,
+) -> Result<SniDbUpdateResult, String> {
+    use sha2::{Digest, Sha256};
+
+    let sources = [
+        (
+            "github",
+            "https://github.com/pdnczone/jafar/releases/latest/download/sni-db.json",
+            "https://github.com/pdnczone/jafar/releases/latest/download/sni-db.sha256",
+        ),
+        (
+            "pdnczone-mirror",
+            "https://pdnczone.com/dl/jafar/sni-db.json",
+            "https://pdnczone.com/dl/jafar/sni-db.sha256",
+        ),
+    ];
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(15))
+        .build()
+        .map_err(|e| format!("HTTP client error: {}", e))?;
+
+    let mut last_err = String::new();
+    for (name, db_url, hash_url) in sources {
+        let hash_res = match client.get(hash_url).send().await {
+            Ok(r) if r.status().is_success() => r.text().await.unwrap_or_default(),
+            Ok(r) => {
+                last_err = format!("{} hash HTTP {}", name, r.status());
+                continue;
+            }
+            Err(e) => {
+                last_err = format!("{} hash error: {}", name, e);
+                continue;
+            }
+        };
+        let expected_hash = hash_res
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
+            .trim()
+            .to_lowercase();
+        if expected_hash.len() != 64 {
+            last_err = format!("{} returned invalid sha256 manifest", name);
+            continue;
+        }
+        let body = match client.get(db_url).send().await {
+            Ok(r) if r.status().is_success() => r.text().await.unwrap_or_default(),
+            Ok(r) => {
+                last_err = format!("{} db HTTP {}", name, r.status());
+                continue;
+            }
+            Err(e) => {
+                last_err = format!("{} db error: {}", name, e);
+                continue;
+            }
+        };
+        let actual_hash = hex::encode(Sha256::digest(body.as_bytes()));
+        if actual_hash != expected_hash {
+            last_err = format!("{} SHA-256 mismatch (refused)", name);
+            continue;
+        }
+        let added = {
+            let db = state.db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+            db.upsert_sni_db_json(&body)?
+        };
+        return Ok(SniDbUpdateResult {
+            source: name.to_string(),
+            added,
+            sha256: actual_hash,
+        });
+    }
+    Err(format!("SNI list update failed: {}", last_err))
+}
