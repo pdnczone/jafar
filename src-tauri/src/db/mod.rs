@@ -174,7 +174,78 @@ impl Database {
             ])
             .map_err(|e| format!("Failed to seed SNI {}: {}", item.domain, e))?;
         }
+
+        // Also seed the verified 500+ domain database (Foreign + Iranian)
+        let bundled = include_str!("../../resources/sni-db.json");
+        let _ = self.upsert_sni_db_json(bundled);
         Ok(())
+    }
+
+    pub fn upsert_sni_db_json(&self, raw_json: &str) -> Result<usize, String> {
+        #[derive(serde::Deserialize)]
+        struct SniDbFile {
+            entries: Vec<SniDbEntry>,
+        }
+        #[derive(serde::Deserialize)]
+        struct SniDbEntry {
+            domain: String,
+            category: String,
+            provider: Option<String>,
+            country: Option<String>,
+            asn: Option<u32>,
+            #[serde(default)]
+            tags: Vec<String>,
+            source: Option<String>,
+            issuer: Option<String>,
+        }
+
+        let parsed: SniDbFile =
+            serde_json::from_str(raw_json).map_err(|e| format!("Invalid sni-db.json: {}", e))?;
+        let now = Utc::now().to_rfc3339();
+        let mut stmt = self
+            .conn
+            .prepare(
+                "INSERT OR IGNORE INTO snis
+                 (id, domain, category, provider, asn, notes, source, tags, is_favorite, is_blacklisted, created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 0, 0, ?9, ?9)",
+            )
+            .map_err(|e| format!("Failed to prepare sni-db insert: {}", e))?;
+
+        let mut inserted = 0usize;
+        for entry in parsed.entries {
+            let mut tags = entry.tags;
+            if let Some(ref c) = entry.country {
+                let tag = if c == "IR" { "iran" } else { "foreign" };
+                if !tags.iter().any(|t| t == tag) {
+                    tags.push(tag.to_string());
+                }
+            }
+            let tags_json = serde_json::to_string(&tags).unwrap_or_else(|_| "[]".to_string());
+            let notes = if entry.country.as_deref() == Some("IR") {
+                "Iranian domain (TLS 1.3 + X25519 + h2 verified). Useful for Iran-relay tunnels; for direct setups REALITY dest is dialed from abroad so foreign domains usually score higher."
+                    .to_string()
+            } else if let Some(ref iss) = entry.issuer {
+                format!("Verified TLS 1.3 + X25519 + h2 (CA: {})", iss)
+            } else {
+                "Verified TLS 1.3 + X25519 + h2".to_string()
+            };
+            let id = Uuid::new_v4().to_string();
+            let changed = stmt
+                .execute(params![
+                    id,
+                    entry.domain,
+                    entry.category,
+                    entry.provider,
+                    entry.asn,
+                    notes,
+                    entry.source.unwrap_or_else(|| "sni-db".to_string()),
+                    tags_json,
+                    now
+                ])
+                .unwrap_or(0);
+            inserted += changed;
+        }
+        Ok(inserted)
     }
 
     // --- Servers ---

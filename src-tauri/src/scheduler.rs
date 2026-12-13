@@ -46,6 +46,7 @@ pub fn spawn_scheduler(
                     ScanStartInput {
                         target_mode: "all".into(),
                         category: None,
+                        domains: None,
                         workers: Some(settings.workers),
                         timeout_sec: Some(settings.timeout_sec),
                         reality_attempts: Some(settings.reality_attempts),

@@ -162,6 +162,11 @@ pub async fn run_full_scan(
                 .as_deref()
                 .map(|c| c == "all" || s.category == c)
                 .unwrap_or(true),
+            "selected" => input
+                .domains
+                .as_ref()
+                .map(|list| list.iter().any(|d| d.eq_ignore_ascii_case(&s.domain)))
+                .unwrap_or(false),
             _ => true,
         })
         .collect();
@@ -277,19 +282,57 @@ pub async fn run_full_scan(
                                         }
                                     }
                                 }
+                                let use_two_pass = domains.len() > 60 && foreign_server.is_some();
+                                if foreign_server.is_none() {
+                                    emit_ev(UiScanEvent {
+                                        scan_id: scan_id.clone(),
+                                        event_type: "status".into(),
+                                        vantage: Some("iran_vps".into()),
+                                        domain: None,
+                                        stage: Some("dns_tls_only".into()),
+                                        completed: Some(0),
+                                        total: Some(total_targets),
+                                        message: Some("Running DNS/TLS/cert/HTTP/ASN checks (add a foreign server for full REALITY path testing)".into()),
+                                        result: None,
+                                    });
+                                } else if use_two_pass {
+                                    emit_ev(UiScanEvent {
+                                        scan_id: scan_id.clone(),
+                                        event_type: "status".into(),
+                                        vantage: Some("iran_vps".into()),
+                                        domain: None,
+                                        stage: Some("pass1_quick".into()),
+                                        completed: Some(0),
+                                        total: Some(total_targets),
+                                        message: Some(format!(
+                                            "Pass 1/2: Quick DNS + TLS screening on {} domains...",
+                                            domains.len()
+                                        )),
+                                        result: None,
+                                    });
+                                }
+
+                                let pass1_results: Arc<Mutex<Vec<(String, f64, bool)>>> =
+                                    Arc::new(Mutex::new(Vec::new()));
+                                let pass1_results_cb = pass1_results.clone();
+
                                 let job = serde_json::json!({
                                     "domains": domains,
                                     "vantage": "iran_vps",
                                     "workers": workers,
                                     "timeoutSec": timeout_sec,
-                                    "tcpAttempts": 3,
+                                    "tcpAttempts": if use_two_pass { 1 } else { 3 },
                                     "dohUrl": settings.doh_url,
-                                    "foreignHost": foreign_server.as_ref().map(|f| f.host.clone()).unwrap_or_default(),
+                                    "foreignHost": if use_two_pass {
+                                        String::new()
+                                    } else {
+                                        foreign_server.as_ref().map(|f| f.host.clone()).unwrap_or_default()
+                                    },
                                     "foreignPort": active_foreign_port.unwrap_or(443),
                                     "foreignAsn": foreign_server.as_ref().and_then(|f| f.asn),
                                     "foreignCountry": foreign_server.as_ref().and_then(|f| f.country.clone()).unwrap_or_default(),
                                     "realityMode": foreign_server.as_ref().map(|f| f.reality_mode.clone()).unwrap_or_else(|| "existing_xray".into()),
-                                    "realityAttempts": reality_attempts,
+                                    "realityAttempts": if use_two_pass { 0 } else { reality_attempts },
                                     "payloadBytes": 512 * 1024,
                                     "weights": settings.weights,
                                     "historicalStability": hist_map
@@ -320,6 +363,9 @@ pub async fn run_full_scan(
                                                 }),
                                                 "result" => {
                                                     if let Some(p) = ev.result {
+                                                        if let Ok(mut list) = pass1_results_cb.lock() {
+                                                            list.push((p.domain.clone(), p.score, p.eligible));
+                                                        }
                                                         let saved = process_probe_result(
                                                             &scan_id,
                                                             p,
@@ -365,6 +411,88 @@ pub async fn run_full_scan(
                                     },
                                 )
                                 .await;
+
+                                // Pass 2: full REALITY path test on top 50 eligible domains
+                                if stream_res.is_ok() && use_two_pass && !cancel_flag.load(Ordering::SeqCst) {
+                                    let top_domains: Vec<String> = {
+                                        let mut list = pass1_results.lock().map(|g| g.clone()).unwrap_or_default();
+                                        list.sort_by(|a, b| {
+                                            b.2.cmp(&a.2)
+                                                .then_with(|| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal))
+                                        });
+                                        list.into_iter().filter(|x| x.2).take(50).map(|x| x.0).collect()
+                                    };
+                                    if !top_domains.is_empty() {
+                                        emit_ev(UiScanEvent {
+                                            scan_id: scan_id.clone(),
+                                            event_type: "status".into(),
+                                            vantage: Some("iran_vps".into()),
+                                            domain: None,
+                                            stage: Some("pass2_reality".into()),
+                                            completed: Some(0),
+                                            total: Some(top_domains.len() as i64),
+                                            message: Some(format!(
+                                                "Pass 2/2: Full REALITY path test on top {} candidates...",
+                                                top_domains.len()
+                                            )),
+                                            result: None,
+                                        });
+                                        let job2 = serde_json::json!({
+                                            "domains": top_domains,
+                                            "vantage": "iran_vps",
+                                            "workers": workers.min(8),
+                                            "timeoutSec": timeout_sec,
+                                            "tcpAttempts": 3,
+                                            "dohUrl": settings.doh_url,
+                                            "foreignHost": foreign_server.as_ref().map(|f| f.host.clone()).unwrap_or_default(),
+                                            "foreignPort": active_foreign_port.unwrap_or(443),
+                                            "foreignAsn": foreign_server.as_ref().and_then(|f| f.asn),
+                                            "foreignCountry": foreign_server.as_ref().and_then(|f| f.country.clone()).unwrap_or_default(),
+                                            "realityMode": foreign_server.as_ref().map(|f| f.reality_mode.clone()).unwrap_or_else(|| "existing_xray".into()),
+                                            "realityAttempts": reality_attempts,
+                                            "payloadBytes": 512 * 1024,
+                                            "weights": settings.weights,
+                                            "historicalStability": hist_map
+                                        });
+                                        let _ = ssh::run_remote_probe_stream(
+                                            &session,
+                                            &remote_bin,
+                                            "scan",
+                                            &job2.to_string(),
+                                            |line| {
+                                                if cancel_flag.load(Ordering::SeqCst) {
+                                                    return;
+                                                }
+                                                if let Ok(ev) = parse_probe_line(&line) {
+                                                    if ev.event_type == "result" {
+                                                        if let Some(p) = ev.result {
+                                                            let saved = process_probe_result(
+                                                                &scan_id,
+                                                                p,
+                                                                &line,
+                                                                &sni_map,
+                                                                &db,
+                                                                &asn_db,
+                                                            );
+                                                            emit_ev(UiScanEvent {
+                                                                scan_id: scan_id.clone(),
+                                                                event_type: "result".into(),
+                                                                vantage: Some("iran_vps".into()),
+                                                                domain: Some(saved.domain.clone()),
+                                                                stage: Some("pass2_reality".into()),
+                                                                completed: ev.completed,
+                                                                total: ev.total,
+                                                                message: None,
+                                                                result: Some(saved),
+                                                            });
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                        )
+                                        .await;
+                                    }
+                                }
 
                                 if let Err(e) = stream_res {
                                     scan_failed = Some(e);
