@@ -46,12 +46,28 @@ jobs:
         include:
           - platform: macos-latest
             args: "--target aarch64-apple-darwin"
+            target_os: darwin
+            target_arch: arm64
+            expect_arch: arm64
+            rust_target: aarch64-apple-darwin
           - platform: macos-latest
             args: "--target x86_64-apple-darwin"
+            target_os: darwin
+            target_arch: amd64
+            expect_arch: x86_64
+            rust_target: x86_64-apple-darwin
           - platform: windows-latest
             args: ""
+            target_os: windows
+            target_arch: amd64
+            expect_arch: x86_64
+            rust_target: x86_64-pc-windows-msvc
           - platform: ubuntu-22.04
             args: ""
+            target_os: linux
+            target_arch: amd64
+            expect_arch: x86_64
+            rust_target: x86_64-unknown-linux-gnu
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -69,14 +85,17 @@ jobs:
         with:
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - name: Install Linux Tauri dependencies
+      - name: Install Linux Tauri & xvfb dependencies
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libsecret-1-dev
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libsecret-1-dev xvfb file
 
-      - name: Build Go sni-probe binaries (linux/amd64, linux/arm64, host local)
+      - name: Build Go sni-probe binaries for exact target (${{ matrix.target_os }}/${{ matrix.target_arch }})
         shell: bash
+        env:
+          TARGET_OS: ${{ matrix.target_os }}
+          TARGET_ARCH: ${{ matrix.target_arch }}
         run: |
           chmod +x probe/scripts/build-probes.sh
           ./probe/scripts/build-probes.sh
@@ -111,7 +130,81 @@ jobs:
 
             Cross-platform VLESS REALITY SNI scanner for Iran (Desktop app, Web UI, NX Panel & Hashem addon).
 
-            > **Note:** Pre-release builds are unsigned. On macOS run `xattr -cr "/Applications/Jafar.app"` if Gatekeeper blocks it; on Windows click **More info → Run anyway**.
+            > **Unsigned pre-release:** On macOS run `xattr -dr com.apple.quarantine /Applications/Jafar.app`; on Windows click **More info → Run anyway**.
           releaseDraft: false
           prerelease: true
           args: ${{ matrix.args }}
+
+      - name: Verify bundled app & sni-probe-local architectures match (macOS)
+        if: matrix.platform == 'macos-latest'
+        shell: bash
+        run: |
+          APP="src-tauri/target/${{ matrix.rust_target }}/release/bundle/macos/Jafar.app"
+          APP_BIN="$APP/Contents/MacOS/jafar"
+          PROBE_BIN="$APP/Contents/Resources/resources/probes/sni-probe-local"
+          file "$APP_BIN"
+          file "$PROBE_BIN"
+          APP_ARCH="$(lipo -archs "$APP_BIN")"
+          PROBE_ARCH="$(lipo -archs "$PROBE_BIN")"
+          echo "app=$APP_ARCH probe=$PROBE_ARCH expect=${{ matrix.expect_arch }}"
+          test "$APP_ARCH" = "${{ matrix.expect_arch }}"
+          test "$PROBE_ARCH" = "${{ matrix.expect_arch }}"
+          test ! -f "$APP/Contents/Resources/resources/probes/sni-probe-local.exe"
+
+      - name: Verify bundled app & sni-probe-local architectures match (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        shell: bash
+        run: |
+          APP_BIN="src-tauri/target/release/jafar"
+          PROBE_BIN="src-tauri/resources/probes/sni-probe-local"
+          file "$APP_BIN" | grep -qi "x86-64"
+          file "$PROBE_BIN" | grep -qi "x86-64"
+
+      - name: Verify bundled app & sni-probe-local architectures match (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          $probe = "src-tauri/resources/probes/sni-probe-local.exe"
+          if (-not (Test-Path $probe)) { throw "Missing sni-probe-local.exe" }
+          if (Test-Path "src-tauri/resources/probes/sni-probe-local") { throw "Stale non-Windows sni-probe-local present" }
+          $bytes = [System.IO.File]::ReadAllBytes($probe)
+          if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw "sni-probe-local.exe is not a PE binary" }
+
+      - name: Launch smoke test — app must stay up 15s (macOS)
+        if: matrix.platform == 'macos-latest' && matrix.target_arch == 'arm64'
+        shell: bash
+        run: |
+          APP_BIN="src-tauri/target/${{ matrix.rust_target }}/release/bundle/macos/Jafar.app/Contents/MacOS/jafar"
+          "$APP_BIN" &
+          PID=$!
+          sleep 15
+          if ! kill -0 "$PID" 2>/dev/null; then
+            echo "FAIL: Jafar exited before 15s!"
+            exit 1
+          fi
+          kill "$PID" 2>/dev/null || true
+          echo "PASS: macOS Jafar stayed running for 15s"
+
+      - name: Launch smoke test — app must stay up 15s (Linux xvfb)
+        if: matrix.platform == 'ubuntu-22.04'
+        shell: bash
+        run: |
+          xvfb-run -a src-tauri/target/release/jafar &
+          PID=$!
+          sleep 15
+          if ! kill -0 "$PID" 2>/dev/null; then
+            echo "FAIL: Linux Jafar exited before 15s!"
+            exit 1
+          fi
+          kill "$PID" 2>/dev/null || true
+          echo "PASS: Linux Jafar stayed running for 15s"
+
+      - name: Launch smoke test — app must stay up 15s (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "src-tauri/target/release/jafar.exe" -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { throw "FAIL: Windows Jafar exited with code $($p.ExitCode) before 15s!" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "PASS: Windows Jafar stayed running for 15s"

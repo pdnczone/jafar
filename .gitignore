@@ -1,8 +1,11 @@
 node_modules/
 dist/
 dist-web/
+dist-bundles/
 src-tauri/target/
 src-tauri/gen/schemas/
+src-tauri/resources/probes/sni-probe-*
+src-tauri/resources/probes/checksums.json
 .DS_Store
 .env
 .env.*

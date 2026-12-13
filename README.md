@@ -49,9 +49,23 @@ Grab the latest pre-release installer for your platform from the [Releases page]
 
 | Platform | Artifact | Notes |
 | --- | --- | --- |
-| **macOS (Apple Silicon / Intel)** | `.dmg` | Unsigned pre-release: if Gatekeeper warns, run `xattr -cr "/Applications/Jafar.app"` |
+| **macOS (Apple Silicon / Intel)** | `.dmg` | Unsigned pre-release — see **macOS Quarantine Fix** below |
 | **Windows (x64)** | `.msi` / `.exe` | Unsigned pre-release: click **More info → Run anyway** |
 | **Linux (x64)** | `.AppImage` / `.deb` | `chmod +x Jafar_*.AppImage && ./Jafar_*.AppImage` |
+
+### macOS Quarantine Fix (Unsigned Pre-Release)
+
+Until Apple Developer signing & notarization are enabled, macOS Gatekeeper may show *"Jafar is damaged and can't be opened"* after dragging `Jafar.app` to `/Applications`. Run once in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Jafar.app
+```
+
+<div dir="rtl" align="right">
+
+**رفع خطای macOS (نسخهٔ پیش‌انتشار بدون امضای اپل):** اگر بعد از انتقال `Jafar.app` به پوشه `Applications` پیام *«Jafar is damaged and can't be opened»* دیدید، یک بار دستور بالا را در Terminal اجرا کنید.
+
+</div>
 
 ---
 
