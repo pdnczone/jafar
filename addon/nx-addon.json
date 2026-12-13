@@ -8,9 +8,6 @@
   "events": [
     "node.connected",
     "node.disconnected",
-    "tunnel.created",
-    "tunnel.updated",
-    "tunnel.deleted",
     "panel.addon_removed"
   ],
   "health": "/health",
@@ -85,7 +82,7 @@
     }
   ],
   "setup": "/nx/setup",
-  "signature": "veSgnGcaqIbc17I0tXu8ReQ68fUE+/yVo1/NHyu96TguutHnD5zC9OtxfrYgL7azZFyqvP8l1idwePCD5NGGBQ==",
+  "signature": "W9k+C/Ib/RG8bAHJcfNpYff5ShwB2Ovu/6TwkhKeafzQ8aQpNJ4dWwh2Uh7rKMR4wvq9J6hLLt7q4sq5OUFXDA==",
   "slug": "jafar",
   "ui": "/",
   "version": "1.0.0",
