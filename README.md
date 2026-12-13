@@ -1,123 +1,156 @@
-<p align="center">
-  <img src="assets/brand/jafar-wordmark.svg" alt="Jafar — Sees Every SNI" width="420" />
-</p>
+<div align="center">
 
-<p align="center">
-  <strong>Find the best SNI for your VLESS REALITY setup — tested live from your own servers inside Iran, through the filter, to your servers abroad.</strong>
-</p>
+<img src="assets/brand/jafar-icon.svg" alt="Jafar" width="112">
 
-<p align="center">
-  <a href="https://github.com/pdnczone/jafar/releases"><img src="https://img.shields.io/github/v/release/pdnczone/jafar?include_prereleases&style=flat-square&color=3DDC97&labelColor=111317" alt="Release" /></a>
-  <a href="https://github.com/pdnczone/jafar/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/pdnczone/jafar/release.yml?style=flat-square&label=build&labelColor=111317" alt="Build Status" /></a>
-  <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-181B20?style=flat-square&labelColor=111317" alt="Platforms" />
-  <img src="https://img.shields.io/badge/i18n-English%20%7C%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-181B20?style=flat-square&labelColor=111317" alt="Languages" />
-</p>
+# Jafar
 
----
+**Finds the SNI that gets through. Tested live from your own servers in Iran, through the filter, to your servers abroad.**
 
-## What is Jafar?
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/pdnczone/jafar/main/install.sh)
+```
 
-Jafar finds the best SNI / `dest` candidates for **Xray VLESS REALITY**. Instead of guessing from stale lists on the internet, Jafar tests hundreds of domains from your own Iran servers (and your local PC side by side), across the filter wall, to your foreign servers — showing which ones pass cleanly, which get reset, and which are throttled. Then you copy the winner into your config with one click.
+[![Release](https://img.shields.io/github/v/release/pdnczone/jafar?include_prereleases&label=release&color=3DDC97&labelColor=111317)](https://github.com/pdnczone/jafar/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/pdnczone/jafar/release.yml?label=build&labelColor=111317)](https://github.com/pdnczone/jafar/actions/workflows/release.yml)
+[![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-181B20?labelColor=111317)](#install)
+[![Languages](https://img.shields.io/badge/English%20%7C%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-181B20?labelColor=111317)](README.fa.md)
+[![License](https://img.shields.io/badge/license-proprietary-181B20?labelColor=111317)](LICENSE)
 
-<div dir="rtl" align="right">
+[Install](#install) · [How it works](#how-it-works) · [Features](#features) · [Command line](#command-line) · [Build](#build-from-source) · [فارسی](README.fa.md)
 
-### جعفر چیست؟
-
-جعفر بهترین SNI را برای کانفیگ **VLESS REALITY** پیدا می‌کند. صدها دامنه را از سرورهای خودت داخل ایران (و هم‌زمان از اینترنت سیستم خودت)، از پشت فیلتر، تا سرورهای خارجت تست می‌کند و نشان می‌دهد کدام رد می‌شود، کدام ریست می‌خورد و کدام کند است. بعد بهترینش را با یک کلیک در کانفیگت کپی می‌کنی.
+<img src="docs/img/home.png" alt="Jafar home screen: Iran servers, the filter, foreign servers and the best SNIs" width="100%">
 
 </div>
 
 ---
 
-## Highlights
+## Why Jafar
 
-- **Zero-Thinking Flow**: Visual network map (`Your PC` & `Iran servers` → `Filter wall` → `Foreign servers` → `SNI site`) with live packet flow, clear **A / B / C / F** grades, and one-click copy (`SNI`, `realitySettings`, `serverNames + dest`, or full VLESS REALITY inbound JSON).
-- **Multi-Server & Per-Pair Matrix**: Test any number of Iran and foreign servers together; inspect per-pair pass/fail dot matrices and Iran VPS vs Local PC results side by side.
-- **Real uTLS Chrome Fingerprint**: Uses `refraction-networking/utls` (`HelloChrome_Auto`) so DPI sees the exact same ClientHello as real REALITY clients (`fp=chrome`).
-- **Temporary Responder & Existing Xray Modes**: Automatically spins up a short-lived TLS 1.3 responder on a free port on your foreign server (measuring throughput & DPI throttling) and tears it down when done — or probes your existing Xray REALITY inbound directly.
-- **Security First**: Pure-Rust SSH/SFTP (`russh`) with **TOFU host-key verification** (SHA-256 fingerprint + loud warning if a host key ever changes), OS Keychain secret storage, and offline CC0 `iptoasn` GeoIP/ASN database.
-- **Panel Ecosystem**:
-  - **Hashem Panel Addon**: Automatic fleet & tunnel mirroring (central + standalone Peer Link), Ed25519 single sign-on, SSH-free node-channel probes with CPU/Autopilot guards, and confirmed Xray Reality SNI apply with foreign-side pre-check and 45-second automatic rollback.
-  - **NX Panel Mode**: Automatic Iran/Abroad topology classification (`core/nxclassify`) with reverse/direct tunnel awareness.
-- **Bilingual & Accessible**: Full **English (LTR)** and **Persian / فارسی (RTL)** with bundled Geist & Vazirmatn fonts, Dark & Light themes (WCAG AA contrast), and responsive desktop/mobile layouts.
+- **Tested where it matters.** Lists of "good SNIs" go stale in days and were never tested on your network. Jafar tests from your own Iran servers and your own internet, to your own foreign servers.
+- **The same ClientHello as your clients.** The REALITY path test uses a real Chrome fingerprint (uTLS), so the filter sees exactly what it sees from `fp=chrome`.
+- **One answer, not a spreadsheet.** Each SNI gets a grade from A to F and a one-line reason. Copy the winner as an SNI, as `realitySettings`, or as a full inbound.
+- **Fits your panel.** Runs inside [Hashem](https://github.com/pdnczone/hashem-panel) and NX Panel, picks up your servers and tunnels on its own, and can apply a new SNI to a tunnel with automatic rollback.
 
----
+## How it works
 
-## Download & Test (`v0.0.1`)
+```mermaid
+flowchart LR
+    PC(["Your PC"]) --> W
+    IR["Iran servers"] --> W
+    W{{"Filter"}} --> F["Foreign servers"]
+    F --> S(["SNI site"])
+```
 
-Grab the latest pre-release installer for your platform from the [Releases page](https://github.com/pdnczone/jafar/releases):
+1. **Add your servers.** An Iran server, a foreign server, or both. Your own PC counts as an Iran vantage point too.
+2. **Scan.** Jafar checks each SNI for TLS 1.3, X25519, h2, a valid certificate and no redirects, then sends real REALITY handshakes from Iran to your foreign server and watches for resets, timeouts and throttling.
+3. **Pick and copy.** The best SNIs come first, grouped as *Use these*, *Maybe* and *Don't use*.
 
-| Platform | Artifact | Notes |
-| --- | --- | --- |
-| **macOS (Apple Silicon / Intel)** | `.dmg` | Unsigned pre-release — see **macOS Quarantine Fix** below |
-| **Windows (x64)** | `.msi` / `.exe` | Unsigned pre-release: click **More info → Run anyway** |
-| **Linux (x64)** | `.AppImage` / `.deb` | `chmod +x Jafar_*.AppImage && ./Jafar_*.AppImage` |
+## Install
 
-### macOS Quarantine Fix (Unsigned Pre-Release)
+### Linux server (web panel)
 
-Until Apple Developer signing & notarization are enabled, macOS Gatekeeper may show *"Jafar is damaged and can't be opened"* after dragging `Jafar.app` to `/Applications`. Run once in Terminal:
+Run on the Iran server as root:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/pdnczone/jafar/main/install.sh)
+```
+
+It installs Jafar as a service on a random port and prints its address with a username and password:
+
+```text
+Jafar is running.
+URL:      https://<server-ip>:<port>/<path>/
+Username: <user>
+Password: <password>
+```
+
+| Option | What it does |
+| --- | --- |
+| `--port N` · `--path P` · `--user U` | Choose them yourself instead of random |
+| `--domain example.com` | Use a Let's Encrypt certificate |
+| `--binary-file FILE` | Install offline, when GitHub is slow or filtered |
+| `--uninstall [--purge]` | Remove Jafar, optionally with its data |
+
+Running the command again updates Jafar and keeps your data.
+
+### Desktop app
+
+Download from [Releases](https://github.com/pdnczone/jafar/releases/latest):
+
+| System | File |
+| --- | --- |
+| macOS (Apple Silicon · Intel) | `.dmg` |
+| Windows (x64) | `.exe` or `.msi` |
+| Linux (x64) | `.AppImage` or `.deb` |
+
+The builds are not signed yet. On macOS, if you see *"Jafar is damaged and can't be opened"*, run this once:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Jafar.app
 ```
 
-<div dir="rtl" align="right">
+On Windows, choose **More info → Run anyway**.
 
-**رفع خطای macOS (نسخهٔ پیش‌انتشار بدون امضای اپل):** اگر بعد از انتقال `Jafar.app` به پوشه `Applications` پیام *«Jafar is damaged and can't be opened»* دیدید، یک بار دستور بالا را در Terminal اجرا کنید.
+### Inside Hashem
 
-</div>
+Open **Jafar** in Hashem's menu and press **Install**. Your Hashem servers and tunnels appear in Jafar without any setup, and you open it from Hashem without a second login.
 
----
+## Features
 
-## Architecture
+- **Network map:** your PC and Iran servers, the filter, your foreign servers and the SNI site, with every server pair shown live during a scan.
+- **Many servers:** test any number of Iran and foreign servers together, and see which pairs pass for each SNI.
+- **REALITY path test:** a short-lived responder on the foreign server, or your existing Xray inbound on port 443.
+- **Grades with reasons:** configurable scoring weights, and an Advanced view with every measured value.
+- **History:** scheduled re-scans, and what changed since the last one.
+- **Secure by default:** SSH host keys checked on first connect (TOFU), secrets kept in the system keychain, and an offline ASN database, so nothing leaks to third-party APIs.
+- **English and Persian**, light and dark.
+
+## Command line
+
+On a Linux server:
 
 ```text
-├── src/            React + TypeScript + Vite + Tailwind CSS + Framer Motion (EN/FA, Dark/Light)
-├── src-tauri/      Tauri 2 (Rust) desktop shell, russh/TOFU, Keychain, SQLite, offline ASN DB
-├── probe/          Go static probe & ephemeral REALITY responder (linux/amd64, linux/arm64, host)
-├── core/           Shared Go packages: Hashem fleet/SSE/SSO mirror & NX topology classifier
-└── assets/brand/   Official Jafar SVG icon & wordmark
+jafar status            Service state and version
+jafar url               Print the panel address again
+jafar reset-password    Set a new password
+jafar set port|path|user
+jafar update            Update to the latest release
+jafar logs              Follow the service log
+jafar uninstall         Remove Jafar
 ```
 
----
+## Requirements
 
-## Local Development
+- **Linux server:** Ubuntu 20.04+, Debian 11+ or a RHEL-family system, `amd64` or `arm64`, root access.
+- **Desktop:** macOS 11+, Windows 10+, or a recent 64-bit Linux.
+- **For the REALITY path test:** a foreign server you can reach by SSH, or one linked through Hashem.
 
-### Prerequisites
-- **Node.js** 20+ & `npm`
-- **Go** 1.24+
-- **Rust** (`rustup`, `cargo`) — required for Tauri desktop builds
+## Build from source
 
-### Quick Start
+You need Node.js 20+, Go 1.24+ and Rust.
+
 ```bash
-# 1. Build Go probe binaries
 ./probe/scripts/build-probes.sh
+```
 
-# 2. Install frontend dependencies
+```bash
 npm install
+```
 
-# 3. Run in browser preview (http://127.0.0.1:1420)
-npm run dev
-
-# Or run the full Tauri desktop app
+```bash
 npm run tauri dev
 ```
 
-### Tests & Production Build
-```bash
-# Go core & probe tests
-(cd core && go test -race -v ./...)
-(cd probe && go test -v ./...)
+Tests: `(cd core && go test -race ./...)`, `(cd src-tauri && cargo test)` and `npm run build`.
 
-# Rust backend tests
-(cd src-tauri && cargo test)
+## License
 
-# Frontend typecheck & production bundle
-npm run build
-```
+Jafar is made by **[pdnczone](https://github.com/pdnczone)**. © pdnczone, all rights reserved (see [LICENSE](LICENSE)). You may install and use the official releases; copying, modifying or redistributing the source needs the author's permission.
 
 ---
 
-<p align="center">
-  <img src="assets/brand/jafar-icon.svg" alt="Jafar" width="22" valign="middle" /> &nbsp;<strong>DNC made this</strong>
-</p>
+<div align="center">
+
+<img src="assets/brand/jafar-icon.svg" alt="" width="22"> &nbsp;**DNC made this**
+
+</div>
