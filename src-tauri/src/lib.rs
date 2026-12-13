@@ -8,10 +8,14 @@ pub mod scanner;
 pub mod scheduler;
 pub mod ssh;
 
+use std::backtrace::Backtrace;
+use std::fs::OpenOptions;
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
+use chrono::Utc;
 use tauri::Manager;
 
 use crate::asn::AsnDb;
@@ -28,12 +32,62 @@ fn resolve_db_path(app: &tauri::AppHandle) -> PathBuf {
         .join("sni-hunter.db")
 }
 
+pub fn resolve_log_dir(app: &tauri::AppHandle) -> PathBuf {
+    if let Ok(dir) = app.path().app_log_dir() {
+        return dir;
+    }
+    dirs::data_local_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("jafar")
+        .join("logs")
+}
+
+fn install_panic_hook(log_dir: PathBuf) {
+    let prev = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let _ = std::fs::create_dir_all(&log_dir);
+        let ts = Utc::now().to_rfc3339();
+        let location = info
+            .location()
+            .map(|l| format!("{}:{}:{}", l.file(), l.line(), l.column()))
+            .unwrap_or_else(|| "unknown".into());
+        let payload = info
+            .payload()
+            .downcast_ref::<&str>()
+            .copied()
+            .or_else(|| info.payload().downcast_ref::<String>().map(|s| s.as_str()))
+            .unwrap_or("unknown panic payload");
+        let bt = Backtrace::force_capture();
+        let report = format!(
+            "Jafar Crash Report\nTime: {}\nOS/Arch: {}/{}\nLocation: {}\nMessage: {}\n\nBacktrace:\n{}\n",
+            ts,
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+            location,
+            payload,
+            bt
+        );
+        let _ = std::fs::write(log_dir.join("last-crash.log"), &report);
+        if let Ok(mut f) = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log_dir.join("crash.log"))
+        {
+            let _ = writeln!(f, "==== {} ====\n{}", ts, report);
+        }
+        prev(info);
+    }));
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
+            let log_dir = resolve_log_dir(app.handle());
+            install_panic_hook(log_dir);
+
             let db_path = resolve_db_path(app.handle());
             let db = Arc::new(Mutex::new(
                 Database::open(&db_path).expect("Failed to initialize SQLite database"),
@@ -81,7 +135,9 @@ pub fn run() {
             commands::cancel_scan,
             commands::start_discover,
             commands::get_asn_db_status,
+            commands::get_last_crash_report,
+            commands::clear_last_crash_report,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running SNI Hunter");
+        .expect("error while running Jafar");
 }

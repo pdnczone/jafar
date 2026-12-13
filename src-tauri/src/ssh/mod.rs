@@ -496,7 +496,7 @@ pub async fn start_foreign_responder(
     let (ready_tx, ready_rx) = tokio::sync::oneshot::channel::<Result<u16, String>>();
     let (stop_tx, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
 
-    tokio::spawn(async move {
+    tauri::async_runtime::spawn(async move {
         let mut ready_tx = Some(ready_tx);
         let mut buf = String::new();
         loop {

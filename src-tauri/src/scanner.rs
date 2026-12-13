@@ -196,7 +196,7 @@ pub async fn run_full_scan(
     let reality_attempts = input.reality_attempts.unwrap_or(settings.reality_attempts);
     let scan_id_ret = scan_id.clone();
 
-    tokio::spawn(async move {
+    tauri::async_runtime::spawn(async move {
         let emit_ev = |ev: UiScanEvent| {
             let _ = app.emit("scan:event", ev);
         };
@@ -392,7 +392,19 @@ pub async fn run_full_scan(
                 "sni-probe-local"
             };
             let local_bin = probes_dir.join(local_bin_name);
-            if local_bin.exists() {
+            if let Err(arch_err) = verify_local_probe_arch(&local_bin) {
+                emit_ev(UiScanEvent {
+                    scan_id: scan_id.clone(),
+                    event_type: "error".into(),
+                    vantage: Some("local".into()),
+                    domain: None,
+                    stage: Some("local_probe".into()),
+                    completed: None,
+                    total: Some(total_targets),
+                    message: Some(arch_err),
+                    result: None,
+                });
+            } else if local_bin.exists() {
                 emit_ev(UiScanEvent {
                     scan_id: scan_id.clone(),
                     event_type: "status".into(),
@@ -527,7 +539,7 @@ pub async fn run_foreign_discover(
     let rate_limit = input.rate_limit.unwrap_or(settings.discover_rate_limit);
     let timeout_sec = input.timeout_sec.unwrap_or(3);
 
-    tokio::spawn(async move {
+    tauri::async_runtime::spawn(async move {
         let emit_ev = |ev: UiDiscoverEvent| {
             let _ = app.emit("discover:event", ev);
         };
@@ -621,4 +633,75 @@ pub async fn run_foreign_discover(
     });
 
     Ok(())
+}
+
+/// Verifies that the bundled `sni-probe-local` binary matches the running app's
+/// OS and CPU architecture (Mach-O on macOS, ELF on Linux, PE on Windows) so a
+/// mismatched binary never fails silently on "Your PC".
+pub fn verify_local_probe_arch(path: &std::path::Path) -> Result<(), String> {
+    if !path.exists() {
+        return Err(format!(
+            "Local probe binary missing at {}. Reinstall Jafar for {}/{}.",
+            path.display(),
+            std::env::consts::OS,
+            std::env::consts::ARCH
+        ));
+    }
+    let bytes = std::fs::read(path)
+        .map_err(|e| format!("Cannot read local probe {}: {}", path.display(), e))?;
+    if bytes.len() < 64 {
+        return Err("Local probe binary is truncated or corrupt.".into());
+    }
+
+    let (bin_os, bin_arch) = detect_binary_os_arch(&bytes)?;
+    let want_os = std::env::consts::OS;
+    let want_arch = std::env::consts::ARCH;
+    if bin_os != want_os || (bin_arch != want_arch && bin_arch != "universal") {
+        return Err(format!(
+            "Local probe architecture mismatch: app is {}/{}, but sni-probe-local is {}/{}.",
+            want_os, want_arch, bin_os, bin_arch
+        ));
+    }
+    Ok(())
+}
+
+fn detect_binary_os_arch(b: &[u8]) -> Result<(&'static str, &'static str), String> {
+    // ELF (Linux)
+    if b.len() >= 20 && &b[0..4] == b"\x7fELF" {
+        let machine = u16::from_le_bytes([b[18], b[19]]);
+        let arch = match machine {
+            0x3E => "x86_64",
+            0xB7 => "aarch64",
+            _ => "unknown",
+        };
+        return Ok(("linux", arch));
+    }
+    // Mach-O 64-bit little-endian (macOS)
+    if b.len() >= 8 && b[0..4] == [0xCF, 0xFA, 0xED, 0xFE] {
+        let cputype = u32::from_le_bytes([b[4], b[5], b[6], b[7]]);
+        let arch = match cputype {
+            0x0100_0007 => "x86_64",
+            0x0100_000C => "aarch64",
+            _ => "unknown",
+        };
+        return Ok(("macos", arch));
+    }
+    // Mach-O Universal Fat binary
+    if b.len() >= 4 && (b[0..4] == [0xCA, 0xFE, 0xBA, 0xBE] || b[0..4] == [0xBE, 0xBA, 0xFE, 0xCA]) {
+        return Ok(("macos", "universal"));
+    }
+    // PE (Windows)
+    if b.len() >= 64 && &b[0..2] == b"MZ" {
+        let pe_off = u32::from_le_bytes([b[60], b[61], b[62], b[63]]) as usize;
+        if b.len() >= pe_off + 6 && &b[pe_off..pe_off + 4] == b"PE\0\0" {
+            let machine = u16::from_le_bytes([b[pe_off + 4], b[pe_off + 5]]);
+            let arch = match machine {
+                0x8664 => "x86_64",
+                0xAA64 => "aarch64",
+                _ => "unknown",
+            };
+            return Ok(("windows", arch));
+        }
+    }
+    Err("Unrecognized executable format for sni-probe-local.".into())
 }

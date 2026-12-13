@@ -1,7 +1,0 @@
-{
-  "linux-amd64": "bdb6a4759307a3de6462ff3feb40da798ea03bbb6017243c6d8071974b042b46",
-  "linux-arm64": "2cd2248561850009d17ab580cd99dc5ded839ef16f5dbfcaeb68c3d74008c3e4",
-  "local": "24dc36d7bfb2b0f501258938fa5483ebe4023bf9545f37f787abaf64f2cca033",
-  "hostOs": "darwin",
-  "hostArch": "arm64"
-}

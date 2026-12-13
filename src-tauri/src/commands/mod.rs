@@ -198,3 +198,21 @@ pub async fn start_discover(
 pub fn get_asn_db_status(state: State<'_, AppState>) -> usize {
     state.asn_db.len()
 }
+
+#[tauri::command]
+pub fn get_last_crash_report(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let p = crate::resolve_log_dir(&app).join("last-crash.log");
+    if !p.exists() {
+        return Ok(None);
+    }
+    std::fs::read_to_string(&p).map(Some).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn clear_last_crash_report(app: tauri::AppHandle) -> Result<(), String> {
+    let p = crate::resolve_log_dir(&app).join("last-crash.log");
+    if p.exists() {
+        let _ = std::fs::remove_file(p);
+    }
+    Ok(())
+}

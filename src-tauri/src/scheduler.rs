@@ -17,7 +17,7 @@ pub fn spawn_scheduler(
     asn_db: Arc<AsnDb>,
     cancel_flag: Arc<AtomicBool>,
 ) {
-    tokio::spawn(async move {
+    tauri::async_runtime::spawn(async move {
         let mut last_run = Instant::now();
         loop {
             tokio::time::sleep(Duration::from_secs(60)).await;

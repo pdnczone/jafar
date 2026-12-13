@@ -190,7 +190,27 @@ export function App() {
   const [hashemApplyModal, setHashemApplyModal] = useState<"confirm" | "blocked" | "applied" | null>(
     overrides.hashemApply
   );
+  const [crashReport, setCrashReport] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  useEffect(() => {
+    if (!api.isTauriRuntime()) return;
+    import("@tauri-apps/api/core")
+      .then(({ invoke }) => invoke<string | null>("get_last_crash_report"))
+      .then((rep) => {
+        if (rep && rep.trim().length > 0) setCrashReport(rep);
+      })
+      .catch(() => {});
+  }, []);
+
+  const dismissCrashReport = () => {
+    setCrashReport(null);
+    if (api.isTauriRuntime()) {
+      import("@tauri-apps/api/core")
+        .then(({ invoke }) => invoke("clear_last_crash_report"))
+        .catch(() => {});
+    }
+  };
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((text: string, onUndo?: () => void) => {
@@ -378,6 +398,33 @@ export function App() {
       toast={toast}
       onDismissToast={() => setToast(null)}
     >
+      {crashReport && (
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-[color-mix(in_srgb,var(--fail)_10%,transparent)] px-5 py-2 text-[12px]">
+          <span className="text-fail-text font-medium">
+            Jafar closed unexpectedly last time
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(crashReport).catch(() => {});
+                showToast("Crash report copied to clipboard");
+                dismissCrashReport();
+              }}
+              className="rounded-[6px] border border-[color-mix(in_srgb,var(--fail)_40%,transparent)] px-2.5 py-0.5 font-medium text-fail-text hover:bg-[color-mix(in_srgb,var(--fail)_16%,transparent)]"
+            >
+              Copy report
+            </button>
+            <button
+              type="button"
+              onClick={dismissCrashReport}
+              className="text-muted hover:text-text"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       {overrides.hashemMode === "standalone" && (
         <div className="flex items-center justify-between gap-3 border-b border-border bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-5 py-2 text-[12px]">
           <div className="flex items-center gap-2 text-warn-text">
