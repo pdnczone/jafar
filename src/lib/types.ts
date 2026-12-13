@@ -33,9 +33,26 @@ export interface ServerInput {
   username: string;
   authType: AuthType;
   keyPath?: string | null;
+  inlineKey?: string | null;
   secret?: string | null;
   realityMode?: RealityMode;
   realityPort?: number;
+}
+
+export interface SshKeyInspection {
+  valid: boolean;
+  encrypted: boolean;
+  isPublicKey: boolean;
+  errorCode?: string | null;
+  message: string;
+}
+
+export interface VerifyAndSaveResponse {
+  test: SshTestResponse & {
+    failedStage?: string | null;
+    errorCode?: string | null;
+  };
+  server?: Server | null;
 }
 
 export interface SniRecord {
@@ -155,8 +172,9 @@ export interface SshTestResponse {
 }
 
 export interface ScanStartInput {
-  targetMode: "all" | "favorites" | "category";
+  targetMode: "all" | "favorites" | "category" | "selected";
   category?: string | null;
+  domains?: string[];
   workers?: number;
   timeoutSec?: number;
   realityAttempts?: number;
@@ -216,4 +234,57 @@ export interface DashboardSummary {
   foreignServer?: Server | null;
   lastScan?: ScanRun | null;
   topResults: ScanResult[];
+}
+
+export interface HashemConnection {
+  panelUrl: string;
+  deviceId: string;
+  deviceName: string;
+  role: string;
+  panelVersion: string;
+  certFingerprint: string;
+  pairedAt: string;
+  lastSyncAt?: string | null;
+}
+
+export interface HashemPairResponse {
+  status: "paired" | "tofu_challenge" | "error";
+  certFingerprint?: string | null;
+  errorCode?: string | null;
+  message: string;
+  connection?: HashemConnection | null;
+}
+
+export interface HashemFleetNode {
+  id: string;
+  name: string;
+  side: "iran" | "foreign" | string;
+  ipv4?: string;
+  online: boolean;
+  kind?: string;
+  hashemVersion?: string;
+}
+
+export interface HashemFleetTunnel {
+  id: string;
+  name: string;
+  engine: string;
+  iranNodeId: string;
+  foreignNodeId: string;
+  mode?: string;
+  sni?: string;
+  healthy?: boolean;
+}
+
+export interface HashemFleet {
+  panelVersion?: string;
+  hashem_version?: string;
+  nodes: HashemFleetNode[];
+  tunnels: HashemFleetTunnel[];
+}
+
+export interface SniDbUpdateResult {
+  source: string;
+  added: number;
+  sha256: string;
 }

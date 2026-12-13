@@ -1,6 +1,7 @@
 pub mod asn;
 pub mod commands;
 pub mod db;
+pub mod hashem;
 pub mod keychain;
 pub mod models;
 pub mod parser;
@@ -137,6 +138,14 @@ pub fn run() {
             commands::get_asn_db_status,
             commands::get_last_crash_report,
             commands::clear_last_crash_report,
+            commands::verify_and_save_server,
+            commands::inspect_ssh_key,
+            commands::list_local_ssh_keys,
+            commands::update_sni_database,
+            hashem::hashem_get_connection,
+            hashem::hashem_pair,
+            hashem::hashem_fetch_fleet,
+            hashem::hashem_disconnect,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Jafar");

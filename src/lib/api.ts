@@ -42,3 +42,158 @@ export const cancelScan = client.cancelScan.bind(client);
 export const startDiscover = client.startDiscover.bind(client);
 export const listenScanEvents = client.listenScanEvents.bind(client);
 export const listenDiscoverEvents = client.listenDiscoverEvents.bind(client);
+
+import type {
+  HashemConnection,
+  HashemFleet,
+  HashemPairResponse,
+  ServerInput,
+  SniDbUpdateResult,
+  SshKeyInspection,
+  VerifyAndSaveResponse,
+} from "./types";
+
+export async function verifyAndSaveServer(
+  input: ServerInput,
+  trustNewHost: boolean,
+  trustChangedKey = false
+): Promise<VerifyAndSaveResponse> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<VerifyAndSaveResponse>("verify_and_save_server", {
+      input,
+      trustNewHost,
+      trustChangedKey,
+    });
+  }
+  if (import.meta.env.VITE_RUNTIME_MODE === "web") {
+    const res = await fetch("/api/servers/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input, trustNewHost, trustChangedKey }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }
+  return {
+    test: {
+      status: "error",
+      failedStage: "reach",
+      errorCode: "no_backend",
+      message: "Live SSH verification requires the Jafar desktop app or server runtime.",
+    },
+    server: null,
+  };
+}
+
+export async function inspectSshKey(
+  pathOrPem: string,
+  isInline: boolean
+): Promise<SshKeyInspection> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<SshKeyInspection>("inspect_ssh_key", { pathOrPem, isInline });
+  }
+  const trimmed = pathOrPem.trim();
+  if (
+    trimmed.startsWith("ssh-ed25519 ") ||
+    trimmed.startsWith("ssh-rsa ") ||
+    (!isInline && trimmed.endsWith(".pub"))
+  ) {
+    return {
+      valid: false,
+      encrypted: false,
+      isPublicKey: true,
+      errorCode: "public_key_selected",
+      message: "This is a public key (.pub). Select the private key instead.",
+    };
+  }
+  const encrypted = trimmed.includes("ENCRYPTED");
+  return {
+    valid: isInline ? trimmed.includes("PRIVATE KEY") : trimmed.length > 0,
+    encrypted,
+    isPublicKey: false,
+    errorCode: encrypted ? "key_needs_passphrase" : null,
+    message: encrypted ? "Key file needs a passphrase" : "Key selected",
+  };
+}
+
+export async function listLocalSshKeys(): Promise<string[]> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<string[]>("list_local_ssh_keys");
+  }
+  return [];
+}
+
+export async function hashemGetConnection(): Promise<HashemConnection | null> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<HashemConnection | null>("hashem_get_connection");
+  }
+  return null;
+}
+
+export async function hashemPair(
+  panelUrl: string,
+  code: string,
+  deviceName: string,
+  _totpCode: string | null,
+  trustCertFp: string | null
+): Promise<HashemPairResponse> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    try {
+      const conn = await invoke<HashemConnection>("hashem_pair", {
+        panelUrl,
+        code,
+        deviceName,
+        certFingerprint: trustCertFp ?? "",
+      });
+      return {
+        status: "paired",
+        message: "Paired with Hashem panel",
+        connection: conn,
+      };
+    } catch (err) {
+      const msg = String(err);
+      const lower = msg.toLowerCase();
+      const errorCode = lower.includes("too old")
+        ? "hashem_too_old"
+        : lower.includes("locked")
+          ? "pair_locked"
+          : lower.includes("2fa") || lower.includes("totp")
+            ? "totp_required"
+            : "invalid_code";
+      return { status: "error", errorCode, message: msg };
+    }
+  }
+  return {
+    status: "error",
+    errorCode: "no_backend",
+    message: "Hashem pairing requires the Jafar desktop app.",
+  };
+}
+
+export async function hashemFetchFleet(): Promise<HashemFleet> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<HashemFleet>("hashem_fetch_fleet");
+  }
+  throw new Error("Hashem fleet requires the Jafar desktop app.");
+}
+
+export async function hashemDisconnect(): Promise<void> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<void>("hashem_disconnect");
+  }
+}
+
+export async function updateSniDatabase(): Promise<SniDbUpdateResult> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<SniDbUpdateResult>("update_sni_database");
+  }
+  throw new Error("SNI database updates require the Jafar desktop app.");
+}
