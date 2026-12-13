@@ -476,7 +476,10 @@ export function App() {
         }))
       : undefined;
 
-  const topDomain = scanResults.find((r) => r.vantage !== "local" && r.eligible)?.domain;
+  // Local-vantage rows count only when the scan had no remote vantage.
+  const remoteScanResults = scanResults.filter((r) => r.vantage !== "local");
+  const primaryScanResults = remoteScanResults.length > 0 ? remoteScanResults : scanResults;
+  const topDomain = primaryScanResults.find((r) => r.eligible)?.domain;
 
   const handleCopyTopXray = topDomain
     ? () => {
@@ -497,8 +500,7 @@ export function App() {
     return settings.language === "fa" ? `${days} روز پیش` : `${days}d ago`;
   })();
 
-  const usableSniCount = scanResults.filter((r) => {
-    if (r.vantage === "local") return false;
+  const usableSniCount = primaryScanResults.filter((r) => {
     const g = getGradeInfo(r).letter;
     return g === "A" || g === "B";
   }).length;

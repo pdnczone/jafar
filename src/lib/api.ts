@@ -314,5 +314,23 @@ export async function updateSniDatabase(): Promise<SniDbUpdateResult> {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke<SniDbUpdateResult>("update_sni_database");
   }
-  throw new Error("SNI database updates require the Jafar desktop app.");
+  if (import.meta.env.VITE_RUNTIME_MODE === "web") {
+    const res = await fetch("api/v1/snis/update-db", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      let msg = text;
+      try {
+        msg = JSON.parse(text).error ?? text;
+      } catch {
+        // plain-text error
+      }
+      throw new Error(msg || `HTTP ${res.status}`);
+    }
+    return JSON.parse(text) as SniDbUpdateResult;
+  }
+  throw new Error("SNI database updates require the Jafar desktop app or server.");
 }

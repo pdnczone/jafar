@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/jafar-project/jafar/core/hashem"
+	"github.com/jafar-project/jafar/core/webapi"
 	"golang.org/x/crypto/acme/autocert"
 )
 
@@ -104,6 +105,10 @@ func main() {
 	dataDir := flag.String("data-dir", "/var/opt/jafar", "Persistent data directory")
 	issuerPubPath := flag.String("issuer-pub", "/opt/jafar/hashem-issuer.pub", "Hashem SSO Ed25519 public key")
 	httpOnly := flag.Bool("http-only", false, "Serve plain HTTP (for local/dev testing only)")
+	probesDir := flag.String("probes-dir", "/opt/jafar/probes", "Directory with sni-probe-linux-{amd64,arm64}")
+	probeBin := flag.String("probe-bin", "", "Probe binary run on this server (default: the one for this CPU in --probes-dir)")
+	sniDBPath := flag.String("sni-db", "/opt/jafar/sni-db.json", "Bundled SNI database (sni-db.json)")
+	asnDBPath := flag.String("asn-db", "/opt/jafar/ip2asn-v4-u32.tsv.gz", "Offline IP-to-ASN table")
 	flag.Parse()
 
 	_ = os.MkdirAll(*dataDir, 0700)
@@ -433,10 +438,35 @@ if (m) {
 		_, _ = io.Copy(w, resp.Body)
 	})
 
+	// Scanner API used by the web UI (src/lib/client/httpClient.ts).
+	app, err := webapi.New(webapi.Options{
+		DataDir:   filepath.Join(*dataDir, "app"),
+		SniDBPath: *sniDBPath,
+		AsnDBPath: *asnDBPath,
+		ProbesDir: *probesDir,
+		LocalBin:  *probeBin,
+	})
+	if err != nil {
+		log.Fatalf("jafar-server: cannot open data store: %v", err)
+	}
+	go app.RunScheduler(context.Background())
+	apiPrefix := prefix + "/api/v1"
+	mux.Handle(apiPrefix+"/", requireAPISession(auth, http.StripPrefix(apiPrefix, app.Handler())))
+
 	// Static web UI (protected by standalone auth when enabled)
 	absWeb, _ := filepath.Abs(*webDir)
 	fs := http.FileServer(http.Dir(absWeb))
 	serveUI := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !standaloneAuth && verifier != nil {
+			// Hashem addon mode: only users who came through Hashem SSO.
+			if c, err := r.Cookie("jafar_session"); err != nil {
+				http.Error(w, "Open Jafar from your Hashem panel.", http.StatusUnauthorized)
+				return
+			} else if _, ok := auth.getSession(c.Value, time.Now()); !ok {
+				http.Error(w, "Your session expired. Open Jafar again from your Hashem panel.", http.StatusUnauthorized)
+				return
+			}
+		}
 		if standaloneAuth {
 			c, err := r.Cookie("jafar_session")
 			ent, ok := sessionEntry{}, false
@@ -519,4 +549,37 @@ func writeJSONError(w http.ResponseWriter, status int, msg string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
+}
+
+// requireAPISession guards /api/v1: a valid session is always required
+// (local login or Hashem SSO), and the viewer role is read-only.
+func requireAPISession(auth *authManager, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := r.Cookie("jafar_session")
+		if err != nil {
+			writeJSONError(w, http.StatusUnauthorized, "not signed in")
+			return
+		}
+		ent, ok := auth.getSession(c.Value, time.Now())
+		if !ok {
+			writeJSONError(w, http.StatusUnauthorized, "session expired")
+			return
+		}
+		if ent.MustChangePassword {
+			writeJSONError(w, http.StatusForbidden, "change your password first")
+			return
+		}
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			if ent.Role == "viewer" {
+				writeJSONError(w, http.StatusForbidden, "viewer role is read-only")
+				return
+			}
+			// CSRF defence in depth: browsers cannot send this cross-site without CORS.
+			if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+				writeJSONError(w, http.StatusUnsupportedMediaType, "Content-Type must be application/json")
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
 }

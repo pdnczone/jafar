@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${JAFAR_VERSION:-1.0.0}"
+VERSION="${JAFAR_VERSION:-1.1.0}"
 REPO="pdnczone/jafar"
 GITHUB_BASE="https://github.com/${REPO}/releases/download/v${VERSION}"
 MIRROR_BASE="https://pdnczone.com/dl/jafar/v${VERSION}"
@@ -159,7 +159,6 @@ if [[ -n "$BINARY_FILE" ]]; then
   if [[ "$BINARY_FILE" == *.tar.gz || "$BINARY_FILE" == *.tgz ]]; then
     tar -xzf "$BINARY_FILE" -C "$OPT_DIR"
     [[ -f "${OPT_DIR}/bin/jafar-server" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-server" "${OPT_DIR}/jafar-server"
-    [[ -f "${OPT_DIR}/bin/jafar-probe" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-probe" "${OPT_DIR}/jafar-probe"
   else
     install -m 0755 "$BINARY_FILE" "${OPT_DIR}/jafar-server"
   fi
@@ -169,7 +168,6 @@ else
     verify_sha256 "${TMP_DIR}/${ASSET_BUNDLE}" "${TMP_DIR}/SHA256SUMS" "$ASSET_BUNDLE"
     tar -xzf "${TMP_DIR}/${ASSET_BUNDLE}" -C "$OPT_DIR"
     [[ -f "${OPT_DIR}/bin/jafar-server" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-server" "${OPT_DIR}/jafar-server"
-    [[ -f "${OPT_DIR}/bin/jafar-probe" ]] && install -m 0755 "${OPT_DIR}/bin/jafar-probe" "${OPT_DIR}/jafar-probe"
   else
     download_with_fallback "$ASSET_BIN" "${TMP_DIR}/${ASSET_BIN}"
     verify_sha256 "${TMP_DIR}/${ASSET_BIN}" "${TMP_DIR}/SHA256SUMS" "$ASSET_BIN"
@@ -178,13 +176,16 @@ else
 fi
 
 chmod 0755 "${OPT_DIR}/jafar-server"
+# Probes, SNI database and ASN table ship in the bundle (used by the scanner).
+chmod 0755 "${OPT_DIR}"/probes/sni-probe-linux-* 2>/dev/null || true
+rm -f "${OPT_DIR}/bin/jafar-probe" "${OPT_DIR}/jafar-probe"
 
 # Ensure a fallback index.html exists if web assets weren't bundled
 if [[ ! -f "${OPT_DIR}/web/index.html" ]]; then
-  cat > "${OPT_DIR}/web/index.html" <<'HTML'
+  cat > "${OPT_DIR}/web/index.html" <<HTML
 <!doctype html><html><head><meta charset="utf-8"><title>Jafar</title></head>
 <body style="background:#0B0C0E;color:#ECEEF2;font-family:sans-serif;padding:32px">
-<h1>Jafar Server v1.0.0</h1><p>Signed in. Upload or bundle web UI into /opt/jafar/web.</p>
+<h1>Jafar Server v${VERSION}</h1><p>Signed in. Upload or bundle web UI into /opt/jafar/web.</p>
 </body></html>
 HTML
 fi

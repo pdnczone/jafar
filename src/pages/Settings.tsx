@@ -250,12 +250,32 @@ export function Settings({
     initialSection === "security" && !isWebRuntime() ? "general" : initialSection
   );
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+
+  const checkForUpdates = async () => {
+    try {
+      const res = await fetch("https://api.github.com/repos/pdnczone/jafar/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const latest = String((await res.json()).tag_name ?? "").replace(/^v/, "");
+      const newer = latest.localeCompare(__APP_VERSION__, undefined, { numeric: true }) > 0;
+      onNotify?.(
+        newer
+          ? isFa
+            ? `نسخه ${latest} منتشر شده: github.com/pdnczone/jafar/releases`
+            : `Version ${latest} is available: github.com/pdnczone/jafar/releases`
+          : isFa
+            ? "آخرین نسخه را دارید"
+            : "You are on the latest version"
+      );
+    } catch {
+      onNotify?.(isFa ? "بررسی نسخه جدید ممکن نشد (GitHub در دسترس نیست)" : "Could not check for updates (GitHub unreachable)");
+    }
+  };
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [activeSni, setActiveSni] = useState("");
   const [themePref, setThemePref] = useState<"dark" | "light" | "system">(settings.theme);
-  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
-  const [scheduleDays, setScheduleDays] = useState<string[]>(["Mon", "Wed", "Fri", "Sun"]);
   const [serverDialog, setServerDialog] = useState<{ mode: "add" | "edit"; server?: Server } | null>(null);
   const [menuServerId, setMenuServerId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
@@ -663,31 +683,22 @@ export function Settings({
                 </SettingRow>
               </SettingsGroup>
 
-              <SettingsGroup title="Weekly schedule">
-                <SettingRow label="Auto-scan days" hint="Runs every 6 hours on selected days">
-                  <div className="flex items-center gap-1">
-                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => {
-                      const on = scheduleDays.includes(day);
-                      return (
-                        <button
-                          key={day}
-                          type="button"
-                          onClick={() =>
-                            setScheduleDays((prev) =>
-                              prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-                            )
-                          }
-                          className={cn(
-                            "h-8 w-9 rounded-[6px] border font-mono text-[11px] font-medium transition-colors",
-                            on
-                              ? "border-accent bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-accent-text"
-                              : "border-border bg-bg text-muted hover:text-text"
-                          )}
-                        >
-                          {day.slice(0, 2)}
-                        </button>
-                      );
-                    })}
+              <SettingsGroup title={t("settings.schedule")}>
+                <SettingRow label={t("settings.schedule")} hint={t("settings.scheduleHint")}>
+                  <div className="inline-flex rounded-[6px] border border-border bg-bg p-0.5">
+                    {[0, 1, 6, 24].map((h) => (
+                      <button
+                        key={h}
+                        type="button"
+                        onClick={() => setDraft({ ...draft, scheduleIntervalHours: h })}
+                        className={cn(
+                          "h-8 rounded-[4px] px-3 font-mono text-[12px] font-medium",
+                          draft.scheduleIntervalHours === h ? "bg-raised text-text" : "text-muted hover:text-text"
+                        )}
+                      >
+                        {h === 0 ? (isFa ? "خاموش" : "Off") : `${h}h`}
+                      </button>
+                    ))}
                   </div>
                 </SettingRow>
               </SettingsGroup>
@@ -789,7 +800,7 @@ export function Settings({
             <div className="space-y-6">
               <SectionHeader
                 title={t("settings.secAppearance")}
-                subtitle="Choose theme, layout direction, and interface density."
+                subtitle="Choose theme and layout direction."
               />
 
               <div className="space-y-2">
@@ -842,25 +853,6 @@ export function Settings({
                 </div>
               </div>
 
-              <SettingsGroup title="Density">
-                <SettingRow label="Row spacing" hint="Adjust table and list compactness">
-                  <div className="inline-flex rounded-[6px] border border-border bg-bg p-0.5">
-                    {(["comfortable", "compact"] as const).map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => setDensity(d)}
-                        className={cn(
-                          "h-8 rounded-[4px] px-3 text-[12px] font-medium capitalize",
-                          density === d ? "bg-raised text-text" : "text-muted hover:text-text"
-                        )}
-                      >
-                        {d}
-                      </button>
-                    ))}
-                  </div>
-                </SettingRow>
-              </SettingsGroup>
             </div>
           )}
 
@@ -977,9 +969,9 @@ export function Settings({
                 <JafarLogo variant="wordmark" className="h-24 w-auto" />
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                   <bdi dir="ltr" className="font-mono text-[12px] text-muted">
-                    v1.0.0 · Build 2026-12-13
+                    v{__APP_VERSION__}
                   </bdi>
-                  <Button variant="outline" size="sm" onClick={() => onNotify?.("You are on the latest version")}>
+                  <Button variant="outline" size="sm" onClick={checkForUpdates}>
                     Check for updates
                   </Button>
                 </div>

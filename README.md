@@ -137,7 +137,7 @@ jafar uninstall         Remove Jafar
 
 ## Build from source
 
-You need Node.js 20+, Go 1.24+ and Rust.
+You need Node.js 20+, Go 1.27+ and Rust.
 
 ```bash
 ./probe/scripts/build-probes.sh
@@ -151,7 +151,9 @@ npm install
 npm run tauri dev
 ```
 
-Tests: `(cd core && go test -race ./...)`, `(cd src-tauri && cargo test)` and `npm run build`.
+Tests: `(cd core && go test -race ./...)`, `(cd probe && go test ./...)`, `(cd addon && go test ./...)`, `(cd src-tauri && cargo test)` and `npm run test:parity && npm run build`.
+
+Server bundles (web panel, `jafar-server`, probes, SNI list and ASN table): `./scripts/build-hashem-bundle.sh <version>`.
 
 ## License
 

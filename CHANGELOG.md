@@ -2,6 +2,25 @@
 
 All notable changes to Jafar are documented in this file.
 
+## [1.1.0] — 2026-12-14
+
+### Fixed
+- **Linux web panel now works.** The panel's `/api/v1` backend was missing, so the installed server could not list SNIs, add servers or scan. `jafar-server` now has the full API (servers with SSH/TOFU verification, SNI library, scans with live progress, history, discover, settings, SNI list update), behind the panel login.
+- Web panel assets load under the random base path (`/<path>/`) instead of failing with a blank page.
+- The desktop app no longer crashes when Hashem returns its fleet in the new format.
+- A scan run only from this machine (no Iran server) now shows its results instead of "No SNIs passed", and reopens on them.
+- "Locally blocked" SNIs are detected again: the query used a column that does not exist, so it never matched.
+- The scan status line no longer sticks on "Preparing scan…".
+- Library → Discover uses the foreign server you pick.
+- Turning on 2FA no longer replaces a working 2FA secret before the new code is confirmed; changing the password signs out other sessions.
+
+### Changed
+- Settings → Security (password, 2FA, sign out) appears only in the web panel and talks to the real server; the demo code and sessions are gone.
+- Settings → Scanning has a real auto-scan interval (Off / 1h / 6h / 24h) in place of a day picker that did nothing; the unused Density switch is gone.
+- About shows the real version and "Check for updates" asks GitHub.
+- Server bundles now include the probes for amd64 and arm64, the SNI list and the offline ASN table.
+- Removed unused pages, demo fallbacks and leftover design/agent files from the repository.
+
 ## [1.0.0] — 2026-12-13
 
 ### Added

@@ -26,13 +26,22 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
-    throw new Error(text || `HTTP ${res.status}`);
+    let msg = text;
+    try {
+      msg = JSON.parse(text).error ?? text;
+    } catch {
+      // plain-text error body
+    }
+    if (res.status === 401) msg = "Your session has expired. Reload the page to sign in again.";
+    throw new Error(msg || `HTTP ${res.status}`);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
-function subscribeSse<T>(path: string, handler: (ev: T) => void): Unsubscribe {
+// Resolves once the stream is open, so a scan started right after
+// subscribing cannot emit its first events before we are listening.
+function subscribeSse<T>(path: string, handler: (ev: T) => void): Promise<Unsubscribe> {
   const es = new EventSource(`${BASE}${path}`);
   es.onmessage = (msg) => {
     try {
@@ -41,7 +50,14 @@ function subscribeSse<T>(path: string, handler: (ev: T) => void): Unsubscribe {
       // ignore malformed keepalive frames
     }
   };
-  return () => es.close();
+  const unsubscribe: Unsubscribe = () => es.close();
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(() => resolve(unsubscribe), 5000);
+    es.addEventListener("open", () => {
+      window.clearTimeout(timer);
+      resolve(unsubscribe);
+    }, { once: true });
+  });
 }
 
 /**
@@ -105,8 +121,6 @@ export const httpClient: SniHunterClient = {
   startDiscover: (input: DiscoverStartInput) =>
     req<void>("/discover", { method: "POST", body: JSON.stringify(input) }),
 
-  listenScanEvents: async (handler) =>
-    subscribeSse<UiScanEvent>("/events/scan", handler),
-  listenDiscoverEvents: async (handler) =>
-    subscribeSse<UiDiscoverEvent>("/events/discover", handler),
+  listenScanEvents: (handler) => subscribeSse<UiScanEvent>("/events/scan", handler),
+  listenDiscoverEvents: (handler) => subscribeSse<UiDiscoverEvent>("/events/discover", handler),
 };

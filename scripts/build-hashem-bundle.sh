@@ -17,20 +17,29 @@ sha_cmd() {
   fi
 }
 
+# Probes for both CPUs: the server runs the one for its own CPU and uploads
+# the matching one to remote Iran/foreign servers over SSH.
+PROBES_DIR="$(mktemp -d)"
+trap 'rm -rf "$PROBES_DIR"' EXIT
+for PARCH in amd64 arm64; do
+  echo "== Building sni-probe (linux/$PARCH) =="
+  (cd "$ROOT_DIR/probe" && CGO_ENABLED=0 GOOS=linux GOARCH="$PARCH" go build -trimpath -ldflags="-s -w" -o "$PROBES_DIR/sni-probe-linux-$PARCH" .)
+done
+
 build_arch() {
   local ARCH="$1"
   local STAGE
   STAGE="$(mktemp -d)"
   trap 'rm -rf "$STAGE"' RETURN
 
-  mkdir -p "$STAGE/bin" "$STAGE/web"
+  mkdir -p "$STAGE/bin" "$STAGE/web" "$STAGE/probes"
   cp -R "$ROOT_DIR/dist-web/." "$STAGE/web/"
+  cp "$PROBES_DIR"/sni-probe-linux-* "$STAGE/probes/"
+  cp "$ROOT_DIR/src-tauri/resources/sni-db.json" "$STAGE/sni-db.json"
+  cp "$ROOT_DIR/src-tauri/resources/asn/ip2asn-v4-u32.tsv.gz" "$STAGE/ip2asn-v4-u32.tsv.gz"
 
   echo "== Building jafar-server (linux/$ARCH) =="
   (cd "$ROOT_DIR/core" && CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -trimpath -ldflags="-s -w" -o "$STAGE/bin/jafar-server" ./cmd/jafar-server)
-
-  echo "== Building jafar-probe (linux/$ARCH) =="
-  (cd "$ROOT_DIR/probe" && CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -trimpath -ldflags="-s -w" -o "$STAGE/bin/jafar-probe" .)
 
   cat > "$STAGE/install.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -48,7 +57,8 @@ while [[ $# -gt 0 ]]; do
 done
 mkdir -p "$DATA_DIR"
 chmod 0700 "$DATA_DIR"
-chmod 0755 "$INSTALL_DIR/bin/jafar-server" "$INSTALL_DIR/bin/jafar-probe"
+chmod 0755 "$INSTALL_DIR/bin/jafar-server" "$INSTALL_DIR"/probes/sni-probe-linux-*
+rm -f "$INSTALL_DIR/bin/jafar-probe"
 if [[ ! -f "$INSTALL_DIR/credentials.txt" ]]; then
   PASS="$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   printf 'port=%s\npassword=%s\n' "$PORT" "$PASS" > "$INSTALL_DIR/credentials.txt"
@@ -61,7 +71,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-ExecStart=${INSTALL_DIR}/bin/jafar-server --port ${PORT} --web-dir ${INSTALL_DIR}/web --data-dir ${DATA_DIR} --issuer-pub ${INSTALL_DIR}/hashem-issuer.pub
+ExecStart=${INSTALL_DIR}/bin/jafar-server --port ${PORT} --web-dir ${INSTALL_DIR}/web --data-dir ${DATA_DIR} --issuer-pub ${INSTALL_DIR}/hashem-issuer.pub --probes-dir ${INSTALL_DIR}/probes --sni-db ${INSTALL_DIR}/sni-db.json --asn-db ${INSTALL_DIR}/ip2asn-v4-u32.tsv.gz
 Restart=on-failure
 RestartSec=3
 
@@ -75,12 +85,14 @@ EOF
 
   (cd "$STAGE" && {
     printf '%s  bin/jafar-server\n' "$(sha_cmd bin/jafar-server)"
-    printf '%s  bin/jafar-probe\n' "$(sha_cmd bin/jafar-probe)"
+    for f in probes/sni-probe-linux-amd64 probes/sni-probe-linux-arm64 sni-db.json ip2asn-v4-u32.tsv.gz; do
+      printf '%s  %s\n' "$(sha_cmd "$f")" "$f"
+    done
     printf '%s  install.sh\n' "$(sha_cmd install.sh)"
   } > SHA256SUMS)
 
   local TARBALL="$OUT_DIR/jafar-bundle-v${VERSION}-linux-${ARCH}.tar.gz"
-  tar -C "$STAGE" -czf "$TARBALL" bin web install.sh SHA256SUMS
+  tar -C "$STAGE" -czf "$TARBALL" bin web probes sni-db.json ip2asn-v4-u32.tsv.gz install.sh SHA256SUMS
   local HASH
   HASH="$(sha_cmd "$TARBALL")"
   echo "BUILT: $TARBALL"

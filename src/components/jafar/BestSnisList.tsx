@@ -605,7 +605,10 @@ export function BestSnisList({
   const [showAll, setShowAll] = useState(false);
   const [showDontUse, setShowDontUse] = useState(false);
 
-  const primaryRows = results.filter((r) => r.vantage !== "local");
+  // Local-vantage rows are secondary when an Iran server was tested, but
+  // they are the only rows of a local-only scan, so show them then.
+  const remoteRows = results.filter((r) => r.vantage !== "local");
+  const primaryRows = remoteRows.length > 0 ? remoteRows : results;
   const sorted = [...primaryRows].sort((a, b) => b.score - a.score);
 
   const useThese = sorted.filter((r) => {

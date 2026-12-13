@@ -791,13 +791,16 @@ impl Database {
         let mut stmt = self
             .conn
             .prepare(
-                "SELECT DISTINCT domain FROM scan_results
-                 WHERE vantage IN ('iran_vps', 'local_pc')
-                   AND (dpi_status = 'rst' OR dpi_status = 'timeout' OR reality_success_rate = 0.0)
-                   AND domain NOT IN (
-                       SELECT domain FROM scan_results
-                       WHERE vantage IN ('iran_vps', 'local_pc') AND status = 'pass'
-                       ORDER BY id DESC LIMIT 200
+                // A domain is locally blocked when its latest Iran-side result
+                // (Iran VPS or local machine) failed with a reset, a timeout
+                // or 0% REALITY success.
+                "SELECT DISTINCT r.domain FROM scan_results r
+                 WHERE r.vantage IN ('iran_vps', 'local')
+                   AND r.eligible = 0
+                   AND (r.dpi_status IN ('rst', 'timeout') OR r.reality_success_rate = 0.0)
+                   AND r.created_at = (
+                       SELECT MAX(r2.created_at) FROM scan_results r2
+                       WHERE r2.domain = r.domain AND r2.vantage IN ('iran_vps', 'local')
                    )",
             )
             .map_err(|e| e.to_string())?;
@@ -1003,6 +1006,68 @@ impl Database {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn result_row(scan_id: &str, domain: &str, vantage: &str, eligible: bool, dpi: &str, at: &str) -> ScanResult {
+        ScanResult {
+            id: Uuid::new_v4().to_string(),
+            scan_id: scan_id.into(),
+            sni_id: None,
+            domain: domain.into(),
+            vantage: vantage.into(),
+            eligible,
+            disqualify_reason: None,
+            score: 0.0,
+            recommendation_reason: None,
+            resolved_ips: vec![],
+            asn: None,
+            asn_org: None,
+            country: None,
+            is_cdn: false,
+            tcp_min_ms: None,
+            tcp_avg_ms: None,
+            tcp_jitter_ms: None,
+            tls_version: None,
+            tls_key_exchange: None,
+            tls_alpn: None,
+            cert_valid: false,
+            cert_san_match: false,
+            cert_issuer: None,
+            cert_expiry: None,
+            ocsp_stapling: false,
+            http_status: None,
+            http_redirect_cross_domain: false,
+            dpi_status: Some(dpi.into()),
+            reality_success_rate: None,
+            reality_avg_ms: None,
+            reality_throughput_kbps: None,
+            created_at: at.into(),
+        }
+    }
+
+    #[test]
+    fn locally_blocked_uses_latest_iran_side_result() {
+        let db = Database::open_in_memory().expect("open db");
+        let scan = db.create_scan(None, None, true, 4, "{}").expect("scan");
+        let rows = [
+            // blocked now
+            result_row(&scan, "blocked.example", "local", false, "rst", "2026-01-02T00:00:00Z"),
+            // was blocked, passed later
+            result_row(&scan, "recovered.example", "iran_vps", false, "timeout", "2026-01-01T00:00:00Z"),
+            result_row(&scan, "recovered.example", "iran_vps", true, "ok", "2026-01-02T00:00:00Z"),
+            // passed, then blocked
+            result_row(&scan, "newly.example", "iran_vps", true, "ok", "2026-01-01T00:00:00Z"),
+            result_row(&scan, "newly.example", "iran_vps", false, "rst", "2026-01-02T00:00:00Z"),
+            // a foreign-side failure is not a local block
+            result_row(&scan, "foreign.example", "foreign_vps", false, "rst", "2026-01-02T00:00:00Z"),
+        ];
+        for r in &rows {
+            db.insert_scan_result(r, "{}").expect("insert");
+        }
+        let blocked = db.list_locally_blocked_domains().expect("query runs");
+        let mut got: Vec<_> = blocked.into_iter().collect();
+        got.sort();
+        assert_eq!(got, vec!["blocked.example".to_string(), "newly.example".to_string()]);
+    }
 
     #[test]
     fn seeds_curated_snis_idempotently() {

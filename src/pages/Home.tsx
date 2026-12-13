@@ -77,6 +77,8 @@ interface LiveFeedItem {
 }
 
 const SPRING_CALM = { type: "spring" as const, stiffness: 380, damping: 34, mass: 0.9 };
+const SERVER_PANEL = import.meta.env.VITE_RUNTIME_MODE === "web";
+
 const DEMO_TREND_VALUES = [58, 62, 60, 65, 71, 68, 74, 77, 79, 80];
 
 function PassRateTrendCard({
@@ -226,6 +228,16 @@ export function HomePage({
   const [internalState, setInternalState] = useState<HomeState>(
     autoDemoScan ? "ready" : (forcedState ?? derivedInitial)
   );
+  // A local-only scan already ran: reopen on its results instead of the
+  // first-run chooser (the choice itself is not persisted).
+  useEffect(() => {
+    if (forcedState || internalState !== "not_connected") return;
+    if (iranServers.length === 0 && foreignServers.length === 0 && allResults.some((r) => r.vantage === "local")) {
+      setLocalOnlyChosen(true);
+      setInternalState("done");
+    }
+  }, [forcedState, internalState, iranServers.length, foreignServers.length, allResults]);
+
   // Sync state when servers are loaded asynchronously from SQLite on startup
   useEffect(() => {
     if (forcedState) return;
@@ -608,10 +620,14 @@ export function HomePage({
                 <Laptop className="h-5 w-5" strokeWidth={1.5} />
               </div>
               <div className="mt-4 text-[15px] font-semibold text-text">
-                {isFa ? "تست فقط از همین سیستم" : "Test from this PC only"}
+                {SERVER_PANEL
+                  ? isFa ? "تست فقط از همین سرور" : "Test from this server only"
+                  : isFa ? "تست فقط از همین سیستم" : "Test from this PC only"}
               </div>
               <div className="mt-1 text-[12.5px] text-muted">
-                {isFa ? "بدون نیاز به SSH" : "Use your home or mobile ISP"}
+                {SERVER_PANEL
+                  ? isFa ? "همین سرور ایران نقطه تست است" : "This Iran server is the test point"
+                  : isFa ? "بدون نیاز به SSH" : "Use your home or mobile ISP"}
               </div>
             </button>
 
@@ -677,7 +693,9 @@ export function HomePage({
                 {iranServers.length > 0
                   ? isFa ? "سرور ایران" : "Iran server"
                   : localOnlyChosen
-                    ? isFa ? "همین سیستم" : "This PC"
+                    ? SERVER_PANEL
+                      ? isFa ? "همین سرور" : "This server"
+                      : isFa ? "همین سیستم" : "This PC"
                     : isFa ? "افزودن سرور ایران" : "Add Iran server"}
               </button>
               <span className="text-muted">→</span>
