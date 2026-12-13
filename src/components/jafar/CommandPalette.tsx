@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type NavTab = "home" | "results" | "library" | "settings";
+export type NavTab = "home" | "results" | "library" | "hashem" | "settings";
 
 interface CommandItem {
   id: string;

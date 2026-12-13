@@ -6,6 +6,7 @@ import {
   BookOpen,
   Globe,
   Home as HomeIcon,
+  Layers,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -47,6 +48,10 @@ interface AppShellProps {
   settingsNeedsAttention?: boolean;
   /** Optional Hashem panel URL (Part B integration) */
   hashemUrl?: string | null;
+  /** Whether a Hashem panel is currently connected (shows Hashem nav item) */
+  hashemConnected?: boolean;
+  /** Whether Hashem connection dropped and is reconnecting */
+  hashemReconnecting?: boolean;
   /** Initial collapsed override (e.g. for deterministic screenshots) */
   initialCollapsed?: boolean | null;
   onQuickScan?: () => void;
@@ -61,6 +66,12 @@ const PRIMARY_NAV_ITEMS: { id: NavTab; key: string; icon: LucideIcon }[] = [
   { id: "results", key: "nav.results", icon: SlidersHorizontal },
   { id: "library", key: "nav.library", icon: BookOpen },
 ];
+
+const HASHEM_NAV_ITEM: { id: NavTab; key: string; icon: LucideIcon } = {
+  id: "hashem",
+  key: "nav.hashem",
+  icon: Layers,
+};
 
 const SETTINGS_NAV_ITEM: { id: NavTab; key: string; icon: LucideIcon } = {
   id: "settings",
@@ -132,6 +143,8 @@ export function AppShell({
   libraryCount = 120,
   settingsNeedsAttention = false,
   hashemUrl = null,
+  hashemConnected = false,
+  hashemReconnecting = false,
   initialCollapsed = null,
   onQuickScan,
   onCopyTopXray,
@@ -398,6 +411,7 @@ export function AppShell({
           >
             <div className="space-y-1">
               {PRIMARY_NAV_ITEMS.map(renderNavButton)}
+              {hashemConnected && renderNavButton(HASHEM_NAV_ITEM)}
             </div>
 
             <div className="mt-4 border-t border-border pt-4">
@@ -417,6 +431,14 @@ export function AppShell({
               </a>
             )}
 
+            {expanded && hashemReconnecting && (
+              <div className="mb-1.5 flex items-center gap-2 rounded-[8px] border border-warn/40 bg-warn/10 px-2.5 py-1.5 text-[11.5px] font-medium text-warn-text">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-warn" />
+                <span className="truncate">
+                  {language === "fa" ? "در حال اتصال مجدد به هاشم…" : "Reconnecting to Hashem…"}
+                </span>
+              </div>
+            )}
             <div
               className={cn(
                 "flex items-center gap-2",

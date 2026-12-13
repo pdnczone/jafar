@@ -4,6 +4,7 @@ import { AppShell, type NavTab } from "@/components/layout/AppShell";
 import { HomePage, type HomeState } from "@/pages/Home";
 import { ResultsPage } from "@/pages/Results";
 import { Library } from "@/pages/Library";
+import { HashemPage } from "@/pages/Hashem";
 import { Settings, type SettingsSection } from "@/pages/Settings";
 import type { NxTopologyLink } from "@/components/jafar/NetworkPathDiagram";
 import { HashemApplyDialog } from "@/components/jafar/HashemApplyDialog";
@@ -521,7 +522,9 @@ export function App() {
       usableSniCount={usableSniCount}
       libraryCount={libraryCount}
       settingsNeedsAttention={settingsNeedsAttention}
-      hashemUrl={overrides.hashemMode ? "https://hashem.local:7443/" : null}
+      hashemUrl={overrides.hashemMode ? "https://hashem.local:7443/" : hashemConn?.panelUrl ?? null}
+      hashemConnected={Boolean(overrides.hashemMode) || hashemStatus === "connected" || hashemStatus === "reconnecting"}
+      hashemReconnecting={hashemStatus === "reconnecting"}
       initialCollapsed={overrides.collapsed}
       onQuickScan={() => setPage("home")}
       onCopyTopXray={handleCopyTopXray}
@@ -702,6 +705,15 @@ export function App() {
             setPage("home");
           }}
           onRefresh={loadAll}
+          onNotify={showToast}
+        />
+      )}
+      {page === "hashem" && (
+        <HashemPage
+          conn={hashemConn}
+          fleet={hashemFleet}
+          reconnecting={hashemStatus === "reconnecting"}
+          onRefreshFleet={refreshHashemFleet}
           onNotify={showToast}
         />
       )}

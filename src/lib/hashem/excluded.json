@@ -1,0 +1,126 @@
+{
+  "POST /api/login": {
+    "reason": "Browser cookie login/logout; Jafar uses Ed25519 paired-app signatures or SSO.",
+    "handler": "handleLogin"
+  },
+  "POST /api/logout": {
+    "reason": "Browser cookie login/logout; Jafar uses Ed25519 paired-app signatures or SSO.",
+    "handler": "handleLogout"
+  },
+  "GET /api/metrics-token": {
+    "reason": "Prometheus scrape endpoint & bearer token managed for external monitoring.",
+    "handler": "handleMetricsTokenGet"
+  },
+  "POST /api/metrics-token": {
+    "reason": "Prometheus scrape endpoint & bearer token managed for external monitoring.",
+    "handler": "handleMetricsTokenPost"
+  },
+  "POST /api/peer/apply-carrier": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerApplyCarrier"
+  },
+  "POST /api/peer/apply-engine": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerApplyEngine"
+  },
+  "POST /api/peer/carrier-info": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerCarrierInfo"
+  },
+  "GET /api/peer/config": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerConfigGet"
+  },
+  "POST /api/peer/config": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerConfigPost"
+  },
+  "POST /api/peer/egress": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerEgress"
+  },
+  "POST /api/peer/handshake": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerHandshake"
+  },
+  "POST /api/peer/jafar/probe": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerJafarProbe"
+  },
+  "POST /api/peer/jafar/probe-push": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerJafarProbePush"
+  },
+  "POST /api/peer/jafar/respond": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerJafarRespond"
+  },
+  "POST /api/peer/join-hub": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerJoinHub"
+  },
+  "GET /api/peer/node-offer": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerNodeOffer"
+  },
+  "POST /api/peer/pathtest-join": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerPathTestJoin"
+  },
+  "POST /api/peer/ping": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerPing"
+  },
+  "POST /api/peer/rescue-ack": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerRescueAck"
+  },
+  "GET /api/peer/rescue-offer": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerRescueOffer"
+  },
+  "POST /api/peer/revpath-probe": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerRevPathProbe"
+  },
+  "POST /api/peer/sshfwd-install-key": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerSSHFwdInstallKey"
+  },
+  "GET /api/peer/status": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerStatus"
+  },
+  "POST /api/peer/swap-carrier": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerSwapCarrier"
+  },
+  "GET /api/peer/swap-request": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerSwapRequestGet"
+  },
+  "POST /api/peer/swap-request": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerSwapRequest"
+  },
+  "GET /api/peer/swap-status": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerSwapStatus"
+  },
+  "POST /api/peer/update": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerUpdate"
+  },
+  "GET /api/peer/wrap-request": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerWrapStatus"
+  },
+  "POST /api/peer/wrap-request": {
+    "reason": "Server-to-server peer link RPC called only between Hashem servers.",
+    "handler": "handlePeerWrapRequest"
+  },
+  "GET /metrics": {
+    "reason": "Prometheus scrape endpoint & bearer token managed for external monitoring.",
+    "handler": "handleMetrics"
+  }
+}

@@ -280,6 +280,7 @@ export interface HashemFleetTunnel {
   mode?: string;
   sni?: string;
   healthy?: boolean;
+  up?: boolean;
 }
 
 export interface HashemFleet {
