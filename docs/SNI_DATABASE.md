@@ -1,42 +1,47 @@
 # Jafar SNI Database
 
-Jafar ships with a verified database of **600+ REALITY-compatible SNI domains** (both foreign and Iranian), stored in `src-tauri/resources/sni-db.json` with a pinned SHA-256 manifest in `src-tauri/resources/sni-db.sha256`.
+Jafar ships with a **TLS 1.3 + h2 checked** database of **500+ REALITY-compatible SNI domains** (both foreign and Iranian), stored in `src-tauri/resources/sni-db.json` with a pinned SHA-256 manifest in `src-tauri/resources/sni-db.sha256`.
+
+> **Note:** Build-time checks run outside Iran and verify TLS 1.3, X25519, h2 ALPN, valid certificate, and no cross-domain redirect. Real reachability from inside Iran is measured live when you scan from your Iran server or PC.
 
 ## Sources
 
-1. **Curated REALITY targets** (`curated-reality`): high-volume cloud, CDN, OS/software update, gaming, news, e-commerce, and research/education domains (Microsoft, Apple, Google, Cloud/CDN providers, Linux mirrors, major storefronts).
+1. **Curated REALITY targets** (`curated-reality`): high-volume cloud, CDN, OS/software update, gaming, e-commerce, and research/education domains.
 2. **Iranian top sites** (`iranian-top-sites`): major Iranian e-commerce, media, cloud, university, and banking/government domains.
-3. **Tranco Top-Sites List** (`tranco-top-1m`, https://tranco-list.eu/): public research-grade top-1M ranking of global domains, filtered to consumer web hosts.
+3. **Tranco Top-Sites List** (`tranco-top-1m`, https://tranco-list.eu/): public research-grade top-1M ranking of global domains, filtered to clean consumer web hosts.
 
-## Build-Time Verification
+## Filtering (Iran-Blocked & Ad/Tracker Exclusion)
 
-Every candidate domain is verified live by `scripts/build-sni-db.go` before being accepted:
+Before probing, `scripts/build-sni-db.go` drops any candidate whose **registrable domain** (eTLD+1, covering `www.` and all subdomains) appears on:
+
+- **`scripts/iran-blocked.txt`**: known Iran-filtered domains (social networks, messengers, foreign news, streaming, VPN/privacy, adult/gambling). Base source: [Citizen Lab / OONI Iran test-lists](https://github.com/citizenlab/test-lists/blob/master/lists/ir.csv) plus manual additions.
+- **`scripts/ad-trackers.txt`** + **[Peter Lowe's Ad and Tracking Server list](https://pgl.yoyo.org/adservers/)**: ad-tech and analytics domains that make poor REALITY camouflage.
+
+Domains that a live scan from Iran observes as SNI-blocked (`rst` / `timeout` / `0%` REALITY pass) are remembered locally in SQLite and automatically sorted to the end of future quick passes (never deleted, since filtering changes over time).
+
+## Build-Time Checks (Outside Iran)
+
+Every clean candidate is checked by `scripts/build-sni-db.go`:
 
 - **TLS 1.3** negotiated cleanly on TCP port 443
 - **X25519** key exchange supported
 - **HTTP/2 (`h2`)** ALPN negotiated
 - **Valid certificate** covering the exact requested hostname
-- **No cross-domain redirect** on `HEAD https://<domain>/` (same-registrable-domain redirects such as `example.com -> www.example.com` are allowed)
-
-Candidates that fail any check are dropped.
+- **No cross-domain redirect** on `HEAD https://<domain>/`
 
 ## Iranian SNIs
 
-Iranian domains are tagged `iran` (`country: "IR"`) and kept visible rather than hidden:
+Iranian domains are tagged `iran` (`country: "IR"`) and kept visible with a contextual note:
 
-- Useful for **Iran-relay tunnel setups** or restricted-network scenarios.
-- In a **direct REALITY setup**, the foreign server dials `dest` itself — a domain hosted only inside Iran may be slower or unreachable from abroad, so Jafar's scoring explains why foreign domains usually rank higher for direct setups.
+- Fit **Iran-relay tunnels** and **international internet shutdowns**.
+- In a **direct REALITY setup**, the foreign server dials `dest` itself, so an Iran-only host may be slower or unreachable from abroad.
 
-## Rebuilding the Database
-
-From a non-Iranian server or workstation with Go installed:
+## Rebuilding
 
 ```bash
 go run scripts/build-sni-db.go
 ```
 
-This regenerates `src-tauri/resources/sni-db.json` and `src-tauri/resources/sni-db.sha256` and prints the full breakdown by country and category.
-
 ## Over-the-Air Updates
 
-Jafar can update the SNI database without a new app release via the `update_sni_database` command, which downloads `sni-db.json` and `sni-db.sha256` from the latest GitHub release (`pdnczone/jafar`), falling back to the `pdnczone.com/dl/jafar/` mirror, and refuses any file whose SHA-256 does not match.
+`update_sni_database` downloads `sni-db.json` and `sni-db.sha256` from the latest GitHub release (`pdnczone/jafar`), falling back to `https://pdnczone.com/dl/jafar/`, and refuses any file whose SHA-256 does not match.

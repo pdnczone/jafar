@@ -175,7 +175,16 @@ pub async fn run_full_scan(
         return Err("No eligible SNI targets selected for scan.".to_string());
     }
 
-    let domains: Vec<String> = targets.iter().map(|s| s.domain.clone()).collect();
+    let locally_blocked = {
+        let g = db.lock().map_err(|_| "DB lock poisoned".to_string())?;
+        g.list_locally_blocked_domains().unwrap_or_default()
+    };
+    // Push domains previously observed as SNI-blocked from Iran to the end of quick passes
+    // (never deleted, since blocks can change).
+    let mut domains: Vec<String> = targets.iter().map(|s| s.domain.clone()).collect();
+    if !locally_blocked.is_empty() {
+        domains.sort_by_key(|d| if locally_blocked.contains(d) { 1u8 } else { 0u8 });
+    }
     let sni_map: HashMap<String, String> = targets
         .into_iter()
         .map(|s| (s.domain, s.id))

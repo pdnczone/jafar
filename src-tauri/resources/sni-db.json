@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-13T10:37:10Z",
+  "generatedAt": "2026-12-13T12:06:28Z",
   "sources": [
     "Curated REALITY targets (Cloud/CDN, Software/Updates, Gaming, News, E-Commerce, Education)",
     "Iranian Top Services, Universities \u0026 Banking/Gov",
     "Tranco Top-Sites List (https://tranco-list.eu/)"
   ],
-  "checked": 7377,
-  "kept": 614,
+  "checked": 8812,
+  "kept": 617,
   "entries": [
     {
       "domain": "1password.com",
@@ -22,30 +22,6 @@
       "issuer": "YR1"
     },
     {
-      "domain": "33across.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YR1"
-    },
-    {
-      "domain": "3lift.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
       "domain": "a-mo.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -56,6 +32,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "abc.es",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Certainly Intermediate R1"
     },
     {
       "domain": "about.gitlab.com",
@@ -82,16 +70,16 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "addons.mozilla.org",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "adblockplus.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "YR1"
+      "source": "tranco-top-1m",
+      "issuer": "WR3"
     },
     {
       "domain": "addtoany.com",
@@ -106,7 +94,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "adjust.com",
+      "domain": "aftonbladet.se",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -115,10 +103,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR1"
+      "issuer": "Amazon RSA 2048 S20"
     },
     {
-      "domain": "adsafeprotected.com",
+      "domain": "allaboutcookies.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -127,10 +115,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 S18"
+      "issuer": "WE1"
     },
     {
-      "domain": "anthropic.com",
+      "domain": "ameba.jp",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -139,10 +127,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE2"
+      "issuer": "GeoTrust TLS RSA CA G1"
     },
     {
-      "domain": "anydesk.com",
+      "domain": "ancestry.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -166,16 +154,16 @@
       "issuer": "YR2"
     },
     {
-      "domain": "apnews.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
+      "domain": "app-analytics-services-att.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "news"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "WE1"
+      "source": "tranco-top-1m",
+      "issuer": "WE2"
     },
     {
       "domain": "app-analytics-services.com",
@@ -190,7 +178,7 @@
       "issuer": "WE2"
     },
     {
-      "domain": "app-measurement.com",
+      "domain": "appsflyersdk.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -199,10 +187,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR2"
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
-      "domain": "applovin.com",
+      "domain": "archiveofourown.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -211,19 +199,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR3"
-    },
-    {
-      "domain": "apps.apple.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "Apple Public EV Server RSA CA 1 - G1"
+      "issuer": "WE1"
     },
     {
       "domain": "archlinux.org",
@@ -262,32 +238,20 @@
       "issuer": "Certainly Intermediate R1"
     },
     {
-      "domain": "aws.amazon.com",
-      "category": "cloud",
-      "provider": "Global Cloud",
+      "domain": "as.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "cloud"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "Amazon RSA 2048 M04"
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
-      "domain": "bandcamp.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q3"
-    },
-    {
-      "domain": "berkeley.edu",
-      "category": "education",
+      "domain": "auvik.com",
+      "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
@@ -298,7 +262,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "binance.com",
+      "domain": "bankofamerica.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -307,7 +271,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "GeoTrust TLS RSA CA G1"
+      "issuer": "DigiCert G5 TLS ECC SHA384 2021 CA1"
     },
     {
       "domain": "bitwarden.com",
@@ -322,7 +286,7 @@
       "issuer": "YR2"
     },
     {
-      "domain": "blogger.com",
+      "domain": "bol.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -331,10 +295,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR2"
+      "issuer": "YR2"
     },
     {
-      "domain": "bluehost.com",
+      "domain": "btloader.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -344,30 +308,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "WE1"
-    },
-    {
-      "domain": "brave.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M01"
-    },
-    {
-      "domain": "bsky.app",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "caddyserver.com",
@@ -394,18 +334,6 @@
       "issuer": "GeoTrust TLS RSA CA G1"
     },
     {
-      "domain": "cbsnews.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA OV R36"
-    },
-    {
       "domain": "cdc.gov",
       "category": "finance",
       "provider": "Tranco Top Sites",
@@ -416,6 +344,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "character.ai",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
       "domain": "chess.com",
@@ -442,6 +382,18 @@
       "issuer": "YE1"
     },
     {
+      "domain": "clarin.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
       "domain": "claude.ai",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -454,19 +406,7 @@
       "issuer": "YE2"
     },
     {
-      "domain": "cloud.google.com",
-      "category": "cloud",
-      "provider": "Global Cloud",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "cloud"
-      ],
-      "source": "curated-reality",
-      "issuer": "WR2"
-    },
-    {
-      "domain": "cloud.microsoft",
+      "domain": "cloudflare.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -475,19 +415,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Microsoft TLS G2 RSA CA OCSP 02"
-    },
-    {
-      "domain": "cloudflareinsights.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "YE1"
     },
     {
       "domain": "cloudinary.com",
@@ -526,7 +454,7 @@
       "issuer": "YE2"
     },
     {
-      "domain": "cookielaw.org",
+      "domain": "cookpad.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -535,7 +463,31 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "Certainly Intermediate R1"
+    },
+    {
+      "domain": "costco.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Certainly Intermediate R1"
+    },
+    {
+      "domain": "coupang.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "crates.io",
@@ -550,7 +502,7 @@
       "issuer": "GlobalSign Atlas R3 DV TLS CA 2025 Q4"
     },
     {
-      "domain": "criteo.com",
+      "domain": "cspserver.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -559,55 +511,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR2"
-    },
-    {
-      "domain": "crpt.ru",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YR2"
-    },
-    {
-      "domain": "deepl.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "deepseek.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
-      "domain": "developer.mozilla.org",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "YR2"
+      "issuer": "Thawte TLS RSA CA G1"
     },
     {
       "domain": "developers.cloudflare.com",
@@ -617,30 +521,6 @@
       "tags": [
         "foreign",
         "cloud"
-      ],
-      "source": "curated-reality",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "deviantart.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 S20"
-    },
-    {
-      "domain": "discord.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
       ],
       "source": "curated-reality",
       "issuer": "WE1"
@@ -658,7 +538,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "disneyplus.com",
+      "domain": "docomo.ne.jp",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -667,19 +547,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR3"
-    },
-    {
-      "domain": "dl.google.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "WR2"
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
       "domain": "docs.digitalocean.com",
@@ -718,30 +586,6 @@
       "issuer": "Thawte TLS RSA CA G1"
     },
     {
-      "domain": "doi.org",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "dreamhost.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
       "domain": "dribbble.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -766,7 +610,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "duckduckgo.com",
+      "domain": "ebay.co.uk",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -775,10 +619,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "issuer": "Sectigo Public Server Authentication CA OV R40"
     },
     {
-      "domain": "dynatrace.com",
+      "domain": "ebay.de",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -787,10 +631,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M01"
+      "issuer": "Sectigo Public Server Authentication CA OV R40"
     },
     {
-      "domain": "elpais.com",
+      "domain": "emag.ro",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -799,7 +643,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR1"
+      "issuer": "GlobeSSL RSA DV SSL CA 2"
     },
     {
       "domain": "en.wikipedia.org",
@@ -826,6 +670,18 @@
       "issuer": "YE1"
     },
     {
+      "domain": "eset.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR2"
+    },
+    {
       "domain": "ethz.ch",
       "category": "education",
       "provider": "Education \u0026 Research",
@@ -838,7 +694,7 @@
       "issuer": "YE2"
     },
     {
-      "domain": "eventbrite.com",
+      "domain": "eu-1-id5-sync.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -847,7 +703,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 S22"
+      "issuer": "WE1"
     },
     {
       "domain": "eye4.cn",
@@ -862,18 +718,6 @@
       "issuer": "RapidSSL TLS RSA CA G1"
     },
     {
-      "domain": "f5.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA OV R40"
-    },
-    {
       "domain": "fa.wikipedia.org",
       "category": "news",
       "provider": "Global News \u0026 Media",
@@ -884,18 +728,6 @@
       ],
       "source": "curated-reality",
       "issuer": "YE1"
-    },
-    {
-      "domain": "facebook.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "fbsbx.com",
@@ -946,18 +778,6 @@
       "issuer": "DigiCert Global G3 TLS ECC SHA384 2020 CA1"
     },
     {
-      "domain": "firebase.google.com",
-      "category": "cloud",
-      "provider": "Global Cloud",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "cloud"
-      ],
-      "source": "curated-reality",
-      "issuer": "WR2"
-    },
-    {
       "domain": "firefox-portal-detection.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -970,7 +790,7 @@
       "issuer": "YR1"
     },
     {
-      "domain": "firefox.com",
+      "domain": "flashscore.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -980,54 +800,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "YR1"
-    },
-    {
-      "domain": "flickr.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 S20"
-    },
-    {
-      "domain": "flurry.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "fontawesome.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "fonts.googleapis.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "WR2"
     },
     {
       "domain": "forms.gle",
@@ -1042,7 +814,7 @@
       "issuer": "WR3"
     },
     {
-      "domain": "forter.com",
+      "domain": "fortune.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1051,7 +823,31 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "free.fr",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
+    },
+    {
+      "domain": "freepik.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR3"
     },
     {
       "domain": "frontiersin.org",
@@ -1075,7 +871,31 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE2"
+      "issuer": "WR2"
+    },
+    {
+      "domain": "garmin.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GoDaddy TLS Intermediate CA DV - R1v1"
+    },
+    {
+      "domain": "gazzetta.it",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
       "domain": "github.com",
@@ -1088,18 +908,6 @@
       ],
       "source": "curated-reality",
       "issuer": "Sectigo Public Server Authentication CA DV E36"
-    },
-    {
-      "domain": "gitlab.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
       "domain": "globalsign.com",
@@ -1138,7 +946,7 @@
       "issuer": "WR3"
     },
     {
-      "domain": "godaddy.com",
+      "domain": "google.cn",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1147,10 +955,22 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "WR2"
     },
     {
       "domain": "google.co.uk",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR2"
+    },
+    {
+      "domain": "google.com.br",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1174,30 +994,6 @@
       "issuer": "WE2"
     },
     {
-      "domain": "googleadservices.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE2"
-    },
-    {
-      "domain": "googletagmanager.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE2"
-    },
-    {
       "domain": "grafana.com",
       "category": "cloud",
       "provider": "Global Cloud",
@@ -1208,6 +1004,54 @@
       ],
       "source": "curated-reality",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "gstatic.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR2"
+    },
+    {
+      "domain": "gvt1-cn.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR2"
+    },
+    {
+      "domain": "hbr.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "healthline.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "helm.sh",
@@ -1222,7 +1066,7 @@
       "issuer": "YE1"
     },
     {
-      "domain": "homedepot.com",
+      "domain": "hostgator.com.br",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1231,19 +1075,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "hostgator.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "RapidSSL TLS RSA CA G1"
     },
     {
       "domain": "hub.docker.com",
@@ -1258,7 +1090,7 @@
       "issuer": "YE1"
     },
     {
-      "domain": "hubspot.com",
+      "domain": "hugedomains.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1270,7 +1102,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "icanhazip.com",
+      "domain": "huggingface.co",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1279,10 +1111,22 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
-      "domain": "instagram.com",
+      "domain": "ico.org.uk",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Thawte TLS RSA CA G1"
+    },
+    {
+      "domain": "ilovepdf.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1292,6 +1136,30 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "indiamart.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA OV R36"
+    },
+    {
+      "domain": "infobae.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
       "domain": "instructure.com",
@@ -1306,7 +1174,7 @@
       "issuer": "Certainly Intermediate R1"
     },
     {
-      "domain": "ipify.org",
+      "domain": "intercom.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1315,10 +1183,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "iso.org",
+      "domain": "investopedia.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1327,7 +1195,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE1"
+      "issuer": "YE2"
     },
     {
       "domain": "itch.io",
@@ -1342,7 +1210,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "jotform.com",
+      "domain": "jimdo.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1351,7 +1219,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA DV R36"
+      "issuer": "WE1"
     },
     {
       "domain": "jquery.com",
@@ -1366,7 +1234,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "kargo.com",
+      "domain": "jw.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1375,7 +1243,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR1"
+      "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "kahoot.it",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "kick.com",
@@ -1388,18 +1268,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "WE1"
-    },
-    {
-      "domain": "klaviyo.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "kleinanzeigen.de",
@@ -1426,7 +1294,7 @@
       "issuer": "YE1"
     },
     {
-      "domain": "launchdarkly.com",
+      "domain": "lanacion.com.ar",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1435,22 +1303,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE1"
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
-      "domain": "learn.microsoft.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "Microsoft TLS G2 RSA CA OCSP 04"
-    },
-    {
-      "domain": "lemonde.fr",
+      "domain": "lequipe.fr",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1459,7 +1315,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR2"
+      "issuer": "GeoTrust TLS RSA CA G1"
+    },
+    {
+      "domain": "letterboxd.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
       "domain": "linear.app",
@@ -1474,18 +1342,6 @@
       "issuer": "YE1"
     },
     {
-      "domain": "linkedin.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
       "domain": "live-video.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -1498,7 +1354,19 @@
       "issuer": "Amazon RSA 2048 S20"
     },
     {
-      "domain": "mailchimp.com",
+      "domain": "loc.gov",
+      "category": "finance",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "luugy.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1507,7 +1375,55 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "issuer": "YR1"
+    },
+    {
+      "domain": "marca.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
+    },
+    {
+      "domain": "maricopa.gov",
+      "category": "finance",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "markmonitor.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert EV RSA CA G2"
+    },
+    {
+      "domain": "marktplaats.nl",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "marriott.com",
@@ -1522,7 +1438,7 @@
       "issuer": "Sectigo Public Server Authentication CA OV R40"
     },
     {
-      "domain": "max.com",
+      "domain": "max.ru",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1531,7 +1447,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
+      "issuer": "HARICA DV TLS RSA"
     },
     {
       "domain": "mdpi.com",
@@ -1546,16 +1462,40 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "medium.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
+      "domain": "mercadolibre.com.ar",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "news"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "WE1"
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "mercadolibre.com.mx",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "mercadolivre.com.br",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "meta.com",
@@ -1582,6 +1522,30 @@
       "issuer": "Amazon RSA 2048 M01"
     },
     {
+      "domain": "moneycontrol.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "mts.ru",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
+    },
+    {
       "domain": "myfritz.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -1594,7 +1558,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "myshopify.com",
+      "domain": "n-tv.de",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1603,10 +1567,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE2"
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "naver.com",
+      "domain": "namecheap.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1615,7 +1579,31 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE1"
+      "issuer": "Sectigo Public Server Authentication CA EV E36"
+    },
+    {
+      "domain": "ndtv.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "netangels.ru",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
       "domain": "news.ycombinator.com",
@@ -1630,7 +1618,7 @@
       "issuer": "YE1"
     },
     {
-      "domain": "ngenix.net",
+      "domain": "nexusmods.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1639,7 +1627,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
+      "issuer": "WE1"
     },
     {
       "domain": "nginx.com",
@@ -1678,7 +1666,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "onetrust.com",
+      "domain": "note.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1687,10 +1675,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
     },
     {
-      "domain": "onlyfans.com",
+      "domain": "nu.nl",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1699,10 +1687,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE2"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "openx.net",
+      "domain": "nypost.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1711,10 +1699,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "RapidSSL TLS RSA CA G1"
+      "issuer": "YE1"
     },
     {
-      "domain": "optimizely.com",
+      "domain": "odoo.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1723,7 +1711,79 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR2"
+      "issuer": "YR1"
+    },
+    {
+      "domain": "oecd.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "okta.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "olx.com.br",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "olx.pl",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "onetag-sys.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G3 TLS ECC SHA384 2020 CA1"
+    },
+    {
+      "domain": "openstreetmap.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
       "domain": "orcid.org",
@@ -1738,7 +1798,7 @@
       "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
-      "domain": "outbrain.com",
+      "domain": "otto.de",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1747,19 +1807,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR1"
-    },
-    {
-      "domain": "ozon.ru",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "paloaltonetworks.com",
@@ -1774,7 +1822,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "php.net",
+      "domain": "pimpbunny.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1784,6 +1832,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "YE1"
+    },
+    {
+      "domain": "pixabay.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
       "domain": "pkg.go.dev",
@@ -1798,19 +1858,43 @@
       "issuer": "WR3"
     },
     {
-      "domain": "play.google.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "plesk.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "WE2"
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
-      "domain": "plesk.com",
+      "domain": "poki.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "posthog.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "prnewswire.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -1846,16 +1930,16 @@
       "issuer": "WE1"
     },
     {
-      "domain": "proton.me",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "publicnode.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "YR1"
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
     },
     {
       "domain": "pypi.org",
@@ -1868,30 +1952,6 @@
       ],
       "source": "curated-reality",
       "issuer": "GlobalSign Atlas R3 DV TLS CA 2025 Q4"
-    },
-    {
-      "domain": "r2zb9by05ne1mdf3-a.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE2"
-    },
-    {
-      "domain": "rakuten.co.jp",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "react.dev",
@@ -1942,6 +2002,30 @@
       "issuer": "WE1"
     },
     {
+      "domain": "revenuecat.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "rightmove.co.uk",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Certainly Intermediate R1"
+    },
+    {
       "domain": "run.app",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -1951,19 +2035,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR2"
+      "issuer": "WE2"
     },
     {
-      "domain": "scholar.google.com",
-      "category": "education",
-      "provider": "Education \u0026 Research",
+      "domain": "samsungcloud.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "education"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "WR2"
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA OV R36"
     },
     {
       "domain": "scribd.com",
@@ -2002,6 +2086,18 @@
       "issuer": "GlobalSign RSA OV SSL CA 2018"
     },
     {
+      "domain": "seznam.cz",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
+    },
+    {
       "domain": "shalltry.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2012,18 +2108,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "Amazon RSA 2048 M01"
-    },
-    {
-      "domain": "share.google",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WR2"
     },
     {
       "domain": "shopee.co.id",
@@ -2050,42 +2134,6 @@
       "issuer": "GlobalSign GCC R46 AlphaSSL CA 2025"
     },
     {
-      "domain": "signal.org",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "sina.com.cn",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "GeoTrust G2 TLS CN RSA4096 SHA256 2022 CA1"
-    },
-    {
-      "domain": "skype.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Microsoft TLS G2 RSA CA OCSP 10"
-    },
-    {
       "domain": "slack.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -2096,6 +2144,18 @@
       ],
       "source": "curated-reality",
       "issuer": "YR2"
+    },
+    {
+      "domain": "slideshare.net",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
       "domain": "sohu.com",
@@ -2110,42 +2170,6 @@
       "issuer": "DigiCert Secure Site OV G2 TLS CN RSA4096 SHA256 2022 CA1"
     },
     {
-      "domain": "sophos.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YR2"
-    },
-    {
-      "domain": "soundcloud.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "Amazon RSA 2048 M01"
-    },
-    {
-      "domain": "sourceforge.net",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE2"
-    },
-    {
       "domain": "speedtest.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2158,7 +2182,7 @@
       "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q3"
     },
     {
-      "domain": "stackoverflow.com",
+      "domain": "squarespace.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -2167,7 +2191,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE1"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "statista.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon ECDSA 384 M01"
     },
     {
       "domain": "statsigapi.net",
@@ -2182,30 +2218,6 @@
       "issuer": "YR2"
     },
     {
-      "domain": "stripchat.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "substack.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "WE1"
-    },
-    {
       "domain": "supabase.com",
       "category": "cloud",
       "provider": "Global Cloud",
@@ -2216,18 +2228,6 @@
       ],
       "source": "curated-reality",
       "issuer": "YR2"
-    },
-    {
-      "domain": "surveymonkey.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M01"
     },
     {
       "domain": "svelte.dev",
@@ -2242,7 +2242,7 @@
       "issuer": "YR2"
     },
     {
-      "domain": "t.co",
+      "domain": "t-mobile.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -2251,10 +2251,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE2"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "t.me",
+      "domain": "tabelog.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -2263,19 +2263,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "GoDaddy TLS Intermediate CA DV - R1v1"
-    },
-    {
-      "domain": "tailscale.com",
-      "category": "cloud",
-      "provider": "Global Cloud",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "cloud"
-      ],
-      "source": "curated-reality",
-      "issuer": "YE2"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "tailwindcss.com",
@@ -2288,18 +2276,6 @@
       ],
       "source": "curated-reality",
       "issuer": "WE1"
-    },
-    {
-      "domain": "teamviewer.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
       "domain": "techcrunch.com",
@@ -2326,30 +2302,6 @@
       "issuer": "GoDaddy TLS Intermediate CA DV - R1v1"
     },
     {
-      "domain": "telegram.org",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "GoDaddy TLS Intermediate CA DV - R1v1"
-    },
-    {
-      "domain": "telegraph.co.uk",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
       "domain": "temu.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2362,7 +2314,7 @@
       "issuer": "GoDaddy TLS Intermediate CA DV - R1v1"
     },
     {
-      "domain": "threads.com",
+      "domain": "themoviedb.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -2371,10 +2323,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "tiktokv.com",
+      "domain": "thenai.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -2383,31 +2335,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "GeoTrust TLS RSA CA G1"
-    },
-    {
-      "domain": "tinyurl.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "tp-link.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 S19"
+      "issuer": "YE1"
     },
     {
       "domain": "tplinkcloud.com",
@@ -2422,18 +2350,6 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "tradingview.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 S25"
-    },
-    {
       "domain": "traefik.io",
       "category": "cloud",
       "provider": "Global Cloud",
@@ -2444,18 +2360,6 @@
       ],
       "source": "curated-reality",
       "issuer": "WE1"
-    },
-    {
-      "domain": "uber.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "ubuntu.com",
@@ -2470,8 +2374,8 @@
       "issuer": "YR1"
     },
     {
-      "domain": "usatoday.com",
-      "category": "tech",
+      "domain": "umich.edu",
+      "category": "education",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
@@ -2479,19 +2383,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR2"
-    },
-    {
-      "domain": "usercontent.goog",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WR2"
+      "issuer": "WE1"
     },
     {
       "domain": "vercel.com",
@@ -2506,16 +2398,16 @@
       "issuer": "YR1"
     },
     {
-      "domain": "vimeo.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "vinted.fr",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "WE1"
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
       "domain": "vite.dev",
@@ -2530,6 +2422,30 @@
       "issuer": "YE1"
     },
     {
+      "domain": "vk.ru",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "LiteSSL Pro RSA CA 2025"
+    },
+    {
+      "domain": "vnexpress.net",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
+    },
+    {
       "domain": "vuejs.org",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -2540,18 +2456,6 @@
       ],
       "source": "curated-reality",
       "issuer": "YE2"
-    },
-    {
-      "domain": "vungle.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE1"
     },
     {
       "domain": "wattpad.com",
@@ -2578,8 +2482,8 @@
       "issuer": "WR2"
     },
     {
-      "domain": "weebly.com",
-      "category": "tech",
+      "domain": "whitehouse.gov",
+      "category": "finance",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
@@ -2587,19 +2491,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE1"
-    },
-    {
-      "domain": "wetransfer.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "Amazon RSA 2048 M01"
+      "issuer": "YE2"
     },
     {
       "domain": "who.int",
@@ -2614,55 +2506,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "wikimedia.org",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE1"
-    },
-    {
-      "domain": "wise.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "ecommerce"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "wordpress.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE2"
-    },
-    {
-      "domain": "wordpress.org",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE2"
-    },
-    {
-      "domain": "wp.com",
+      "domain": "wildberries.ru",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -2686,18 +2530,6 @@
       "issuer": "WE1"
     },
     {
-      "domain": "wsj.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M01"
-    },
-    {
       "domain": "www.163.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2708,6 +2540,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "GeoTrust G2 TLS CN RSA4096 SHA256 2022 CA1"
+    },
+    {
+      "domain": "www.academia.edu",
+      "category": "education",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
       "domain": "www.acm.org",
@@ -2722,6 +2566,18 @@
       "issuer": "WE1"
     },
     {
+      "domain": "www.ad.nl",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
       "domain": "www.adidas.com",
       "category": "ecommerce",
       "provider": "Global E-Commerce",
@@ -2732,6 +2588,18 @@
       ],
       "source": "curated-reality",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.admin.ch",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE2"
     },
     {
       "domain": "www.adobe.com",
@@ -2746,18 +2614,6 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.adsrvr.org",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M01"
-    },
-    {
       "domain": "www.afternic.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2770,7 +2626,7 @@
       "issuer": "GoDaddy TLS Intermediate CA DV - R1v1"
     },
     {
-      "domain": "www.agkn.com",
+      "domain": "www.agoda.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -2806,54 +2662,6 @@
       "issuer": "DigiCert Global G3 TLS ECC SHA384 2020 CA1"
     },
     {
-      "domain": "www.alibaba.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "www.aliexpress.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "ecommerce"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "www.aliyun.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "GlobalSign RSA OV SSL CA 2018"
-    },
-    {
-      "domain": "www.aljazeera.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
       "domain": "www.allegro.pl",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2866,6 +2674,18 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
+      "domain": "www.amap.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R3 OV TLS CA 2024"
+    },
+    {
       "domain": "www.amazon.ca",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2875,31 +2695,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M01"
-    },
-    {
-      "domain": "www.amazon.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "ecommerce"
-      ],
-      "source": "curated-reality",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
-      "domain": "www.amazon.de",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
+      "issuer": "GeoTrust TLS RSA CA G1"
     },
     {
       "domain": "www.amazon.es",
@@ -2986,6 +2782,30 @@
       "issuer": "WR2"
     },
     {
+      "domain": "www.anthropic.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "www.anydesk.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
       "domain": "www.aol.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -2998,19 +2818,7 @@
       "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "www.apple.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "Apple Public EV Server RSA CA 1 - G1"
-    },
-    {
-      "domain": "www.appsflyer.com",
+      "domain": "www.apkpure.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3019,10 +2827,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
-      "domain": "www.appsflyersdk.com",
+      "domain": "www.app-ads-services.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3031,7 +2839,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
+      "issuer": "WR2"
     },
     {
       "domain": "www.arubanetworks.com",
@@ -3118,18 +2926,6 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.avast.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA OV R36"
-    },
-    {
       "domain": "www.avito.ru",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -3140,30 +2936,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "GlobalSign RSA OV SSL CA 2018"
-    },
-    {
-      "domain": "www.bbc.co.uk",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
-    },
-    {
-      "domain": "www.bbc.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
     },
     {
       "domain": "www.behance.net",
@@ -3178,16 +2950,40 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.bestbuy.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
+      "domain": "www.berkeley.edu",
+      "category": "education",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "ecommerce"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "DigiCert EV RSA CA G2"
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.bfmtv.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "www.biblegateway.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "www.bilibili.com",
@@ -3202,18 +2998,6 @@
       "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
     },
     {
-      "domain": "www.bing.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Microsoft TLS G2 RSA CA OCSP 04"
-    },
-    {
       "domain": "www.bit.ly",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -3224,6 +3008,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "www.blackberry.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "www.blender.org",
@@ -3238,19 +3034,7 @@
       "issuer": "YE1"
     },
     {
-      "domain": "www.blizzard.com",
-      "category": "gaming",
-      "provider": "Gaming",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "gaming"
-      ],
-      "source": "curated-reality",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
-      "domain": "www.blogspot.com",
+      "domain": "www.bluehost.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3259,19 +3043,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR2"
-    },
-    {
-      "domain": "www.bloomberg.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "issuer": "WE1"
     },
     {
       "domain": "www.booking.com",
@@ -3298,7 +3070,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.branch.io",
+      "domain": "www.brave.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3307,43 +3079,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.braze.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE1"
-    },
-    {
-      "domain": "www.britannica.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.bugsnag.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Cloudflare TLS Issuing ECC CA 3"
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
       "domain": "www.calendly.com",
@@ -3370,18 +3106,6 @@
       "issuer": "YR1"
     },
     {
-      "domain": "www.canva.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
       "domain": "www.chatgpt.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -3404,6 +3128,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "WE1"
+    },
+    {
+      "domain": "www.chaturbate.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G3 TLS ECC SHA384 2020 CA1"
     },
     {
       "domain": "www.checkpoint.com",
@@ -3442,6 +3178,66 @@
       "issuer": "TrustID Server CA O1"
     },
     {
+      "domain": "www.classlink.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.claudeusercontent.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.clever.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.cloud.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.cloud.microsoft",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Microsoft TLS G2 RSA CA OCSP 02"
+    },
+    {
       "domain": "www.cloudflare.com",
       "category": "cloud",
       "provider": "Global Cloud",
@@ -3451,18 +3247,6 @@
         "cloud"
       ],
       "source": "curated-reality",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.cloudflare.net",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
       "issuer": "WE1"
     },
     {
@@ -3502,16 +3286,16 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.cnn.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
+      "domain": "www.columbia.edu",
+      "category": "education",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "news"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign Atlas E46 OV TLS CA 2026 Q3"
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
       "domain": "www.coursera.org",
@@ -3538,7 +3322,43 @@
       "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
-      "domain": "www.cpmstar.com",
+      "domain": "www.crazygames.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.creativecommons.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.cricinfo.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.crpt.ru",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3550,7 +3370,7 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.creativecommons.org",
+      "domain": "www.curseforge.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3574,30 +3394,6 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.dailymotion.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon ECDSA 256 M04"
-    },
-    {
-      "domain": "www.datadoghq.com",
-      "category": "cloud",
-      "provider": "Global Cloud",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "cloud"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
       "domain": "www.debian.org",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -3610,6 +3406,30 @@
       "issuer": "YR1"
     },
     {
+      "domain": "www.deepl.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.deepseek.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 S24"
+    },
+    {
       "domain": "www.dell.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -3619,6 +3439,18 @@
         "software"
       ],
       "source": "curated-reality",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.deloitte.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
@@ -3646,7 +3478,19 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.discordapp.com",
+      "domain": "www.discogs.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.dlsite.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3670,7 +3514,7 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.doubleverify.com",
+      "domain": "www.doi.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3679,19 +3523,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE1"
+      "issuer": "WE1"
     },
     {
-      "domain": "www.dropbox.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "www.douyin.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "DigiCert G5 TLS ECC SHA384 2021 CA1"
+      "source": "tranco-top-1m",
+      "issuer": "RapidSSL TLS RSA CA G1"
     },
     {
       "domain": "www.duolingo.com",
@@ -3706,18 +3550,6 @@
       "issuer": "Amazon RSA 2048 M01"
     },
     {
-      "domain": "www.dw.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "GeoTrust TLS RSA CA G1"
-    },
-    {
       "domain": "www.ea.com",
       "category": "gaming",
       "provider": "Gaming",
@@ -3730,27 +3562,15 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.ebay.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
+      "domain": "www.ecosia.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "ecommerce"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "Sectigo Public Server Authentication CA OV R40"
-    },
-    {
-      "domain": "www.economist.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
+      "source": "tranco-top-1m",
       "issuer": "WE1"
     },
     {
@@ -3766,6 +3586,18 @@
       "issuer": "WE1"
     },
     {
+      "domain": "www.eeroup.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
+    },
+    {
       "domain": "www.elastic.co",
       "category": "cloud",
       "provider": "Global Cloud",
@@ -3776,6 +3608,30 @@
       ],
       "source": "curated-reality",
       "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q4"
+    },
+    {
+      "domain": "www.elconfidencial.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "www.elespanol.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
       "domain": "www.envoyproxy.io",
@@ -3790,19 +3646,19 @@
       "issuer": "YE2"
     },
     {
-      "domain": "www.epicgames.com",
-      "category": "gaming",
-      "provider": "Gaming",
+      "domain": "www.epa.gov",
+      "category": "finance",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "gaming"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "WE1"
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.eset.com",
+      "domain": "www.epicgames.dev",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3811,10 +3667,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Thawte TLS RSA CA G1"
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
-      "domain": "www.espn.com",
+      "domain": "www.eporner.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3823,31 +3679,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
-      "domain": "www.etsy.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "ecommerce"
-      ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q4"
-    },
-    {
-      "domain": "www.example.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Cloudflare TLS Issuing ECC CA 3"
+      "issuer": "GlobalSign GCC R46 AlphaSSL CA 2025"
     },
     {
       "domain": "www.expedia.com",
@@ -3874,7 +3706,31 @@
       "issuer": "WE1"
     },
     {
+      "domain": "www.f5.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA OV R40"
+    },
+    {
       "domain": "www.fandom.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.faphouse.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3898,6 +3754,18 @@
       "issuer": "Certainly Intermediate R1"
     },
     {
+      "domain": "www.fetlife.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
       "domain": "www.figma.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -3910,19 +3778,7 @@
       "issuer": "Amazon ECDSA 384 S28"
     },
     {
-      "domain": "www.forbes.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q4"
-    },
-    {
-      "domain": "www.foxnews.com",
+      "domain": "www.finn.no",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3931,22 +3787,46 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR1"
+      "issuer": "WR3"
     },
     {
-      "domain": "www.france24.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
+      "domain": "www.firefox.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "news"
+        "top-sites"
       ],
-      "source": "curated-reality",
+      "source": "tranco-top-1m",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "www.flightradar24.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.flipkart.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.free.fr",
+      "domain": "www.focus.de",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -3955,7 +3835,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA DV R36"
+      "issuer": "YE2"
     },
     {
       "domain": "www.freilassing.ru",
@@ -3970,8 +3850,8 @@
       "issuer": "YE1"
     },
     {
-      "domain": "www.ft.com",
-      "category": "tech",
+      "domain": "www.ftc.gov",
+      "category": "finance",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
@@ -3979,7 +3859,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "GeoTrust TLS RSA CA G1"
     },
     {
       "domain": "www.gamespot.com",
@@ -4018,7 +3898,7 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.go.com",
+      "domain": "www.gitlab.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4027,7 +3907,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
+    },
+    {
+      "domain": "www.godaddy.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GoDaddy TLS Intermediate CA OV - R1v1"
     },
     {
       "domain": "www.gog.com",
@@ -4066,30 +3958,6 @@
       "issuer": "Amazon RSA 2048 S18"
     },
     {
-      "domain": "www.google.cn",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WR2"
-    },
-    {
-      "domain": "www.google.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE2"
-    },
-    {
       "domain": "www.google.de",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -4102,7 +3970,7 @@
       "issuer": "WE2"
     },
     {
-      "domain": "www.googleapis.com",
+      "domain": "www.google.fr",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4111,7 +3979,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR2"
+      "issuer": "WE2"
     },
     {
       "domain": "www.googleblog.com",
@@ -4126,31 +3994,7 @@
       "issuer": "WR2"
     },
     {
-      "domain": "www.googletagservices.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE2"
-    },
-    {
       "domain": "www.googleusercontent.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WR2"
-    },
-    {
-      "domain": "www.googlevideo.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4186,42 +4030,6 @@
       "issuer": "Amazon RSA 2048 S18"
     },
     {
-      "domain": "www.gravatar.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE2"
-    },
-    {
-      "domain": "www.gstatic.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WR2"
-    },
-    {
-      "domain": "www.gumgum.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M01"
-    },
-    {
       "domain": "www.harvard.edu",
       "category": "education",
       "provider": "Education \u0026 Research",
@@ -4244,18 +4052,6 @@
       ],
       "source": "curated-reality",
       "issuer": "YR1"
-    },
-    {
-      "domain": "www.hcaptcha.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
     },
     {
       "domain": "www.heroku.com",
@@ -4294,6 +4090,42 @@
       "issuer": "Thawte TLS RSA CA G1"
     },
     {
+      "domain": "www.heytapmobi.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GeoTrust G2 TLS CN RSA4096 SHA256 2022 CA1"
+    },
+    {
+      "domain": "www.hilton.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert EV RSA CA G2"
+    },
+    {
+      "domain": "www.hltv.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
       "domain": "www.hm.com",
       "category": "ecommerce",
       "provider": "Global E-Commerce",
@@ -4303,6 +4135,18 @@
         "ecommerce"
       ],
       "source": "curated-reality",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.homedepot.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
@@ -4318,7 +4162,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.hugedomains.com",
+      "domain": "www.iana.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4342,16 +4186,16 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.icloud.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "www.icanhazip.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "Apple Public EV Server RSA CA 1 - G1"
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
       "domain": "www.ieee.org",
@@ -4376,18 +4220,6 @@
       ],
       "source": "curated-reality",
       "issuer": "YE1"
-    },
-    {
-      "domain": "www.ign.com",
-      "category": "gaming",
-      "provider": "Gaming",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "gaming"
-      ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q4"
     },
     {
       "domain": "www.ikea.com",
@@ -4438,18 +4270,6 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.inmobi.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA OV R36"
-    },
-    {
       "domain": "www.intel.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -4472,6 +4292,42 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.ipify.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "RapidSSL TLS RSA CA G1"
+    },
+    {
+      "domain": "www.ipinfo.io",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "www.iso.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
     },
     {
       "domain": "www.issuu.com",
@@ -4498,6 +4354,30 @@
       "issuer": "Amazon RSA 2048 S20"
     },
     {
+      "domain": "www.janitorai.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.jd.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
+    },
+    {
       "domain": "www.jetbrains.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -4508,6 +4388,18 @@
       ],
       "source": "curated-reality",
       "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "www.jotform.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
       "domain": "www.kernel.org",
@@ -4534,6 +4426,90 @@
       "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q3"
     },
     {
+      "domain": "www.kicker.de",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
+    },
+    {
+      "domain": "www.kohls.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.kslawin.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
+    },
+    {
+      "domain": "www.kwai.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
+    },
+    {
+      "domain": "www.latimes.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 S25"
+    },
+    {
+      "domain": "www.launchdarkly.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "www.leboncoin.fr",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 S19"
+    },
+    {
       "domain": "www.lenovo.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -4544,6 +4520,42 @@
       ],
       "source": "curated-reality",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.letsencrypt.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "www.lg.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.lichess.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
     },
     {
       "domain": "www.life360.com",
@@ -4558,30 +4570,6 @@
       "issuer": "YE1"
     },
     {
-      "domain": "www.lijit.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
-      "domain": "www.line.me",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
       "domain": "www.linuxfoundation.org",
       "category": "cloud",
       "provider": "Global Cloud",
@@ -4591,18 +4579,6 @@
         "cloud"
       ],
       "source": "curated-reality",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.loc.gov",
-      "category": "finance",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
       "issuer": "WE1"
     },
     {
@@ -4618,19 +4594,7 @@
       "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "www.maricopa.gov",
-      "category": "finance",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.markmonitor.com",
+      "domain": "www.lowes.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4639,7 +4603,31 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert EV RSA CA G2"
+      "issuer": "Sectigo Public Server Authentication CA OV E36"
+    },
+    {
+      "domain": "www.magnific.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "www.makemytrip.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "www.mastercard.com",
@@ -4654,7 +4642,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.mcafee.com",
+      "domain": "www.mayoclinic.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4663,7 +4651,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "McAfee RSA Organization Validation Secure Server CA 4"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "www.mckinsey.com",
@@ -4676,18 +4664,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "GeoTrust TLS RSA CA G1"
-    },
-    {
-      "domain": "www.media.net",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "www.mediafire.com",
@@ -4714,7 +4690,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.merriam-webster.com",
+      "domain": "www.meesho.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4723,7 +4699,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.mercadolibre.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
       "domain": "www.mhverifier.ru",
@@ -4750,16 +4738,16 @@
       "issuer": "GeoTrust G2 TLS CN RSA4096 SHA256 2022 CA1"
     },
     {
-      "domain": "www.microsoft.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "www.mikrotik.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "Microsoft TLS G2 RSA CA OCSP 04"
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert EV RSA CA G2"
     },
     {
       "domain": "www.minecraft.net",
@@ -4772,18 +4760,6 @@
       ],
       "source": "curated-reality",
       "issuer": "Microsoft TLS G2 ECC CA OCSP 02"
-    },
-    {
-      "domain": "www.mixpanel.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WR3"
     },
     {
       "domain": "www.moloco.com",
@@ -4810,30 +4786,6 @@
       "issuer": "Amazon RSA 2048 S23"
     },
     {
-      "domain": "www.mozilla.org",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "YR1"
-    },
-    {
-      "domain": "www.msn.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Microsoft TLS G2 ECC CA OCSP 02"
-    },
-    {
       "domain": "www.mtgglobals.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -4846,7 +4798,7 @@
       "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "www.mts.ru",
+      "domain": "www.myntra.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4855,7 +4807,31 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
+      "issuer": "GlobalSign GCC E46 OV TLS CA 2025"
+    },
+    {
+      "domain": "www.myshopify.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "www.myspace.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR3"
     },
     {
       "domain": "www.mysql.com",
@@ -4882,18 +4858,6 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.namecheap.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA EV E36"
-    },
-    {
       "domain": "www.nasa.gov",
       "category": "finance",
       "provider": "Tranco Top Sites",
@@ -4904,6 +4868,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "YE2"
+    },
+    {
+      "domain": "www.nationalgeographic.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "www.nature.com",
@@ -4918,7 +4894,7 @@
       "issuer": "YR1"
     },
     {
-      "domain": "www.netangels.ru",
+      "domain": "www.naver.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4927,10 +4903,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR1"
+      "issuer": "GeoTrust TLS RSA CA G1"
     },
     {
-      "domain": "www.netflix.com",
+      "domain": "www.netgear.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -4939,7 +4915,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G3 TLS ECC SHA384 2020 CA1"
+      "issuer": "Amazon RSA 2048 M01"
     },
     {
       "domain": "www.netlify.com",
@@ -4964,6 +4940,18 @@
       ],
       "source": "curated-reality",
       "issuer": "WE1"
+    },
+    {
+      "domain": "www.ngenix.net",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R46 DV TLS CA 2025"
     },
     {
       "domain": "www.nih.gov",
@@ -5014,18 +5002,6 @@
       "issuer": "Amazon RSA 2048 S18"
     },
     {
-      "domain": "www.nintendo.com",
-      "category": "gaming",
-      "provider": "Gaming",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "gaming"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
       "domain": "www.noaa.gov",
       "category": "finance",
       "provider": "Tranco Top Sites",
@@ -5050,43 +5026,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.npr.org",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "YR1"
-    },
-    {
-      "domain": "www.nvidia.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "www.nytimes.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "Thawte TLS RSA CA G1"
-    },
-    {
-      "domain": "www.okta.com",
+      "domain": "www.nsone.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5098,19 +5038,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.openai.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.openstreetmap.org",
+      "domain": "www.onrender.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5134,6 +5062,18 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
+      "domain": "www.ouest-france.fr",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
       "domain": "www.ox.ac.uk",
       "category": "education",
       "provider": "Education \u0026 Research",
@@ -5146,7 +5086,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.pages.dev",
+      "domain": "www.ozon.ru",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5155,19 +5095,43 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE1"
+      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
     },
     {
-      "domain": "www.paypal.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
+      "domain": "www.paramountplus.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "ecommerce"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "DigiCert EV RSA CA G2"
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA OV R36"
+    },
+    {
+      "domain": "www.parklogic.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "www.pbs.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 S25"
     },
     {
       "domain": "www.pcgamer.com",
@@ -5194,6 +5158,18 @@
       "issuer": "YE2"
     },
     {
+      "domain": "www.perplexity.ai",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
       "domain": "www.pexels.com",
       "category": "software",
       "provider": "Software \u0026 Updates",
@@ -5206,19 +5182,31 @@
       "issuer": "YE2"
     },
     {
-      "domain": "www.pinterest.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
+      "domain": "www.php.net",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "news"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
     },
     {
-      "domain": "www.pixabay.com",
+      "domain": "www.pikabu.ru",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "www.pixiv.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5239,7 +5227,55 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE2"
+      "issuer": "WR2"
+    },
+    {
+      "domain": "www.playrix.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "www.plos.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.pluto.tv",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "www.pornpics.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
     },
     {
       "domain": "www.postgresql.org",
@@ -5266,8 +5302,8 @@
       "issuer": "YE1"
     },
     {
-      "domain": "www.primevideo.com",
-      "category": "tech",
+      "domain": "www.princeton.edu",
+      "category": "education",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
@@ -5275,55 +5311,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
-      "domain": "www.prnewswire.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.publicnode.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
-      "domain": "www.pubmatic.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
-    },
-    {
-      "domain": "www.px-cloud.net",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WR3"
+      "issuer": "Cloudflare TLS Issuing ECC CA 3"
     },
     {
       "domain": "www.python.org",
@@ -5338,7 +5326,7 @@
       "issuer": "GlobalSign Atlas R3 DV TLS CA 2025 Q4"
     },
     {
-      "domain": "www.quantserve.com",
+      "domain": "www.quizlet.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5347,22 +5335,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR2"
+      "issuer": "WE1"
     },
     {
-      "domain": "www.quora.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "WR1"
-    },
-    {
-      "domain": "www.recaptcha.net",
+      "domain": "www.r2zb9by05ne1mdf3-a.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5371,19 +5347,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE2"
-    },
-    {
-      "domain": "www.reddit.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "issuer": "YE2"
     },
     {
       "domain": "www.redhat.com",
@@ -5410,18 +5374,6 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.reuters.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "news"
-      ],
-      "source": "curated-reality",
-      "issuer": "Sectigo Public Server Authentication CA OV R40"
-    },
-    {
       "domain": "www.rfc-editor.org",
       "category": "education",
       "provider": "Education \u0026 Research",
@@ -5446,30 +5398,6 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.roblox.com",
-      "category": "gaming",
-      "provider": "Gaming",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "gaming"
-      ],
-      "source": "curated-reality",
-      "issuer": "Sectigo Public Server Authentication CA OV R36"
-    },
-    {
-      "domain": "www.roku.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "WE1"
-    },
-    {
       "domain": "www.rottentomatoes.com",
       "category": "news",
       "provider": "Global News \u0026 Media",
@@ -5482,7 +5410,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.rubiconproject.com",
+      "domain": "www.rule34.xxx",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5506,6 +5434,18 @@
       "issuer": "YR2"
     },
     {
+      "domain": "www.safety.google",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR2"
+    },
+    {
       "domain": "www.sagepub.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -5516,42 +5456,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "WE1"
-    },
-    {
-      "domain": "www.salesforce.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "www.samsung.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "GeoTrust TLS RSA CA G1"
-    },
-    {
-      "domain": "www.samsungcloud.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA OV R36"
     },
     {
       "domain": "www.scaleway.com",
@@ -5578,7 +5482,7 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.scorecardresearch.com",
+      "domain": "www.screenconnect.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5587,7 +5491,43 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 M04"
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.seedtag.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.sentinelone.net",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA OV R36"
+    },
+    {
+      "domain": "www.share.google",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR2"
     },
     {
       "domain": "www.shop.app",
@@ -5599,7 +5539,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WR3"
+      "issuer": "WE1"
     },
     {
       "domain": "www.shopify.com",
@@ -5626,31 +5566,7 @@
       "issuer": "Amazon ECDSA 384 S26"
     },
     {
-      "domain": "www.slideshare.net",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YR1"
-    },
-    {
-      "domain": "www.smartadserver.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE2"
-    },
-    {
-      "domain": "www.snapchat.com",
+      "domain": "www.snowflake.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5660,6 +5576,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "www.sofascore.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Certainly Intermediate R1"
     },
     {
       "domain": "www.sony.com",
@@ -5674,6 +5602,54 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
+      "domain": "www.sophos.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "www.sourceforge.net",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "www.spamhaus.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.spankbang.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
       "domain": "www.spectrum.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -5684,30 +5660,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "www.spiegel.de",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "GeoTrust TLS RSA CA G1"
-    },
-    {
-      "domain": "www.spotify.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "YR2"
     },
     {
       "domain": "www.springer.com",
@@ -5722,18 +5674,6 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.squarespace.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
       "domain": "www.ssa.gov",
       "category": "finance",
       "provider": "Tranco Top Sites",
@@ -5744,6 +5684,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "DigiCert EV RSA CA G2"
+    },
+    {
+      "domain": "www.stackoverflow.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
     },
     {
       "domain": "www.stanford.edu",
@@ -5758,7 +5710,19 @@
       "issuer": "YE2"
     },
     {
-      "domain": "www.statista.com",
+      "domain": "www.state.gov",
+      "category": "finance",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "www.stripchat.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5767,7 +5731,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Amazon ECDSA 384 M01"
+      "issuer": "WE1"
     },
     {
       "domain": "www.stripe.com",
@@ -5792,18 +5756,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "Amazon ECDSA 384 S29"
-    },
-    {
-      "domain": "www.taboola.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
       "domain": "www.tandfonline.com",
@@ -5842,7 +5794,7 @@
       "issuer": "GlobalSign Atlas R46 OV TLS CA 2026 Q3"
     },
     {
-      "domain": "www.teads.tv",
+      "domain": "www.teamviewer.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5851,7 +5803,19 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YR2"
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
+    },
+    {
+      "domain": "www.ted.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YR1"
     },
     {
       "domain": "www.telecid.ru",
@@ -5878,16 +5842,16 @@
       "issuer": "GlobalSign Atlas R46 OV TLS CA 2026 Q4"
     },
     {
-      "domain": "www.theguardian.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
+      "domain": "www.tesla.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "news"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q3"
+      "source": "tranco-top-1m",
+      "issuer": "GeoTrust TLS RSA CA G1"
     },
     {
       "domain": "www.theverge.com",
@@ -5902,7 +5866,7 @@
       "issuer": "GlobalSign Atlas R3 DV TLS CA 2026 Q2"
     },
     {
-      "domain": "www.tiktok.com",
+      "domain": "www.threads.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5911,10 +5875,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "GeoTrust TLS RSA CA G1"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.time.com",
+      "domain": "www.tiktokw.us",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5923,7 +5887,55 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Certainly Intermediate R1"
+      "issuer": "RapidSSL TLS RSA CA G1"
+    },
+    {
+      "domain": "www.tinyurl.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.tp-link.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 S19"
+    },
+    {
+      "domain": "www.tradingview.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 S25"
+    },
+    {
+      "domain": "www.translate.goog",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR2"
     },
     {
       "domain": "www.trendmicro.com",
@@ -5936,6 +5948,18 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "Sectigo Public Server Authentication CA OV R36"
+    },
+    {
+      "domain": "www.trendyol.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign RSA OV SSL CA 2018"
     },
     {
       "domain": "www.tripadvisor.com",
@@ -5962,7 +5986,7 @@
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
     },
     {
-      "domain": "www.trustpilot.com",
+      "domain": "www.twilio.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -5972,42 +5996,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "Amazon RSA 2048 M01"
-    },
-    {
-      "domain": "www.tumblr.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YE2"
-    },
-    {
-      "domain": "www.twitch.tv",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "software"
-      ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign Atlas R46 DV TLS CA 2026 Q3"
-    },
-    {
-      "domain": "www.twitter.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "YR2"
     },
     {
       "domain": "www.typescriptlang.org",
@@ -6106,6 +6094,18 @@
       "issuer": "HARICA DV TLS RSA"
     },
     {
+      "domain": "www.usercontent.goog",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WR2"
+    },
+    {
       "domain": "www.usps.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -6130,18 +6130,6 @@
       "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "www.viber.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "Amazon RSA 2048 S25"
-    },
-    {
       "domain": "www.visa.cn",
       "category": "tech",
       "provider": "Tranco Top Sites",
@@ -6154,7 +6142,7 @@
       "issuer": "Cloudflare TLS Issuing ECC CA 3"
     },
     {
-      "domain": "www.vk.com",
+      "domain": "www.vivo.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6163,19 +6151,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "SSL.com TLS Issuing RSA CA R1"
-    },
-    {
-      "domain": "www.vk.ru",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "HARICA DV TLS RSA"
+      "issuer": "DigiCert Secure Site OV G2 TLS CN RSA4096 SHA256 2022 CA1"
     },
     {
       "domain": "www.vultr.com",
@@ -6202,31 +6178,43 @@
       "issuer": "WE1"
     },
     {
-      "domain": "www.walmart.com",
-      "category": "ecommerce",
-      "provider": "Global E-Commerce",
+      "domain": "www.washington.edu",
+      "category": "education",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "ecommerce"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
     },
     {
-      "domain": "www.washingtonpost.com",
-      "category": "news",
-      "provider": "Global News \u0026 Media",
+      "domain": "www.wayground.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "news"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
-      "domain": "www.weather.com",
+      "domain": "www.weebly.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "www.weforum.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6236,18 +6224,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "www.webex.com",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "TrustID Server CA O1"
     },
     {
       "domain": "www.welt.de",
@@ -6262,16 +6238,16 @@
       "issuer": "YR2"
     },
     {
-      "domain": "www.whatsapp.com",
-      "category": "software",
-      "provider": "Software \u0026 Updates",
+      "domain": "www.wikimedia.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
       "country": "GLOBAL",
       "tags": [
         "foreign",
-        "software"
+        "top-sites"
       ],
-      "source": "curated-reality",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
     },
     {
       "domain": "www.wikipedia.org",
@@ -6286,7 +6262,7 @@
       "issuer": "YE1"
     },
     {
-      "domain": "www.wildberries.ru",
+      "domain": "www.wiktionary.org",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6334,7 +6310,19 @@
       "issuer": "YR1"
     },
     {
-      "domain": "www.workers.dev",
+      "domain": "www.wordpress.org",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "www.wordwall.net",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6356,18 +6344,6 @@
       ],
       "source": "tranco-top-1m",
       "issuer": "WE1"
-    },
-    {
-      "domain": "www.wp.pl",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "RapidSSL TLS RSA CA G1"
     },
     {
       "domain": "www.wps.com",
@@ -6394,7 +6370,43 @@
       "issuer": "Microsoft TLS G2 RSA CA OCSP 02"
     },
     {
-      "domain": "www.xhamster.com",
+      "domain": "www.xerox.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Sectigo Public Server Authentication CA OV R36"
+    },
+    {
+      "domain": "www.xhaccess.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "www.xhamster.desi",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "www.xhamster2.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6406,7 +6418,7 @@
       "issuer": "YE2"
     },
     {
-      "domain": "www.ya.ru",
+      "domain": "www.xiaohongshu.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6415,10 +6427,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
+      "issuer": "DNSPod TLS RSA CA 2025"
     },
     {
-      "domain": "www.yahoo.com",
+      "domain": "www.yelp.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6427,19 +6439,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
-    },
-    {
-      "domain": "www.yandex.ru",
-      "category": "tech",
-      "provider": "Tranco Top Sites",
-      "country": "GLOBAL",
-      "tags": [
-        "foreign",
-        "top-sites"
-      ],
-      "source": "tranco-top-1m",
-      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
+      "issuer": "DigiCert G5 TLS RSA4096 SHA384 2021 CA1"
     },
     {
       "domain": "www.youtube-nocookie.com",
@@ -6451,7 +6451,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE2"
+      "issuer": "WR2"
     },
     {
       "domain": "www.zara.com",
@@ -6478,7 +6478,7 @@
       "issuer": "Sectigo Public Server Authentication CA DV R36"
     },
     {
-      "domain": "xvideos.com",
+      "domain": "www.zoom.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6487,7 +6487,43 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "Sectigo Public Server Authentication CA DV R36"
+      "issuer": "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+    },
+    {
+      "domain": "xhamster46.desi",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "xing.com",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "Amazon RSA 2048 M01"
+    },
+    {
+      "domain": "ya.ru",
+      "category": "tech",
+      "provider": "Tranco Top Sites",
+      "country": "GLOBAL",
+      "tags": [
+        "foreign",
+        "top-sites"
+      ],
+      "source": "tranco-top-1m",
+      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
     },
     {
       "domain": "yandex.com",
@@ -6502,7 +6538,7 @@
       "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
     },
     {
-      "domain": "yelp.com",
+      "domain": "yandex.com.tr",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6511,10 +6547,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "DigiCert G5 TLS RSA4096 SHA384 2021 CA1"
+      "issuer": "GlobalSign RSA OV SSL CA 2018"
     },
     {
-      "domain": "youtube.com",
+      "domain": "ys7.com",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6523,10 +6559,10 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "WE2"
+      "issuer": "GlobalSign GCC R46 OV TLS CA 2025"
     },
     {
-      "domain": "zendesk.com",
+      "domain": "zalando.de",
       "category": "tech",
       "provider": "Tranco Top Sites",
       "country": "GLOBAL",
@@ -6535,7 +6571,7 @@
         "top-sites"
       ],
       "source": "tranco-top-1m",
-      "issuer": "YE2"
+      "issuer": "Amazon RSA 2048 M04"
     },
     {
       "domain": "aparat.com",

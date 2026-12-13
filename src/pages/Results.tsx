@@ -629,8 +629,12 @@ export function ResultsPage({
                         </td>
                       )}
                       {advancedMode && visibleCols.asn && (
-                        <td className="px-3">
-                          <bdi dir="ltr" className="block max-w-[160px] truncate font-mono text-[11.5px] text-muted">
+                        <td className="px-2">
+                          <bdi
+                            dir="ltr"
+                            title={`${row.asn ? `AS${row.asn}` : "—"} ${row.asnOrg ?? ""} ${row.isCdn ? "(CDN)" : ""}`.trim()}
+                            className="block max-w-[130px] truncate font-mono text-[11px] text-muted"
+                          >
                             {row.asn ? `AS${row.asn}` : "—"} {row.asnOrg ?? ""} {row.isCdn ? "(CDN)" : ""}
                           </bdi>
                         </td>
@@ -730,15 +734,17 @@ export function ResultsPage({
         </div>
       </div>
 
-      {/* Right-side 440px Detail Panel */}
+      {/* Right-side 440px Detail Panel — overlays in Advanced mode so table never scrolls horizontally at 1440px */}
       {selectedPrimary && (
-        <SniDetailPanel
-          primary={selectedPrimary}
-          localResult={selectedLocal}
-          advanced={advancedMode}
-          onToggleAdvanced={() => setAdvancedMode((v) => !v)}
-          onClose={() => setSelectedDomain(null)}
-        />
+        <div className={cn(advancedMode && "fixed inset-y-0 end-0 z-30 shadow-2xl")}>
+          <SniDetailPanel
+            primary={selectedPrimary}
+            localResult={selectedLocal}
+            advanced={advancedMode}
+            onToggleAdvanced={() => setAdvancedMode((v) => !v)}
+            onClose={() => setSelectedDomain(null)}
+          />
+        </div>
       )}
     </div>
   );

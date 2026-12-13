@@ -1008,7 +1008,7 @@ export function Settings({
                 <JafarLogo variant="wordmark" className="h-24 w-auto" />
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                   <bdi dir="ltr" className="font-mono text-[12px] text-muted">
-                    v0.1.0 · Build 2026-12-13
+                    v1.0.0 · Build 2026-12-13
                   </bdi>
                   <Button variant="outline" size="sm" onClick={() => onNotify?.("You are on the latest version")}>
                     Check for updates

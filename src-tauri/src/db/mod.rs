@@ -787,6 +787,30 @@ impl Database {
 
     // --- Scans & Results ---
 
+    pub fn list_locally_blocked_domains(&self) -> Result<std::collections::HashSet<String>, String> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT DISTINCT domain FROM scan_results
+                 WHERE vantage IN ('iran_vps', 'local_pc')
+                   AND (dpi_status = 'rst' OR dpi_status = 'timeout' OR reality_success_rate = 0.0)
+                   AND domain NOT IN (
+                       SELECT domain FROM scan_results
+                       WHERE vantage IN ('iran_vps', 'local_pc') AND status = 'pass'
+                       ORDER BY id DESC LIMIT 200
+                   )",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |row| row.get::<_, String>(0))
+            .map_err(|e| e.to_string())?;
+        let mut set = std::collections::HashSet::new();
+        for r in rows.flatten() {
+            set.insert(r);
+        }
+        Ok(set)
+    }
+
     pub fn list_scans(&self) -> Result<Vec<ScanRun>, String> {
         let mut stmt = self
             .conn

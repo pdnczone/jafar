@@ -42,7 +42,7 @@ export function SniDetailPanel({
   onToggleAdvanced,
   onClose,
 }: SniDetailPanelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [localAdvanced, setLocalAdvanced] = useState(advanced);
   const isAdvanced = onToggleAdvanced ? advanced : localAdvanced;
   const toggleAdvanced = () => {
@@ -188,6 +188,21 @@ export function SniDetailPanel({
 
       {/* Scrollable body */}
       <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+        {/* Iranian SNI fit explanation */}
+        {(primary.domain.endsWith(".ir") ||
+          (primary.asnOrg ?? "").toLowerCase().includes("iran") ||
+          (primary.asnOrg ?? "").toLowerCase().includes("arvan")) && (
+          <div className="rounded-[8px] border border-warn/40 bg-warn/10 px-3.5 py-2.5 text-[12px] leading-relaxed text-text">
+            <div className="font-semibold text-warn-text">
+              {i18n.language === "fa" ? "دامنه ایرانی — کاربرد مناسب" : "Iranian SNI — when it fits"}
+            </div>
+            <p className="mt-1 text-muted">
+              {i18n.language === "fa"
+                ? "مناسب تانل‌های رله ایران و زمان قطع اینترنت بین‌الملل. در اتصال مستقیم REALITY، سرور خارج باید به این دامنه وصل شود که ممکن است کند یا غیرقابل‌دسترس باشد."
+                : "Fits Iran-relay tunnels and international internet shutdowns. In a direct REALITY setup, the foreign server dials this domain as dest, which can be slow or unreachable from abroad."}
+            </p>
+          </div>
+        )}
         {/* SNI Path Diagram (labeled icon steps) */}
         <section>
           <div className="flex flex-wrap items-center gap-1">

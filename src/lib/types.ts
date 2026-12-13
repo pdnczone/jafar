@@ -237,21 +237,27 @@ export interface DashboardSummary {
 }
 
 export interface HashemConnection {
+  status?: "connected" | "disconnected" | "cert_changed" | string;
   panelUrl: string;
   deviceId: string;
   deviceName: string;
   role: string;
   panelVersion: string;
   certFingerprint: string;
-  pairedAt: string;
+  trustMode?: "pin" | "webpki" | "localhost_http" | string;
+  newCertFingerprint?: string | null;
+  pairedAt?: string;
+  lastSync?: number;
   lastSyncAt?: string | null;
+  disconnectReason?: string | null;
 }
 
 export interface HashemPairResponse {
   status: "paired" | "tofu_challenge" | "error";
   certFingerprint?: string | null;
+  webpkiValid?: boolean | null;
   errorCode?: string | null;
-  message: string;
+  message?: string | null;
   connection?: HashemConnection | null;
 }
 

@@ -191,7 +191,8 @@ export function App() {
   const [asnEntriesCount, setAsnEntriesCount] = useState<number>(0);
   const [hashemConn, setHashemConn] = useState<HashemConnection | null>(null);
   const [hashemFleet, setHashemFleet] = useState<HashemFleet | null>(null);
-  const [hashemStatus, setHashemStatus] = useState<"disconnected" | "connected" | "revoked">("disconnected");
+  const [hashemStatus, setHashemStatus] = useState<"disconnected" | "connected" | "revoked" | "cert_changed" | "reconnecting">("disconnected");
+  const [certChangedInfo, setCertChangedInfo] = useState<{ oldFp: string; newFp: string } | null>(null);
   const [connectHashemOpen, setConnectHashemOpen] = useState(false);
   const [pendingScanDomains, setPendingScanDomains] = useState<string[] | null>(null);
   const [scanning, setScanning] = useState(overrides.homeState === "scanning");
@@ -248,17 +249,34 @@ export function App() {
       if (!conn) {
         setHashemFleet(null);
         setHashemStatus("disconnected");
+        setCertChangedInfo(null);
+        return;
+      }
+      if (conn.status === "cert_changed" && conn.newCertFingerprint) {
+        setHashemStatus("cert_changed");
+        setCertChangedInfo({ oldFp: conn.certFingerprint, newFp: conn.newCertFingerprint });
         return;
       }
       try {
         const fleet = await api.hashemFetchFleet();
         setHashemFleet(fleet);
         setHashemStatus("connected");
+        setCertChangedInfo(null);
       } catch (err) {
-        const msg = String(err).toLowerCase();
+        const raw = String(err);
+        if (raw.includes("CERT_CHANGED:")) {
+          const payload = raw.split("CERT_CHANGED:")[1] ?? "";
+          const [oldFp, newFp] = payload.split("|");
+          setHashemStatus("cert_changed");
+          setCertChangedInfo({ oldFp: oldFp || conn.certFingerprint, newFp: newFp || "" });
+          return;
+        }
+        const msg = raw.toLowerCase();
         if (msg.includes("revoked") || msg.includes("401") || msg.includes("403") || msg.includes("unauthorized")) {
           setHashemFleet(null);
           setHashemStatus("revoked");
+        } else {
+          setHashemStatus("reconnecting");
         }
       }
     } catch {
@@ -586,7 +604,7 @@ export function App() {
           isDemoMode={isDemoMode}
           lastScanRelative={lastScanRelative}
           hashemConn={hashemConn}
-          hashemStatus={hashemStatus}
+          hashemStatus={hashemStatus === "connected" ? "connected" : hashemStatus === "revoked" ? "revoked" : "disconnected"}
           pendingScanDomains={pendingScanDomains}
           onClearPendingScan={() => setPendingScanDomains(null)}
           onOpenConnectHashem={() => setConnectHashemOpen(true)}
@@ -695,7 +713,7 @@ export function App() {
           asnEntriesCount={asnEntriesCount}
           initialSection={overrides.settingsSection}
           hashemConn={hashemConn}
-          hashemStatus={hashemStatus}
+          hashemStatus={hashemStatus === "connected" ? "connected" : hashemStatus === "revoked" ? "revoked" : "disconnected"}
           onOpenConnectHashem={() => setConnectHashemOpen(true)}
           onDisconnectHashem={async () => {
             await api.hashemDisconnect();
@@ -713,6 +731,66 @@ export function App() {
           onDeleteServer={handleDeleteServer}
           onNotify={showToast}
         />
+      )}
+      {hashemStatus === "cert_changed" && certChangedInfo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-[520px] rounded-[8px] border border-fail/50 bg-surface p-5 shadow-2xl">
+            <h3 className="text-[16px] font-semibold text-fail-text">
+              {settings.language === "fa" ? "گواهی TLS پنل هاشم تغییر کرده است" : "Panel certificate changed"}
+            </h3>
+            <p className="mt-1.5 text-[13px] text-muted">
+              {settings.language === "fa"
+                ? "همگام‌سازی متوقف شد. پیش از ادامه، اثر انگشت جدید را با «هاشم ← تنظیمات ← اپلیکیشن‌های متصل» مقایسه کنید."
+                : "Syncing has stopped. Compare the new fingerprint with Hashem → Settings → Connected apps before trusting it."}
+            </p>
+            <div className="mt-4 space-y-2.5 text-[12px]">
+              <div>
+                <div className="mb-1 text-muted">{settings.language === "fa" ? "اثر انگشت قبلی (پین‌شده)" : "Previous pinned fingerprint"}</div>
+                <div dir="ltr" className="rounded-[6px] border border-border bg-bg p-2.5 font-mono text-muted break-all">
+                  {certChangedInfo.oldFp}
+                </div>
+              </div>
+              <div>
+                <div className="mb-1 font-medium text-fail-text">{settings.language === "fa" ? "اثر انگشت جدید سرور" : "New server fingerprint"}</div>
+                <div dir="ltr" className="rounded-[6px] border border-fail/40 bg-fail/10 p-2.5 font-mono text-text break-all">
+                  {certChangedInfo.newFp}
+                </div>
+              </div>
+            </div>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  await api.hashemDisconnect();
+                  setHashemConn(null);
+                  setHashemFleet(null);
+                  setHashemStatus("disconnected");
+                  setCertChangedInfo(null);
+                }}
+                className="h-9 rounded-[8px] border border-border bg-raised px-3.5 text-[13px] font-medium text-text hover:bg-surface"
+              >
+                {settings.language === "fa" ? "قطع اتصال" : "Disconnect"}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const updated = await api.hashemTrustNewCert(certChangedInfo.newFp);
+                  setHashemConn(updated);
+                  setCertChangedInfo(null);
+                  await refreshHashemFleet();
+                  showToast(
+                    settings.language === "fa"
+                      ? "گواهی جدید پین شد"
+                      : "New panel certificate pinned"
+                  );
+                }}
+                className="h-9 rounded-[8px] bg-fail px-3.5 text-[13px] font-semibold text-white hover:brightness-110"
+              >
+                {settings.language === "fa" ? "اعتماد به گواهی جدید" : "Trust new certificate"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {connectHashemOpen && (
         <ConnectHashemDialog

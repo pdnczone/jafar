@@ -19,9 +19,11 @@ interface ConnectHashemDialogProps {
 }
 
 function formatFingerprintGroups(fp: string): string {
-  const clean = fp.replace(/^SHA256:/i, "");
-  const groups = clean.match(/.{1,4}/g) ?? [clean];
-  return `SHA256: ${groups.join(" ")}`;
+  const clean = fp.trim();
+  if (clean.includes(":")) return clean;
+  const bare = clean.replace(/^SHA256:/i, "");
+  const groups = bare.match(/.{1,2}/g) ?? [bare];
+  return `SHA256:${groups.join(":").toUpperCase()}`;
 }
 
 export function ConnectHashemDialog({
@@ -39,6 +41,8 @@ export function ConnectHashemDialog({
 
   const [stage, setStage] = useState<"form" | "connecting" | "tofu" | "error">("form");
   const [certFp, setCertFp] = useState<string | null>(null);
+  const [webpkiValid, setWebpkiValid] = useState(false);
+  const [trustMode, setTrustMode] = useState<"pin" | "webpki">("pin");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const urlRef = useRef<HTMLInputElement>(null);
 
@@ -54,8 +58,12 @@ export function ConnectHashemDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const localizeError = (codeStr?: string | null, fallback?: string): string => {
+  const localizeError = (codeStr?: string | null, fallback?: string | null): string => {
     switch (codeStr) {
+      case "http_not_allowed":
+        return isFa
+          ? "اتصال HTTP ساده برای پنل‌های راه دور مجاز نیست. در هاشم به «تنظیمات ← اپلیکیشن‌های متصل» بروید و روی «روشن کردن HTTPS برای اپلیکیشن‌ها» بزنید."
+          : fallback || 'Plain HTTP is not allowed for remote panels. In Hashem, open Settings → Connected apps and click "Turn on HTTPS for apps".';
       case "hashem_too_old":
         return isFa
           ? "نسخه پنل هاشم قدیمی است. برای اتصال اپلیکیشن، نسخه 3.4.0 یا بالاتر لازم است."
@@ -72,12 +80,16 @@ export function ConnectHashemDialog({
         return isFa
           ? "کد جفت‌سازی نامعتبر یا منقضی شده است."
           : "Invalid or expired pairing code.";
+      case "server_hmac_mismatch":
+        return isFa
+          ? "پاسخ پنل تأیید امنیتی متقابل را رد کرد. جفت‌سازی لغو شد."
+          : "Panel response failed mutual authentication check. Pairing aborted.";
       default:
         return fallback || (isFa ? "اتصال به پنل هاشم ناموفق بود." : "Could not connect to Hashem panel.");
     }
   };
 
-  const runPair = async (trustCertFp: string | null) => {
+  const runPair = async (trustCertFp: string | null, mode: "pin" | "webpki" = trustMode) => {
     setStage("connecting");
     setErrorMsg(null);
     try {
@@ -86,10 +98,13 @@ export function ConnectHashemDialog({
         code.trim(),
         deviceName.trim() || "Jafar Desktop",
         totpCode.trim() ? totpCode.trim() : null,
-        trustCertFp
+        trustCertFp,
+        mode
       );
       if (res.status === "tofu_challenge" && res.certFingerprint) {
         setCertFp(res.certFingerprint);
+        setWebpkiValid(Boolean(res.webpkiValid));
+        setTrustMode(res.webpkiValid ? "webpki" : "pin");
         setStage("tofu");
         return;
       }
@@ -137,8 +152,8 @@ export function ConnectHashemDialog({
               </h2>
               <p className="text-[12px] text-muted">
                 {isFa
-                  ? "تنظیمات ← دسترسی ← اپلیکیشن‌های متصل در هاشم"
-                  : "Hashem → Settings → Access → Connected apps"}
+                  ? "هاشم ← تنظیمات ← اپلیکیشن‌های متصل"
+                  : "Hashem → Settings → Connected apps"}
               </p>
             </div>
           </div>
@@ -164,8 +179,8 @@ export function ConnectHashemDialog({
                   </div>
                   <p className="mt-1 text-[12px] text-muted">
                     {isFa
-                      ? "اثر انگشت زیر را با مقدار نمایش‌داده‌شده در صفحه جفت‌سازی هاشم مقایسه کنید:"
-                      : "Compare this fingerprint with the one shown in Hashem's Connected apps dialog:"}
+                      ? "اثر انگشت زیر را با «هاشم ← تنظیمات ← اپلیکیشن‌های متصل» مقایسه کنید:"
+                      : "Compare with Hashem → Settings → Connected apps:"}
                   </p>
                 </div>
               </div>
@@ -175,6 +190,36 @@ export function ConnectHashemDialog({
               >
                 {formatFingerprintGroups(certFp)}
               </div>
+              {webpkiValid && (
+                <div className="space-y-2 rounded-[6px] border border-border bg-raised/50 p-3 text-[12px]">
+                  <label className="flex cursor-pointer items-center gap-2 text-text">
+                    <input
+                      type="radio"
+                      name="trustMode"
+                      checked={trustMode === "webpki"}
+                      onChange={() => setTrustMode("webpki")}
+                    />
+                    <span>
+                      {isFa
+                        ? "اعتماد به گواهی معتبر CA عمومی این دامنه (مناسب Let's Encrypt)"
+                        : "Trust this domain's public CA certificate (recommended for Let's Encrypt)"}
+                    </span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 text-text">
+                    <input
+                      type="radio"
+                      name="trustMode"
+                      checked={trustMode === "pin"}
+                      onChange={() => setTrustMode("pin")}
+                    />
+                    <span>
+                      {isFa
+                        ? "پین کردن دقیق همین اثر انگشت گواهی"
+                        : "Pin this exact certificate fingerprint"}
+                    </span>
+                  </label>
+                </div>
+              )}
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
@@ -185,7 +230,7 @@ export function ConnectHashemDialog({
                 </button>
                 <button
                   type="button"
-                  onClick={() => runPair(certFp)}
+                  onClick={() => runPair(certFp, trustMode)}
                   className="inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-accent px-4 text-[13px] font-semibold text-[#0B0C0E] hover:brightness-105"
                 >
                   <Check className="h-4 w-4" />
@@ -226,7 +271,7 @@ export function ConnectHashemDialog({
                     dir="ltr"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
-                    placeholder="e.g. HSHM-4829-K9PL"
+                    placeholder="e.g. hpair_A1B2C3D4-E5F60718"
                     className="h-10 w-full rounded-[6px] border border-border bg-bg px-3 font-mono text-[13px] text-text placeholder:text-muted/60 focus:border-accent focus:outline-none"
                   />
                 </div>

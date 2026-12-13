@@ -280,20 +280,114 @@ func checkDomain(c candidate) (SniEntry, bool) {
 	}, true
 }
 
+var multiPartTLDs = map[string]bool{
+	"co.uk": true, "org.uk": true, "ac.uk": true, "gov.uk": true,
+	"com.au": true, "co.jp": true, "co.kr": true, "com.br": true,
+	"com.tr": true, "ac.ir": true, "co.ir": true, "gov.ir": true,
+	"org.ir": true, "sch.ir": true,
+}
+
+func registrableDomain(host string) string {
+	h := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(host), "."))
+	parts := strings.Split(h, ".")
+	if len(parts) <= 2 {
+		return h
+	}
+	last2 := parts[len(parts)-2] + "." + parts[len(parts)-1]
+	if multiPartTLDs[last2] && len(parts) >= 3 {
+		return parts[len(parts)-3] + "." + last2
+	}
+	return last2
+}
+
+func loadBlocklistFile(path string, into map[string]string, reason string) int {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0
+	}
+	defer f.Close()
+	added := 0
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if idx := strings.Index(line, "#"); idx >= 0 {
+			line = strings.TrimSpace(line[:idx])
+		}
+		if line == "" {
+			continue
+		}
+		reg := registrableDomain(line)
+		if _, exists := into[reg]; !exists {
+			into[reg] = reason
+			added++
+		}
+	}
+	return added
+}
+
+func fetchPeterLoweTrackers(into map[string]string) int {
+	client := &http.Client{Timeout: 12 * time.Second}
+	resp, err := client.Get("https://pgl.yoyo.org/adservers/serverlist.php?hostformat=nohtml&showintro=0&mimetype=plaintext")
+	if err != nil || resp.StatusCode != 200 {
+		return 0
+	}
+	defer resp.Body.Close()
+	added := 0
+	sc := bufio.NewScanner(resp.Body)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		reg := registrableDomain(line)
+		if _, exists := into[reg]; !exists {
+			into[reg] = "ad-tracker"
+			added++
+		}
+	}
+	return added
+}
+
 func main() {
+	blocklist := map[string]string{}
+	nIran := loadBlocklistFile(filepath.Join("scripts", "iran-blocked.txt"), blocklist, "iran-blocked")
+	nTrackLocal := loadBlocklistFile(filepath.Join("scripts", "ad-trackers.txt"), blocklist, "ad-tracker")
+	nTrackRemote := fetchPeterLoweTrackers(blocklist)
+	fmt.Printf("Loaded blocklists: iran-blocked=%d, ad-trackers-local=%d, peter-lowe=%d (total unique=%d)\n",
+		nIran, nTrackLocal, nTrackRemote, len(blocklist))
+
 	seen := map[string]bool{}
 	var all []candidate
+	droppedIran := 0
+	droppedTracker := 0
+	var droppedSamples []string
 	addUnique := func(list []candidate) {
 		for _, c := range list {
-			if !seen[c.domain] {
-				seen[c.domain] = true
-				all = append(all, c)
+			if seen[c.domain] {
+				continue
 			}
+			seen[c.domain] = true
+			reg := registrableDomain(c.domain)
+			if reason, blocked := blocklist[reg]; blocked {
+				if reason == "iran-blocked" {
+					droppedIran++
+				} else {
+					droppedTracker++
+				}
+				if len(droppedSamples) < 40 {
+					droppedSamples = append(droppedSamples, c.domain+" ("+reason+")")
+				}
+				continue
+			}
+			all = append(all, c)
 		}
 	}
 
 	addUnique(curatedCandidates())
-	tranco := fetchTrancoCandidates(4000)
+	tranco := fetchTrancoCandidates(5500)
 	// Prefer www.<dom> for bare Tranco consumer domains first, skip obvious DNS/infra roots
 	for _, c := range tranco {
 		if strings.Contains(c.domain, "servers.net") || strings.Contains(c.domain, "dns") || strings.Contains(c.domain, "arpa") || strings.Contains(c.domain, "cdn") || strings.Contains(c.domain, "edge") {
@@ -307,7 +401,8 @@ func main() {
 		addUnique([]candidate{c})
 	}
 
-	fmt.Printf("Checking %d candidate domains (TLS 1.3 + X25519 + h2 + valid cert + no cross-domain redirect)...\n", len(all))
+	fmt.Printf("Filtered out: %d iran-blocked, %d ad-tracker. Checking %d clean candidate domains (TLS 1.3 + X25519 + h2 + valid cert + no cross-domain redirect)...\n",
+		droppedIran, droppedTracker, len(all))
 	var checked int64
 	var mu sync.Mutex
 	var kept []SniEntry

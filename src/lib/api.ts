@@ -139,33 +139,21 @@ export async function hashemPair(
   code: string,
   deviceName: string,
   _totpCode: string | null,
-  trustCertFp: string | null
+  trustCertFp: string | null,
+  trustMode: "pin" | "webpki" = "pin"
 ): Promise<HashemPairResponse> {
   if (isTauriRuntime()) {
     const { invoke } = await import("@tauri-apps/api/core");
     try {
-      const conn = await invoke<HashemConnection>("hashem_pair", {
+      return await invoke<HashemPairResponse>("hashem_pair", {
         panelUrl,
         code,
         deviceName,
-        certFingerprint: trustCertFp ?? "",
+        trustCertFp,
+        trustMode,
       });
-      return {
-        status: "paired",
-        message: "Paired with Hashem panel",
-        connection: conn,
-      };
     } catch (err) {
-      const msg = String(err);
-      const lower = msg.toLowerCase();
-      const errorCode = lower.includes("too old")
-        ? "hashem_too_old"
-        : lower.includes("locked")
-          ? "pair_locked"
-          : lower.includes("2fa") || lower.includes("totp")
-            ? "totp_required"
-            : "invalid_code";
-      return { status: "error", errorCode, message: msg };
+      return { status: "error", errorCode: "network_error", message: String(err) };
     }
   }
   return {
@@ -173,6 +161,42 @@ export async function hashemPair(
     errorCode: "no_backend",
     message: "Hashem pairing requires the Jafar desktop app.",
   };
+}
+
+export async function hashemTrustNewCert(newFingerprint: string): Promise<HashemConnection> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<HashemConnection>("hashem_trust_new_cert", { newFingerprint });
+  }
+  throw new Error("Hashem certificate re-pin requires the Jafar desktop app.");
+}
+
+export async function hashemSignedRequest<T = unknown>(
+  method: string,
+  apiPath: string,
+  bodyJson?: unknown
+): Promise<T> {
+  if (isTauriRuntime()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<T>("hashem_signed_request", {
+      method,
+      apiPath,
+      bodyJson: bodyJson ?? null,
+    });
+  }
+  // When running as the Hashem addon inside jafar-server, proxy through /api/hashem/proxy
+  const resp = await fetch(`/api/hashem/proxy${apiPath.startsWith("/") ? apiPath : `/${apiPath}`}`, {
+    method: method.toUpperCase(),
+    headers: bodyJson !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: bodyJson !== undefined ? JSON.stringify(bodyJson) : undefined,
+    credentials: "same-origin",
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const code = data?.code ? `${data.code}: ` : "";
+    throw new Error(`${code}${data?.message || data?.error || `HTTP ${resp.status}`}`);
+  }
+  return data as T;
 }
 
 export async function hashemFetchFleet(): Promise<HashemFleet> {
