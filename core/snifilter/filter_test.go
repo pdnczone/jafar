@@ -10,14 +10,14 @@ import (
 
 func TestRegistrableDomain(t *testing.T) {
 	cases := map[string]string{
-		"www.facebook.com":     "facebook.com",
-		"m.facebook.com":       "facebook.com",
-		"www.bbc.co.uk":        "bbc.co.uk",
-		"sub.a.bbc.co.uk":      "bbc.co.uk",
-		"swcdn.apple.com":      "apple.com",
-		"www.sharif.ac.ir":     "sharif.ac.ir",
-		"3lift.com":            "3lift.com",
-		"tlx.3lift.com":        "3lift.com",
+		"www.facebook.com":       "facebook.com",
+		"m.facebook.com":         "facebook.com",
+		"www.bbc.co.uk":          "bbc.co.uk",
+		"sub.a.bbc.co.uk":        "bbc.co.uk",
+		"swcdn.apple.com":        "apple.com",
+		"www.sharif.ac.ir":       "sharif.ac.ir",
+		"3lift.com":              "3lift.com",
+		"tlx.3lift.com":          "3lift.com",
 		"ads.rubiconproject.com": "rubiconproject.com",
 	}
 	for in, want := range cases {

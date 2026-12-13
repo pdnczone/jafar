@@ -10,6 +10,9 @@ require (
 require (
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
 
 replace github.com/jafar-project/jafar/core => ../core

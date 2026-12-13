@@ -38,14 +38,14 @@ type Node struct {
 }
 
 type Tunnel struct {
-	ID             string
-	Name           string
-	Mode           TunnelMode // "reverse" (default) or "direct"
-	RelayNodeID    string
-	OriginNodeIDs  []string
-	ProfileID      string
+	ID               string
+	Name             string
+	Mode             TunnelMode // "reverse" (default) or "direct"
+	RelayNodeID      string
+	OriginNodeIDs    []string
+	ProfileID        string
 	ProfileIsReality bool
-	CurrentSNI     string
+	CurrentSNI       string
 }
 
 type Classification struct {
@@ -79,12 +79,12 @@ type TestPair struct {
 
 // AgentLimits keeps jafar-agent invisible to real VPN users on nx-node hosts.
 type AgentLimits struct {
-	NiceLevel       int
-	MemoryCapMB     int
-	MaxConcurrency  int
+	NiceLevel        int
+	MemoryCapMB      int
+	MaxConcurrency   int
 	ResponderMinPort int
 	ResponderMaxPort int
-	AvoidPorts      []int
+	AvoidPorts       []int
 }
 
 func DefaultAgentLimits() AgentLimits {

@@ -28,7 +28,13 @@ go run github.com/nx-panel/addon-kit/cmd/nx-addon@v0.6.0 verify-sums -pub "u+Deu
   ```bash
   bash <(curl -fsSL https://raw.githubusercontent.com/pdnczone/jafar/main/install.sh) --method docker
   ```
-  Image: `ghcr.io/pdnczone/jafar-addon:1.0.0` (`deploy/compose.yml`).
+  Image: `ghcr.io/pdnczone/jafar-addon:1.1.0` (`deploy/compose.yml`).
+
+## Sign-in
+
+The addon serves everything under the install's **secret base path** (`path` option): the panel, its API and the routes NX Panel calls. Only `GET /health` also answers at the root, for the container health check.
+
+The panel needs the admin sign-in (`admin`, with the install's `admin_password`). When that answer is empty, a password is generated on first start and printed once to the addon's log (`docker logs jafar-addon`). Change it under **Settings → Security**. Five wrong passwords lock that address out for 15 minutes.
 
 ## Scopes & Events
 

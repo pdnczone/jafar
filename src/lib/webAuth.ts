@@ -7,6 +7,8 @@ export interface WebAccount {
   must_change_password: boolean;
   via_hashem_sso: boolean;
   totp_enabled?: boolean;
+  /** false where the server has no 2FA (the NX Panel addon). */
+  totp_available?: boolean;
 }
 
 export const isWebRuntime = (): boolean => import.meta.env.VITE_RUNTIME_MODE === "web";

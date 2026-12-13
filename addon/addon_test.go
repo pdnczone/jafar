@@ -31,7 +31,7 @@ func TestManifestMatchesRootAndPassesCheck(t *testing.T) {
 	if err := m.Check(); err != nil {
 		t.Fatalf("manifest.Check: %v", err)
 	}
-	if m.Slug != "jafar" || m.Version != "1.0.0" {
+	if m.Slug != "jafar" || m.Version != "1.1.0" {
 		t.Fatalf("unexpected slug/version: %s %s", m.Slug, m.Version)
 	}
 }
@@ -90,9 +90,18 @@ func TestAddonRegistrationSignedEventAndHealth(t *testing.T) {
 		t.Fatalf("/nx/events failed: %d %s", rrEv.Code, rrEv.Body.String())
 	}
 
+	// The addon API needs the admin sign-in.
+	rrAnon := httptest.NewRecorder()
+	h.ServeHTTP(rrAnon, httptest.NewRequest("GET", "/api/nx/topology", nil))
+	if rrAnon.Code != http.StatusUnauthorized {
+		t.Fatalf("topology without sign-in: got %d, want 401", rrAnon.Code)
+	}
+
 	// Verify node appears in topology with new_nodes["node-ir-1"] == true
 	rrTopo := httptest.NewRecorder()
-	h.ServeHTTP(rrTopo, httptest.NewRequest("GET", "/api/nx/topology", nil))
+	reqTopo := httptest.NewRequest("GET", "/api/nx/topology", nil)
+	reqTopo.AddCookie(&http.Cookie{Name: sessionCookie, Value: srv.admin.newSession(time.Now())})
+	h.ServeHTTP(rrTopo, reqTopo)
 	if rrTopo.Code != http.StatusOK {
 		t.Fatalf("topology failed: %d", rrTopo.Code)
 	}

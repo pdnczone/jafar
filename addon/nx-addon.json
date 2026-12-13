@@ -82,9 +82,9 @@
     }
   ],
   "setup": "/nx/setup",
-  "signature": "W9k+C/Ib/RG8bAHJcfNpYff5ShwB2Ovu/6TwkhKeafzQ8aQpNJ4dWwh2Uh7rKMR4wvq9J6hLLt7q4sq5OUFXDA==",
+  "signature": "GwFI4b5WO92f1egV7SG9ZPau2x0G/r3BYmBat7fm1fNGZV84fN1GWb+oTxswJ3HbzMrQAjw1ejXGgqegRS+fAA==",
   "slug": "jafar",
   "ui": "/",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "webhook": "/nx/events"
 }

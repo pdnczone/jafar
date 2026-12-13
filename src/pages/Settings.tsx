@@ -1235,6 +1235,7 @@ function WebSecuritySection({ isFa }: { isFa: boolean }) {
         )}
       </SettingsGroup>
 
+      {account.totp_available !== false && (
       <SettingsGroup title={isFa ? "ورود دو مرحله‌ای" : "Two-factor sign-in"}>
         <SettingRow
           label={isFa ? "وضعیت" : "Status"}
@@ -1325,6 +1326,7 @@ function WebSecuritySection({ isFa }: { isFa: boolean }) {
           </form>
         )}
       </SettingsGroup>
+      )}
 
       <SettingsGroup title={isFa ? "نشست" : "Session"}>
         <SettingRow label={isFa ? "خروج از این مرورگر" : "Sign out of this browser"}>

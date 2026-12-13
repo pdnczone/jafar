@@ -14,6 +14,9 @@ All notable changes to Jafar are documented in this file.
 - Library → Discover uses the foreign server you pick.
 - Turning on 2FA no longer replaces a working 2FA secret before the new code is confirmed; changing the password signs out other sessions.
 
+- **NX Panel addon is no longer open to anyone.** It ignored its own `path` and `admin_password` install options, so anyone who could reach its port could open the panel and call `/api/nx/apply` to change SNIs on your NX tunnels. It now serves everything under the secret path and requires the admin sign-in (generated password is printed once to the log when none is given); only `/health` answers at the root.
+- The NX addon now serves the same scanner API as the Linux server, so its panel works; its Docker image ships the probes, SNI list and ASN table.
+
 ### Changed
 - Settings → Security (password, 2FA, sign out) appears only in the web panel and talks to the real server; the demo code and sessions are gone.
 - Settings → Scanning has a real auto-scan interval (Off / 1h / 6h / 24h) in place of a day picker that did nothing; the unused Density switch is gone.
