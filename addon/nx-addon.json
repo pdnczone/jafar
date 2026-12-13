@@ -1,0 +1,92 @@
+{
+  "api": 1,
+  "slug": "jafar",
+  "name": "Jafar",
+  "version": "1.0.0",
+  "publisher": "pdnczone",
+  "license": "proprietary",
+  "docs": "https://github.com/pdnczone/jafar",
+  "description": {
+    "en": "Live VLESS REALITY SNI scanner for NX Panel: auto-detects your Iran/Abroad topology and tunnels, tests real Chrome ClientHello handshakes through the filter, and applies the winning SNI with diff preview and Undo.",
+    "fa": "اسکنر زنده SNI برای VLESS REALITY در پنل NX: تشخیص خودکار توپولوژی ایران/خارج و تانل‌ها، تست واقعی ClientHello از پشت فیلتر، و اعمال بهترین SNI با پیش‌نمایش تغییرات و بازگشت (Undo)."
+  },
+  "requires": {
+    "panel": ">=0.0.3"
+  },
+  "scopes": [
+    {
+      "scope": "nodes:read",
+      "purpose": "Discover NX nodes and classify them into Iran and Abroad zones on the network map."
+    },
+    {
+      "scope": "tunnels:read",
+      "purpose": "Detect tunnel topology (relay/origin roles and reverse vs direct test direction)."
+    },
+    {
+      "scope": "templates:read",
+      "purpose": "Inspect REALITY templates attached to nodes."
+    },
+    {
+      "scope": "pool:read",
+      "purpose": "Read direct REALITY inbounds on standalone nodes."
+    },
+    {
+      "scope": "tunnels:write",
+      "purpose": "Apply a tested SNI to a tunnel REALITY profile (with diff confirmation and Undo)."
+    },
+    {
+      "scope": "pool:write",
+      "purpose": "Apply a tested SNI to a direct REALITY inbound (with diff confirmation and Undo)."
+    }
+  ],
+  "events": [
+    "node.connected",
+    "node.disconnected",
+    "tunnel.created",
+    "tunnel.updated",
+    "tunnel.deleted",
+    "panel.addon_removed"
+  ],
+  "setup": "/nx/setup",
+  "webhook": "/nx/events",
+  "health": "/health",
+  "ui": "/",
+  "install": {
+    "binary": {
+      "linux-amd64": "jafar-addon-linux-amd64",
+      "linux-arm64": "jafar-addon-linux-arm64"
+    },
+    "docker": {
+      "image": "ghcr.io/pdnczone/jafar-addon",
+      "compose": "deploy/compose.yml"
+    },
+    "options": [
+      {
+        "key": "port",
+        "type": "port",
+        "default": 34822,
+        "label": {
+          "en": "Listen port",
+          "fa": "پورت سرویس"
+        }
+      },
+      {
+        "key": "path",
+        "type": "path",
+        "required": true,
+        "label": {
+          "en": "Secret base path",
+          "fa": "مسیر مخفی پنل"
+        }
+      },
+      {
+        "key": "admin_password",
+        "type": "password",
+        "label": {
+          "en": "Admin password (empty: auto-generated)",
+          "fa": "رمز ادمین (خالی: تولید خودکار)"
+        }
+      }
+    ]
+  }
+}

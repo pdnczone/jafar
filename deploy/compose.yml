@@ -1,0 +1,24 @@
+services:
+  jafar-addon:
+    image: ghcr.io/pdnczone/jafar-addon:1.0.0
+    container_name: jafar-addon
+    restart: unless-stopped
+    ports:
+      - "${NX_OPT_PORT:-34822}:34822"
+    environment:
+      NX_PANEL_URL: "${NX_PANEL_URL:-}"
+      NX_CLAIM_CODE: "${NX_CLAIM_CODE:-}"
+      NX_OPT_PORT: "34822"
+      NX_OPT_PATH: "${NX_OPT_PATH:-}"
+      NX_OPT_ADMIN_PASSWORD: "${NX_OPT_ADMIN_PASSWORD:-}"
+      JAFAR_DATA_DIR: "/var/lib/jafar"
+    volumes:
+      - jafar_data:/var/lib/jafar
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:34822/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  jafar_data:
