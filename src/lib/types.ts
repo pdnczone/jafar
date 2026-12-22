@@ -88,6 +88,8 @@ export interface ScanRun {
   status: "pending" | "running" | "completed" | "failed" | "cancelled";
   totalTargets: number;
   completedTargets: number;
+  /** Domains that passed, seen from the main test point. */
+  passedTargets?: number | null;
   configJson: string;
   errorMessage?: string | null;
   startedAt: string;
@@ -130,7 +132,7 @@ export interface ScanResult {
   httpStatus?: number | null;
   httpRedirectCrossDomain: boolean;
   dpiStatus?: string | null;
-  realitySuccessRate?: number | null;
+  realitySuccessRate?: number | null; // 0–100, null = not tested
   realityAvgMs?: number | null;
   realityThroughputKbps?: number | null;
   attempts?: AttemptSample[];
@@ -179,6 +181,9 @@ export interface ScanStartInput {
   timeoutSec?: number;
   realityAttempts?: number;
   includeLocal: boolean;
+  /** Omit for the first server of that role, "" for none. */
+  iranServerId?: string;
+  foreignServerId?: string;
 }
 
 export interface UiScanEvent {
@@ -236,60 +241,6 @@ export interface DashboardSummary {
   foreignServer?: Server | null;
   lastScan?: ScanRun | null;
   topResults: ScanResult[];
-}
-
-export interface HashemConnection {
-  status?: "connected" | "disconnected" | "cert_changed" | string;
-  panelUrl: string;
-  deviceId: string;
-  deviceName: string;
-  role: string;
-  panelVersion: string;
-  certFingerprint: string;
-  trustMode?: "pin" | "webpki" | "localhost_http" | string;
-  newCertFingerprint?: string | null;
-  pairedAt?: string;
-  lastSync?: number;
-  lastSyncAt?: string | null;
-  disconnectReason?: string | null;
-}
-
-export interface HashemPairResponse {
-  status: "paired" | "tofu_challenge" | "error";
-  certFingerprint?: string | null;
-  webpkiValid?: boolean | null;
-  errorCode?: string | null;
-  message?: string | null;
-  connection?: HashemConnection | null;
-}
-
-export interface HashemFleetNode {
-  id: string;
-  name: string;
-  side: "iran" | "foreign" | string;
-  ipv4?: string;
-  online: boolean;
-  kind?: string;
-  hashemVersion?: string;
-}
-
-export interface HashemFleetTunnel {
-  id: string;
-  name: string;
-  engine: string;
-  iranNodeId: string;
-  foreignNodeId: string;
-  mode?: string;
-  sni?: string;
-  healthy?: boolean;
-  up?: boolean;
-}
-
-export interface HashemFleet {
-  panelVersion?: string;
-  hashem_version?: string;
-  nodes: HashemFleetNode[];
-  tunnels: HashemFleetTunnel[];
 }
 
 export interface SniDbUpdateResult {

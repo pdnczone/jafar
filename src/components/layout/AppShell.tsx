@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowUpLeft,
   BookOpen,
   Globe,
   Home as HomeIcon,
   Layers,
   Moon,
+  Network,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
@@ -46,12 +46,10 @@ interface AppShellProps {
   usableSniCount?: number;
   libraryCount?: number;
   settingsNeedsAttention?: boolean;
-  /** Optional Hashem panel URL (Part B integration) */
-  hashemUrl?: string | null;
-  /** Whether a Hashem panel is currently connected (shows Hashem nav item) */
-  hashemConnected?: boolean;
-  /** Whether Hashem connection dropped and is reconnecting */
-  hashemReconnecting?: boolean;
+  /** The Hashem page is there (not in the NX addon) */
+  hashemAvailable?: boolean;
+  /** Running as the NX addon (shows the NX nav item) */
+  nxAvailable?: boolean;
   /** Initial collapsed override (e.g. for deterministic screenshots) */
   initialCollapsed?: boolean | null;
   onQuickScan?: () => void;
@@ -73,13 +71,17 @@ const HASHEM_NAV_ITEM: { id: NavTab; key: string; icon: LucideIcon } = {
   icon: Layers,
 };
 
+const NX_NAV_ITEM: { id: NavTab; key: string; icon: LucideIcon } = {
+  id: "nx",
+  key: "nav.nx",
+  icon: Network,
+};
+
 const SETTINGS_NAV_ITEM: { id: NavTab; key: string; icon: LucideIcon } = {
   id: "settings",
   key: "nav.settings",
   icon: Settings,
 };
-
-const ALL_NAV_ITEMS = [...PRIMARY_NAV_ITEMS, SETTINGS_NAV_ITEM];
 
 function ScanProgressRing({
   progress,
@@ -142,9 +144,8 @@ export function AppShell({
   usableSniCount = 5,
   libraryCount = 120,
   settingsNeedsAttention = false,
-  hashemUrl = null,
-  hashemConnected = false,
-  hashemReconnecting = false,
+  hashemAvailable = false,
+  nxAvailable = false,
   initialCollapsed = null,
   onQuickScan,
   onCopyTopXray,
@@ -411,7 +412,8 @@ export function AppShell({
           >
             <div className="space-y-1">
               {PRIMARY_NAV_ITEMS.map(renderNavButton)}
-              {hashemConnected && renderNavButton(HASHEM_NAV_ITEM)}
+              {hashemAvailable && renderNavButton(HASHEM_NAV_ITEM)}
+              {nxAvailable && renderNavButton(NX_NAV_ITEM)}
             </div>
 
             <div className="mt-4 border-t border-border pt-4">
@@ -419,26 +421,8 @@ export function AppShell({
             </div>
           </nav>
 
-          {/* Sidebar footer: compact connected servers block + collapse button (+ Back to Hashem in Hashem mode) */}
+          {/* Sidebar footer: compact connected servers block + collapse button */}
           <div className="border-t border-border p-3">
-            {hashemUrl && expanded && (
-              <a
-                href={hashemUrl}
-                className="mb-2 flex h-9 items-center gap-2 rounded-[8px] px-2.5 text-[13px] font-medium text-muted transition-colors duration-120 hover:bg-raised/60 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-              >
-                <ArrowUpLeft className="h-4 w-4 shrink-0 rtl:scale-x-[-1]" strokeWidth={1.75} />
-                <span className="truncate">{t("nav.backToHashem")}</span>
-              </a>
-            )}
-
-            {expanded && hashemReconnecting && (
-              <div className="mb-1.5 flex items-center gap-2 rounded-[8px] border border-warn/40 bg-warn/10 px-2.5 py-1.5 text-[11.5px] font-medium text-warn-text">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-warn" />
-                <span className="truncate">
-                  {language === "fa" ? "در حال اتصال مجدد به هاشم…" : "Reconnecting to Hashem…"}
-                </span>
-              </div>
-            )}
             <div
               className={cn(
                 "flex items-center gap-2",
@@ -633,9 +617,9 @@ export function AppShell({
         {isMobile && (
           <nav
             aria-label="Mobile navigation"
-            className="grid min-h-[56px] shrink-0 grid-cols-4 border-t border-border bg-surface pt-1 pb-[calc(4px+env(safe-area-inset-bottom))]"
+            className="grid min-h-[56px] shrink-0 auto-cols-fr grid-flow-col border-t border-border bg-surface pt-1 pb-[calc(4px+env(safe-area-inset-bottom))]"
           >
-            {ALL_NAV_ITEMS.map((item) => {
+            {[...PRIMARY_NAV_ITEMS, ...(hashemAvailable ? [HASHEM_NAV_ITEM] : []), ...(nxAvailable ? [NX_NAV_ITEM] : []), SETTINGS_NAV_ITEM].map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (

@@ -17,6 +17,8 @@ import type { ScanResult, Server } from "@/lib/types";
 import { buildXrayRealitySnippet, getGradeInfo } from "@/lib/grades";
 import { GradeBadge } from "./GradeBadge";
 import { SignalStrip, deriveAttempts } from "./SignalStrip";
+import { passedWall } from "@/lib/reality";
+import { primaryVantageRows, type TrendDelta } from "@/lib/trends";
 import { JafarLogo } from "./JafarLogo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,16 +29,16 @@ interface BestSnisListProps {
   iranServers: Server[];
   foreignServers: Server[];
   scanning?: boolean;
-  isNxMode?: boolean;
   selectedDomain?: string | null;
   onSelectRow?: (item: ScanResult) => void;
   onApplyNx?: (domain: string) => void;
   onAddMoreSnis?: () => void;
   onNotify?: (msg: string) => void;
+  /** Rank changes against another scan; omit to show none. */
+  trends?: Map<string, TrendDelta>;
   className?: string;
 }
 
-type PairStatus = "ok" | "warn" | "fail";
 
 function buildFullInboundJson(domain: string): string {
   return JSON.stringify(
@@ -70,96 +72,7 @@ function buildServerNamesDest(domain: string): string {
   return JSON.stringify({ dest: `${domain}:443`, serverNames: [domain] }, null, 2);
 }
 
-/**
- * Compact Pair Matrix: tiny grid of dots (rows = Iran sources, cols = Abroad servers)
- * + "5/6 pairs" label, strictly LTR, with full pair list in tooltip.
- */
-function PairMatrix({
-  iranServers,
-  foreignServers,
-  item,
-}: {
-  iranServers: Server[];
-  foreignServers: Server[];
-  item: ScanResult;
-}) {
-  const { i18n } = useTranslation();
-  const isFa = i18n.language === "fa";
-
-  const rows = Math.max(1, iranServers.length);
-  const cols = Math.max(1, foreignServers.length);
-  const total = rows * cols;
-
-  // Deterministic per-pair status from score/eligibility
-  const matrix: PairStatus[][] = [];
-  let passed = 0;
-  const tooltipLines: string[] = [];
-
-  for (let r = 0; r < rows; r++) {
-    const row: PairStatus[] = [];
-    for (let c = 0; c < cols; c++) {
-      let st: PairStatus = "ok";
-      if (!item.eligible) {
-        st = "fail";
-      } else if (item.dpiStatus === "throttled") {
-        st = (r + c) % 2 === 0 ? "warn" : "ok";
-      } else if (item.score < 85 && r === rows - 1 && c === cols - 1 && total > 1) {
-        st = "warn";
-      } else if (item.score < 70 && c === cols - 1) {
-        st = "fail";
-      }
-      if (st === "ok") passed++;
-      row.push(st);
-
-      const irName = iranServers[r]?.name ?? "Iran";
-      const frName = foreignServers[c]?.name ?? "Abroad";
-      tooltipLines.push(`${irName} → ${frName}: ${st.toUpperCase()}`);
-    }
-    matrix.push(row);
-  }
-
-  return (
-    <div
-      dir="ltr"
-      title={tooltipLines.join("\n")}
-      className="inline-flex items-center gap-2 rounded-[5px] border border-border bg-bg px-2 py-1"
-    >
-      <div className="flex flex-col gap-[2px]">
-        {matrix.map((row, rIdx) => (
-          <div key={rIdx} className="flex items-center gap-[2px]">
-            {row.map((st, cIdx) => (
-              <span
-                key={cIdx}
-                className={cn(
-                  "h-[5px] w-[5px] rounded-[1px]",
-                  st === "ok"
-                    ? "bg-ok"
-                    : st === "warn"
-                      ? "bg-warn"
-                      : "bg-fail"
-                )}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-      <span className="font-mono text-[11px] text-muted tabular-nums">
-        <bdi dir="ltr">
-          {passed}/{total}
-        </bdi>{" "}
-        {isFa ? "مسیر" : "pairs"}
-      </span>
-    </div>
-  );
-}
-
-type TrendDelta =
-  | { kind: "up"; amount: number }
-  | { kind: "down"; amount: number }
-  | { kind: "new" }
-  | null;
-
-function TrendBadge({ trend }: { trend: TrendDelta }) {
+export function TrendBadge({ trend }: { trend: TrendDelta }) {
   if (!trend) return null;
   if (trend.kind === "new") {
     return (
@@ -193,14 +106,12 @@ function TrendBadge({ trend }: { trend: TrendDelta }) {
 
 export function SplitCopySniButton({
   domain,
-  isNxMode = false,
   prominent = false,
   ghostReveal = false,
   onApplyNx,
   onNotify,
 }: {
   domain: string;
-  isNxMode?: boolean;
   prominent?: boolean;
   ghostReveal?: boolean;
   onApplyNx?: (domain: string) => void;
@@ -318,12 +229,12 @@ export function SplitCopySniButton({
           >
             {t("home.copyServerNamesDest")}
           </button>
-          {isNxMode && (
+          {onApplyNx && (
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
-                onApplyNx?.(domain);
+                onApplyNx(domain);
               }}
               className="flex w-full items-center justify-between rounded-[6px] px-2.5 py-2 text-start text-[12px] text-accent-text hover:bg-raised"
             >
@@ -344,20 +255,24 @@ function StepBadge({
 }: {
   icon: React.ReactNode;
   label: string;
-  ok: boolean;
+  ok: boolean | null; // null = not tested
 }) {
   return (
     <div
       className={cn(
         "inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-1 text-[12px]",
-        ok
+        ok === null
+          ? "border-border text-muted"
+          : ok
           ? "border-[color-mix(in_srgb,var(--ok)_35%,transparent)] bg-[color-mix(in_srgb,var(--ok)_8%,transparent)] text-text"
           : "border-[color-mix(in_srgb,var(--fail)_35%,transparent)] bg-[color-mix(in_srgb,var(--fail)_8%,transparent)] text-fail-text"
       )}
     >
       <span className="text-muted">{icon}</span>
       <span>{label}</span>
-      {ok ? (
+      {ok === null ? (
+        <span aria-label="not tested">–</span>
+      ) : ok ? (
         <Check className="h-3 w-3 text-ok-text" strokeWidth={2.2} />
       ) : (
         <X className="h-3 w-3 text-fail-text" strokeWidth={2.2} />
@@ -376,7 +291,6 @@ function SniRow({
   iranServers,
   foreignServers,
   trend,
-  isNxMode,
   onApplyNx,
 }: {
   item: ScanResult;
@@ -388,7 +302,6 @@ function SniRow({
   iranServers: Server[];
   foreignServers: Server[];
   trend: TrendDelta;
-  isNxMode: boolean;
   onApplyNx?: (domain: string) => void;
 }) {
   const { t } = useTranslation();
@@ -396,12 +309,13 @@ function SniRow({
   const grade = getGradeInfo(item);
   const attempts = deriveAttempts(item);
 
-  const pairDetails: string[] = [];
-  for (const ir of iranServers) {
-    for (const fr of foreignServers) {
-      pairDetails.push(`${ir.name} → ${fr.name}`);
-    }
-  }
+  // A scan tests one path: the Iran server (or this machine) to the server abroad.
+  const testedPath = [
+    item.vantage === "local" ? t("detail.vantageLocal") : iranServers[0]?.name ?? t("home.stepIran"),
+    foreignServers[0]?.name,
+  ]
+    .filter(Boolean)
+    .join(" → ");
 
   return (
     <div
@@ -462,16 +376,9 @@ function SniRow({
           </div>
         </div>
 
-        {/* End: Compact Pair Matrix + SignalStrip + latency + Split Copy button */}
+        {/* End: SignalStrip + latency + Split Copy button */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:flex-nowrap sm:justify-end">
           <div className="flex items-center gap-2.5">
-            {item.eligible && (
-              <PairMatrix
-                iranServers={iranServers}
-                foreignServers={foreignServers}
-                item={item}
-              />
-            )}
             <SignalStrip attempts={attempts} size={isTopOne ? "md" : "sm"} />
             <bdi
               dir="ltr"
@@ -482,7 +389,6 @@ function SniRow({
           </div>
           <SplitCopySniButton
             domain={item.domain}
-            isNxMode={isNxMode}
             prominent={isTopOne}
             ghostReveal={!isTopOne && !expanded && !selected}
             onApplyNx={onApplyNx}
@@ -518,7 +424,7 @@ function SniRow({
                 <StepBadge
                   icon={<Shield className="h-3.5 w-3.5" strokeWidth={1.5} />}
                   label={t("home.stepWall")}
-                  ok={item.eligible && (item.realitySuccessRate ?? 0) >= 0.6}
+                  ok={passedWall(item)}
                 />
                 <ChevronRight className="h-3.5 w-3.5 text-muted rtl:rotate-180" />
                 <StepBadge
@@ -540,20 +446,14 @@ function SniRow({
                     {t("home.perPairResults")}
                   </div>
                   <div className="space-y-1">
-                    {(pairDetails.length ? pairDetails : ["Tehran-Shatel-01 → Hetzner-FSN1-02"]).map(
-                      (pair, i) => (
-                        <div key={pair} className="flex items-center justify-between text-[12px]">
-                          <bdi dir="ltr" className="truncate font-mono text-text">
-                            {pair}
-                          </bdi>
-                          <bdi dir="ltr" className="font-mono text-muted tabular-nums">
-                            {item.tcpAvgMs != null
-                              ? `${Math.round(item.tcpAvgMs + i * 6)} ms`
-                              : "—"}
-                          </bdi>
-                        </div>
-                      )
-                    )}
+                    <div className="flex items-center justify-between text-[12px]">
+                      <bdi dir="ltr" className="truncate font-mono text-text">
+                        {testedPath}
+                      </bdi>
+                      <bdi dir="ltr" className="font-mono text-muted tabular-nums">
+                        {item.tcpAvgMs != null ? `${Math.round(item.tcpAvgMs)} ms` : "—"}
+                      </bdi>
+                    </div>
                   </div>
                 </div>
 
@@ -593,11 +493,11 @@ export function BestSnisList({
   iranServers,
   foreignServers,
   scanning = false,
-  isNxMode = false,
   selectedDomain = null,
   onSelectRow,
   onApplyNx,
   onAddMoreSnis,
+  trends,
   className,
 }: BestSnisListProps) {
   const { t } = useTranslation();
@@ -607,8 +507,7 @@ export function BestSnisList({
 
   // Local-vantage rows are secondary when an Iran server was tested, but
   // they are the only rows of a local-only scan, so show them then.
-  const remoteRows = results.filter((r) => r.vantage !== "local");
-  const primaryRows = remoteRows.length > 0 ? remoteRows : results;
+  const primaryRows = primaryVantageRows(results);
   const sorted = [...primaryRows].sort((a, b) => b.score - a.score);
 
   const useThese = sorted.filter((r) => {
@@ -670,13 +569,6 @@ export function BestSnisList({
   const visibleUse = showAll ? useThese : useThese.slice(0, 6);
   const visibleMaybe = showAll ? maybe : maybe.slice(0, 4);
 
-  const trendForIndex = (idx: number): TrendDelta => {
-    if (idx === 0) return { kind: "up", amount: 2 };
-    if (idx === 2) return { kind: "new" };
-    if (idx === 3) return { kind: "down", amount: 1 };
-    return null; // No indicator when unchanged
-  };
-
   return (
     <div className={cn("space-y-3.5", className)}>
       <div className="flex items-center justify-between">
@@ -703,7 +595,7 @@ export function BestSnisList({
             </bdi>
           </div>
           <div className="space-y-1.5">
-            {visibleUse.map((item, idx) => {
+            {visibleUse.map((item) => {
               runningRank++;
               return (
                 <SniRow
@@ -720,8 +612,7 @@ export function BestSnisList({
                   }
                   iranServers={iranServers}
                   foreignServers={foreignServers}
-                  trend={trendForIndex(idx)}
-                  isNxMode={isNxMode}
+                  trend={trends?.get(item.domain) ?? null}
                   onApplyNx={onApplyNx}
                 />
               );
@@ -739,7 +630,7 @@ export function BestSnisList({
             </bdi>
           </div>
           <div className="space-y-1.5">
-            {visibleMaybe.map((item, idx) => {
+            {visibleMaybe.map((item) => {
               runningRank++;
               return (
                 <SniRow
@@ -756,8 +647,7 @@ export function BestSnisList({
                   }
                   iranServers={iranServers}
                   foreignServers={foreignServers}
-                  trend={idx === 0 ? { kind: "down", amount: 2 } : null}
-                  isNxMode={isNxMode}
+                  trend={trends?.get(item.domain) ?? null}
                   onApplyNx={onApplyNx}
                 />
               );
@@ -804,8 +694,7 @@ export function BestSnisList({
                     }
                     iranServers={iranServers}
                     foreignServers={foreignServers}
-                    trend={null}
-                    isNxMode={isNxMode}
+                    trend={trends?.get(item.domain) ?? null}
                     onApplyNx={onApplyNx}
                   />
                 );

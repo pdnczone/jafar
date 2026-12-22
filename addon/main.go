@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -11,36 +12,30 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"strings"
-	"sync"
 	"time"
 
 	"github.com/jafar-project/jafar/core/nxclassify"
 	"github.com/jafar-project/jafar/core/webapi"
 	"github.com/nx-panel/addon-kit/addon"
 	"github.com/nx-panel/addon-kit/auth"
+	"github.com/nx-panel/addon-kit/panel"
 	"github.com/nx-panel/addon-kit/web"
 )
 
 //go:embed nx-addon.json
 var embeddedManifest []byte
 
-const addonVersion = "1.1.0"
+const addonVersion = "1.2.0"
 
 type jafarAddonServer struct {
-	kit       *addon.Addon
-	dataDir   string
-	webDir    string
-	applier   *nxApplier
-	limiter   *auth.Limiter
-	admin     *adminAuth
-	scanner   http.Handler // the panel's /api/v1 scanner API (nil: not attached)
-	mu        sync.Mutex
-	overrides map[string]nxclassify.Side
-	newNodes  map[string]bool
-	nodes     []nxclassify.Node
-	tunnels   []nxclassify.Tunnel
-	tokens    map[string]string // one-time node agent pairing tokens
+	kit     *addon.Addon
+	dataDir string
+	webDir  string
+	applier *nxApplier
+	fleet   *nxFleet
+	limiter *auth.Limiter
+	admin   *adminAuth
+	scanner http.Handler // the panel's /api/v1 scanner API (nil: not attached)
 }
 
 func newJafarAddonServer(dataDir, webDir string) (*jafarAddonServer, error) {
@@ -50,19 +45,21 @@ func newJafarAddonServer(dataDir, webDir string) (*jafarAddonServer, error) {
 	kit, err := addon.New(addon.Config{
 		Manifest: embeddedManifest,
 		DataDir:  dataDir,
-	})
+	}.FromEnv()) // the claim code the panel installed this with
 	if err != nil {
 		return nil, err
 	}
 	s := &jafarAddonServer{
-		kit:       kit,
-		dataDir:   dataDir,
-		webDir:    webDir,
-		applier:   newNXApplier(),
-		limiter:   auth.NewLimiter(5, 15*time.Minute),
-		overrides: make(map[string]nxclassify.Side),
-		newNodes:  make(map[string]bool),
-		tokens:    make(map[string]string),
+		kit:     kit,
+		dataDir: dataDir,
+		webDir:  webDir,
+		limiter: auth.NewLimiter(5, 15*time.Minute),
+	}
+	if s.applier, err = newNXApplier(dataDir); err != nil {
+		return nil, err
+	}
+	if s.fleet, err = newNXFleet(dataDir, s.panel); err != nil {
+		return nil, err
 	}
 	s.admin, err = loadAdminAuth(dataDir, kit.NewInstall(), addon.Option("admin_password"), s.limiter)
 	if err != nil {
@@ -71,8 +68,22 @@ func newJafarAddonServer(dataDir, webDir string) (*jafarAddonServer, error) {
 	if err := kit.NewInstallApplied(); err != nil {
 		return nil, err
 	}
-	kit.OnEvent(s.handleNXEvent)
+	kit.OnSetup(func(addon.Credentials) { s.fleet.wake() })
+	kit.OnEvent(func(ev addon.Event) {
+		if ev.Event == "node.connected" || ev.Event == "node.disconnected" {
+			s.fleet.wake()
+		}
+	})
 	return s, nil
+}
+
+// panel is a client for the NX panel this addon is registered with, or nil.
+func (s *jafarAddonServer) panel() *panel.Client {
+	c := s.kit.Credentials()
+	if c == nil {
+		return nil
+	}
+	return &panel.Client{Base: c.Panel.URL, Token: c.Token}
 }
 
 // attachScanner serves the web panel's scanner API (servers, SNIs, scans)
@@ -84,51 +95,13 @@ func (s *jafarAddonServer) attachScanner(opts webapi.Options) error {
 	}
 	go app.RunScheduler(context.Background())
 	s.scanner = app.Handler()
+	s.fleet.setCountry(func(ip string) string {
+		if info := app.ASN.Lookup(ip); info != nil {
+			return info.Country
+		}
+		return ""
+	})
 	return nil
-}
-
-func (s *jafarAddonServer) handleNXEvent(ev addon.Event) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	switch ev.Event {
-	case "node.connected":
-		var payload struct {
-			ID      string `json:"id"`
-			Name    string `json:"name"`
-			Address string `json:"address"`
-			Country string `json:"country"`
-		}
-		if err := json.Unmarshal(ev.Data, &payload); err == nil && payload.ID != "" {
-			s.newNodes[payload.ID] = true
-			found := false
-			for i := range s.nodes {
-				if s.nodes[i].ID == payload.ID {
-					s.nodes[i].Name = payload.Name
-					s.nodes[i].Address = payload.Address
-					if payload.Country != "" {
-						s.nodes[i].Country = payload.Country
-					}
-					found = true
-					break
-				}
-			}
-			if !found {
-				s.nodes = append(s.nodes, nxclassify.Node{
-					ID:      payload.ID,
-					Name:    payload.Name,
-					Address: payload.Address,
-					Country: payload.Country,
-				})
-			}
-		}
-	case "node.disconnected":
-		var payload struct {
-			ID string `json:"id"`
-		}
-		if err := json.Unmarshal(ev.Data, &payload); err == nil && payload.ID != "" {
-			delete(s.newNodes, payload.ID)
-		}
-	}
 }
 
 func (s *jafarAddonServer) handler() http.Handler {
@@ -145,112 +118,67 @@ func (s *jafarAddonServer) handler() http.Handler {
 	mux.Handle("/api/nx/", s.admin.requireAPI(nx))
 
 	nx.HandleFunc("GET /api/nx/topology", func(w http.ResponseWriter, r *http.Request) {
-		s.mu.Lock()
-		nodes := append([]nxclassify.Node(nil), s.nodes...)
-		tunnels := append([]nxclassify.Tunnel(nil), s.tunnels...)
-		overrides := make(map[string]nxclassify.Side, len(s.overrides))
-		for k, v := range s.overrides {
-			overrides[k] = v
-		}
-		newFlags := make(map[string]bool, len(s.newNodes))
-		for k, v := range s.newNodes {
-			newFlags[k] = v
-		}
-		s.mu.Unlock()
-
-		classified := nxclassify.ClassifyNodes(nodes, tunnels, overrides)
-		pairs := nxclassify.BuildTestPairs(nodes, tunnels, classified)
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"nodes":     classified,
-			"pairs":     pairs,
-			"new_nodes": newFlags,
-		})
+		writeJSONResp(w, s.topology())
 	})
 
+	nx.HandleFunc("POST /api/nx/refresh", func(w http.ResponseWriter, r *http.Request) {
+		if err := s.fleet.sync(r.Context()); err != nil {
+			nxError(w, err)
+			return
+		}
+		writeJSONResp(w, s.topology())
+	})
+
+	// An empty zone goes back to the automatic one.
 	nx.HandleFunc("POST /api/nx/override", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			NodeID string          `json:"node_id"`
 			Zone   nxclassify.Side `json:"zone"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.NodeID == "" {
-			http.Error(w, `{"error":"node_id and zone required"}`, http.StatusBadRequest)
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.NodeID == "" ||
+			(body.Zone != "" && body.Zone != nxclassify.SideIran && body.Zone != nxclassify.SideAbroad) {
+			jsonError(w, http.StatusBadRequest, "node_id and zone (iran, abroad or empty) required")
 			return
 		}
-		s.mu.Lock()
-		s.overrides[body.NodeID] = body.Zone
-		s.mu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok"})
+		if err := s.fleet.pin(body.NodeID, body.Zone); err != nil {
+			jsonError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSONResp(w, s.topology())
 	})
 
 	nx.HandleFunc("POST /api/nx/apply", func(w http.ResponseWriter, r *http.Request) {
-		creds := s.kit.Credentials()
-		if creds == nil {
-			http.Error(w, `{"error":"addon not registered with NX Panel yet"}`, http.StatusServiceUnavailable)
-			return
-		}
 		var req ApplyRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid json"}`, http.StatusBadRequest)
+			jsonError(w, http.StatusBadRequest, "invalid json")
 			return
 		}
-		diff, undoID, err := s.applier.Apply(r.Context(), creds.Panel.URL, creds.Token, req)
+		diff, undoID, err := s.applier.Apply(r.Context(), s.panel(), req)
 		if err != nil {
-			http.Error(w, fmt.Sprintf(`{"error":%q}`, err.Error()), http.StatusBadGateway)
+			nxError(w, err)
 			return
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"status":  "ok",
-			"diff":    diff,
-			"undo_id": undoID,
-		})
+		if !req.DryRun {
+			s.fleet.wake()
+		}
+		writeJSONResp(w, map[string]any{"diff": diff, "undo_id": undoID})
 	})
 
 	nx.HandleFunc("POST /api/nx/undo", func(w http.ResponseWriter, r *http.Request) {
-		creds := s.kit.Credentials()
-		if creds == nil {
-			http.Error(w, `{"error":"addon not registered with NX Panel yet"}`, http.StatusServiceUnavailable)
-			return
-		}
 		var body struct {
 			UndoID string `json:"undo_id"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.UndoID == "" {
-			http.Error(w, `{"error":"undo_id required"}`, http.StatusBadRequest)
+			jsonError(w, http.StatusBadRequest, "undo_id required")
 			return
 		}
-		snap, err := s.applier.Undo(r.Context(), creds.Panel.URL, creds.Token, body.UndoID)
+		snap, err := s.applier.Undo(r.Context(), s.panel(), body.UndoID)
 		if err != nil {
-			http.Error(w, fmt.Sprintf(`{"error":%q}`, err.Error()), http.StatusBadGateway)
+			nxError(w, err)
 			return
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok", "restored_sni": snap.OldSNI})
-	})
-
-	nx.HandleFunc("GET /api/nx/agent-install-cmd", func(w http.ResponseWriter, r *http.Request) {
-		nodeID := strings.TrimSpace(r.URL.Query().Get("node_id"))
-		if nodeID == "" {
-			http.Error(w, `{"error":"node_id required"}`, http.StatusBadRequest)
-			return
-		}
-		tok := "jagent_" + randomHex(16)
-		s.mu.Lock()
-		s.tokens[tok] = nodeID
-		s.mu.Unlock()
-		cmd := fmt.Sprintf(
-			"curl -fsSL https://raw.githubusercontent.com/pdnczone/jafar/main/install.sh | sudo bash -s -- --agent-token %s --nice 15 --mem-cap 128M --port-range 42000-42999",
-			tok,
-		)
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"node_id":       nodeID,
-			"command":       cmd,
-			"port_range":    "42000-42999",
-			"firewall_note": "Allow the temporary responder port (42000-42999/tcp) in your server firewall during tests; NX Panel does not open ports automatically. Never binds nx-node port 62050 or inbound ports.",
-		})
+		s.fleet.wake()
+		writeJSONResp(w, map[string]any{"restored_sni": snap.OldSNI})
 	})
 
 	if s.webDir != "" {
@@ -258,6 +186,26 @@ func (s *jafarAddonServer) handler() http.Handler {
 		mux.Handle("/", s.admin.requirePage(http.FileServer(http.Dir(absWeb))))
 	}
 	return mux
+}
+
+// topology is what the NX page shows.
+func (s *jafarAddonServer) topology() map[string]any {
+	out := s.fleet.view()
+	out["registered"] = s.kit.Credentials() != nil
+	out["changes"] = s.applier.list()
+	return out
+}
+
+// nxError answers with what went wrong between the addon and NX.
+func nxError(w http.ResponseWriter, err error) {
+	code := http.StatusBadGateway
+	switch {
+	case errors.Is(err, errNotRegistered):
+		code = http.StatusServiceUnavailable
+	case errors.As(err, new(refusal)):
+		code = http.StatusConflict
+	}
+	jsonError(w, code, err.Error())
 }
 
 func main() {
@@ -298,6 +246,7 @@ func main() {
 	}); err != nil {
 		log.Fatalf("init scanner: %v", err)
 	}
+	go srv.fleet.run(context.Background())
 	addr := fmt.Sprintf("0.0.0.0:%d", *port)
 	log.Printf("jafar-addon v%s listening on %s (data=%s)", addonVersion, addr, *dataDir)
 	// Everything lives under the install's secret path; /health also answers

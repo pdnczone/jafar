@@ -25,14 +25,11 @@ export interface NetworkPathDiagramProps {
   collapsed?: boolean;
   vertical?: boolean;
   nxLinks?: NxTopologyLink[];
-  nxNewNodeIds?: string[];
-  nxMissingAgentIds?: string[];
   onToggleCollapse?: () => void;
   onToggleIran?: (id: string) => void;
   onToggleForeign?: (id: string) => void;
   onAddIran?: () => void;
   onAddForeign?: () => void;
-  onEnableAgent?: (server: Server) => void;
   className?: string;
 }
 
@@ -144,8 +141,6 @@ function ServerPillNode({
   server,
   selected,
   compact,
-  isNew,
-  missingAgent,
   onClick,
 }: {
   x: number;
@@ -153,8 +148,6 @@ function ServerPillNode({
   server: Server;
   selected: boolean;
   compact?: boolean;
-  isNew?: boolean;
-  missingAgent?: boolean;
   onClick?: () => void;
 }) {
   const h = compact ? 42 : PILL_H;
@@ -175,7 +168,6 @@ function ServerPillNode({
           onClick();
         }
       }}
-      opacity={missingAgent ? 0.55 : 1}
       className="cursor-pointer group"
     >
       <title>{`${server.name} (${server.host})`}</title>
@@ -188,7 +180,6 @@ function ServerPillNode({
         fill="var(--surface)"
         stroke={selected ? "var(--line-active)" : "var(--wall-stroke)"}
         strokeWidth={selected ? "2.1" : "1.35"}
-        strokeDasharray={missingAgent ? "5 4" : undefined}
         className="transition-colors duration-150 group-hover:fill-[var(--raised)]"
       />
       {/* 2-tone mini 3U rack icon */}
@@ -206,7 +197,7 @@ function ServerPillNode({
         {[-11, -2, 7].map((ry, i) => (
           <g key={ry}>
             <line x1="-9" y1={ry} x2="9" y2={ry} stroke="var(--border)" strokeWidth="1" />
-            <circle cx="-7" cy={ry + 4} r="1.6" fill={missingAgent ? "var(--neutral)" : i < 2 ? "var(--ok)" : "var(--muted)"} />
+            <circle cx="-7" cy={ry + 4} r="1.6" fill={i < 2 ? "var(--ok)" : "var(--muted)"} />
             <line x1="-1" y1={ry + 4} x2="8" y2={ry + 4} stroke="var(--muted)" strokeWidth="1.3" strokeLinecap="round" />
           </g>
         ))}
@@ -214,7 +205,7 @@ function ServerPillNode({
 
       {/* Server name + status dot + host */}
       <g transform={`translate(${-PILL_W / 2 + 48}, ${compact ? 0 : -4})`}>
-        <circle cx="0" cy="-1" r="3.5" fill={missingAgent ? "var(--neutral)" : "var(--ok)"} />
+        <circle cx="0" cy="-1" r="3.5" fill="var(--ok)" />
         <text x="10" y="3" className="fill-[var(--text)] font-mono text-[12px] font-medium">
           {displayName}
         </text>
@@ -224,40 +215,6 @@ function ServerPillNode({
           </text>
         )}
       </g>
-
-      {/* Optional NX "New" badge */}
-      {isNew && (
-        <g transform={`translate(${PILL_W / 2 - 22}, ${-h / 2 - 2})`}>
-          <rect x="-18" y="-9" width="36" height="17" rx="4" fill="var(--accent)" />
-          <text x="0" y="3" textAnchor="middle" className="fill-[#0B0C0E] font-mono text-[10px] font-semibold">
-            NEW
-          </text>
-        </g>
-      )}
-
-      {/* Optional NX/Hashem missing-agent "Enable testing" pill attached cleanly outside below the node */}
-      {missingAgent && (
-        <g transform={`translate(0, ${h / 2 + 12})`}>
-          <rect
-            x="-48"
-            y="-9"
-            width="96"
-            height="18"
-            rx="4"
-            fill="var(--surface)"
-            stroke="var(--warn)"
-            strokeWidth="1.2"
-          />
-          <text
-            x="0"
-            y="3"
-            textAnchor="middle"
-            className="fill-[var(--warn-text)] font-mono text-[9.5px] font-medium"
-          >
-            + Enable testing
-          </text>
-        </g>
-      )}
     </g>
   );
 }
@@ -387,14 +344,11 @@ export function NetworkPathDiagram({
   collapsed = false,
   vertical = false,
   nxLinks,
-  nxNewNodeIds = [],
-  nxMissingAgentIds = [],
   onToggleCollapse,
   onToggleIran,
   onToggleForeign,
   onAddIran,
   onAddForeign,
-  onEnableAgent,
   className,
 }: NetworkPathDiagramProps) {
   const { t, i18n } = useTranslation();
@@ -1054,13 +1008,7 @@ export function NetworkPathDiagram({
                 server={s}
                 selected={selectedIranIds.includes(s.id)}
                 compact={collapsed}
-                isNew={nxNewNodeIds.includes(s.id)}
-                missingAgent={nxMissingAgentIds.includes(s.id)}
-                onClick={() =>
-                  nxMissingAgentIds.includes(s.id) && onEnableAgent
-                    ? onEnableAgent(s)
-                    : onToggleIran?.(s.id)
-                }
+                onClick={() => onToggleIran?.(s.id)}
               />
             ))}
             {hiddenIranCount > 0 && (
@@ -1099,13 +1047,7 @@ export function NetworkPathDiagram({
                 server={s}
                 selected={selectedForeignIds.includes(s.id)}
                 compact={collapsed}
-                isNew={nxNewNodeIds.includes(s.id)}
-                missingAgent={nxMissingAgentIds.includes(s.id)}
-                onClick={() =>
-                  nxMissingAgentIds.includes(s.id) && onEnableAgent
-                    ? onEnableAgent(s)
-                    : onToggleForeign?.(s.id)
-                }
+                onClick={() => onToggleForeign?.(s.id)}
               />
             ))}
             {hiddenForeignCount > 0 && (

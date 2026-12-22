@@ -1,57 +1,102 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
 	"net/http"
+	"path/filepath"
+	"reflect"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/nx-panel/addon-kit/panel"
 )
+
+const (
+	changesFile = "nx-changes.json"
+	maxChanges  = 50
+)
+
+// refusal is a change that is not made, with the reason for the admin.
+type refusal string
+
+func (r refusal) Error() string { return string(r) }
+
+var hostnameRE = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$`)
 
 type ApplyRequest struct {
 	TargetKind string `json:"target_kind"` // "tunnel" | "inbound"
 	TargetID   string `json:"target_id"`
+	Profile    int    `json:"profile"` // which of a tunnel's profiles
 	NewSNI     string `json:"new_sni"`
-	DryRun     bool   `json:"dry_run"`
+	// OldSNI is the name the admin confirmed replacing; a target that has
+	// another one by now is refused. Empty skips the check.
+	OldSNI string `json:"old_sni"`
+	DryRun bool   `json:"dry_run"`
 }
 
 type ApplyDiff struct {
-	TargetKind    string   `json:"target_kind"`
-	TargetID      string   `json:"target_id"`
-	OldSNI        string   `json:"old_sni"`
-	NewSNI        string   `json:"new_sni"`
-	AffectedNodes []string `json:"affected_nodes"`
+	TargetKind string `json:"target_kind"`
+	TargetID   string `json:"target_id"`
+	Profile    int    `json:"profile"`
+	Name       string `json:"name"`
+	OldSNI     string `json:"old_sni"`
+	NewSNI     string `json:"new_sni"`
+	// UsersMustRefresh: an inbound's name is in its users' links.
+	UsersMustRefresh bool `json:"users_must_refresh"`
 }
 
-type UndoSnapshot struct {
-	ID         string         `json:"id"`
-	TargetKind string         `json:"target_kind"`
-	TargetID   string         `json:"target_id"`
-	Endpoint   string         `json:"endpoint"`
-	OldSNI     string         `json:"old_sni"`
-	NewSNI     string         `json:"new_sni"`
-	PrevObject map[string]any `json:"prev_object"`
-	CreatedAt  int64          `json:"created_at"`
+// nxChange is a change that can be undone.
+type nxChange struct {
+	ID string `json:"id"`
+	ApplyDiff
+	Before    siteNames `json:"before"`
+	After     siteNames `json:"after"`
+	CreatedAt int64     `json:"created_at"`
 }
 
+// nxApplier changes the SNI of REALITY targets in NX and undoes it. The
+// changes are kept in the data directory.
 type nxApplier struct {
-	mu      sync.Mutex
-	client  *http.Client
-	history map[string]UndoSnapshot
+	mu      sync.Mutex // one change at a time
+	path    string
+	changes []nxChange // oldest first
 }
 
-func newNXApplier() *nxApplier {
-	return &nxApplier{
-		client:  &http.Client{Timeout: 15 * time.Second},
-		history: make(map[string]UndoSnapshot),
+func newNXApplier(dataDir string) (*nxApplier, error) {
+	a := &nxApplier{path: filepath.Join(dataDir, changesFile)}
+	return a, readJSONFile(a.path, &a.changes)
+}
+
+func (a *nxApplier) list() []nxChange {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return append([]nxChange{}, a.changes...)
+}
+
+func (a *nxApplier) store(changes []nxChange) error {
+	if len(changes) > maxChanges {
+		changes = changes[len(changes)-maxChanges:]
 	}
+	if err := writeJSONFile(a.path, changes); err != nil {
+		return err
+	}
+	a.changes = changes
+	return nil
+}
+
+func (a *nxApplier) without(id string) []nxChange {
+	out := []nxChange{}
+	for _, c := range a.changes {
+		if c.ID != id {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func randomHex(n int) string {
@@ -60,199 +105,178 @@ func randomHex(n int) string {
 	return hex.EncodeToString(b)
 }
 
-func extractRealitySNI(obj map[string]any) string {
-	if rs, ok := obj["realitySettings"].(map[string]any); ok {
-		if arr, ok := rs["serverNames"].([]any); ok && len(arr) > 0 {
-			if s, ok := arr[0].(string); ok {
-				return s
+// target is a REALITY listener inside its NX row.
+type target struct {
+	path   string // the list route
+	id     string
+	kind   string
+	row    row
+	site   reality
+	client row // an inbound's clientConfig.tls
+}
+
+// loadTarget finds the row in its list: NX has no route for a single one.
+func loadTarget(ctx context.Context, c *panel.Client, kind, id string, profile int) (*target, error) {
+	t := &target{id: id, kind: kind}
+	switch kind {
+	case "tunnel":
+		t.path = "/tunnels"
+	case "inbound":
+		t.path = "/inbounds"
+	default:
+		return nil, refusal("target_kind must be tunnel or inbound")
+	}
+	rows, err := listRows(ctx, c, t.path)
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		if rowID(r) == id {
+			t.row = r
+		}
+	}
+	if t.row == nil {
+		return nil, refusal("this " + kind + " is no longer in NX")
+	}
+	var tls any
+	if kind == "tunnel" {
+		profiles, _ := t.row["profiles"].([]any)
+		if profile < 0 || profile >= len(profiles) {
+			return nil, refusal("this tunnel no longer has that profile")
+		}
+		p, _ := profiles[profile].(row)
+		tls = p["tls"]
+	} else {
+		cfg, _ := t.row["config"].(row)
+		tls = cfg["tls"]
+		cc, _ := t.row["clientConfig"].(row)
+		t.client, _ = cc["tls"].(row)
+	}
+	t.site, err = findReality(tls)
+	return t, err
+}
+
+func (t *target) names() siteNames { return t.site.read(t.client) }
+
+// put writes names into the row and sends it. A tunnel PUT is partial, so
+// only its profiles go; an inbound PUT takes the whole row.
+func (t *target) put(ctx context.Context, c *panel.Client, names siteNames, key string) error {
+	t.site.write(t.client, names)
+	body := row{}
+	if t.kind == "tunnel" {
+		body["profiles"] = t.row["profiles"]
+	} else {
+		for k, v := range t.row {
+			if k != "id" && k != "createdAt" && k != "updatedAt" {
+				body[k] = v
 			}
 		}
-		if dest, ok := rs["dest"].(string); ok && dest != "" {
-			return strings.Split(dest, ":")[0]
-		}
 	}
-	if prof, ok := obj["profile"].(map[string]any); ok {
-		if s, ok := prof["sni"].(string); ok && s != "" {
-			return s
-		}
+	req := panel.Request{Method: http.MethodPut, Path: t.path + "/" + t.id, Body: body, IdempotencyKey: key}
+	err := c.Do(ctx, req, nil)
+	var answered *panel.Error
+	if err != nil && !errors.As(err, &answered) {
+		// No answer, so it may or may not have been saved. The key makes
+		// asking again safe.
+		err = c.Do(ctx, req, nil)
 	}
-	if s, ok := obj["sni"].(string); ok {
-		return s
-	}
-	return ""
+	return err
 }
 
-func setRealitySNI(obj map[string]any, newSNI string) {
-	if rs, ok := obj["realitySettings"].(map[string]any); ok {
-		rs["serverNames"] = []string{newSNI}
-		rs["dest"] = newSNI + ":443"
-		obj["realitySettings"] = rs
-		return
-	}
-	if prof, ok := obj["profile"].(map[string]any); ok {
-		prof["sni"] = newSNI
-		prof["dest"] = newSNI + ":443"
-		obj["profile"] = prof
-		return
-	}
-	obj["realitySettings"] = map[string]any{
-		"serverNames": []string{newSNI},
-		"dest":        newSNI + ":443",
-	}
-}
-
-func (a *nxApplier) getJSON(ctx context.Context, baseURL, token, path string) (map[string]any, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(baseURL, "/")+path, nil)
-	if err != nil {
-		return nil, err
-	}
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
-	resp, err := a.client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("panel GET %s returned HTTP %d: %s", path, resp.StatusCode, string(raw))
-	}
-	var out map[string]any
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (a *nxApplier) putJSON(ctx context.Context, baseURL, token, path string, obj map[string]any, idempKey string) error {
-	b, err := json.Marshal(obj)
-	if err != nil {
+// change sets a target's names and checks that NX kept them.
+func change(ctx context.Context, c *panel.Client, t *target, profile int, names siteNames, key string) error {
+	if err := t.put(ctx, c, names, key); err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, strings.TrimRight(baseURL, "/")+path, bytes.NewReader(b))
+	after, err := loadTarget(ctx, c, t.kind, t.id, profile)
 	if err != nil {
-		return err
+		return errors.New("NX took the change, but reading it back failed: " + err.Error())
 	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Idempotency-Key", idempKey)
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
-	resp, err := a.client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
-		return fmt.Errorf("panel PUT %s returned HTTP %d: %s", path, resp.StatusCode, string(raw))
+	if !reflect.DeepEqual(after.names(), names) {
+		return errors.New("NX answered OK but did not keep the change; check this " + t.kind + " in NX")
 	}
 	return nil
 }
 
-func endpointForTarget(kind, id string) (string, error) {
-	id = strings.TrimSpace(id)
-	if id == "" {
-		return "", errors.New("target_id is required")
+// Apply points a REALITY target at a new site. A dry run only says what
+// would change.
+func (a *nxApplier) Apply(ctx context.Context, c *panel.Client, req ApplyRequest) (ApplyDiff, string, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	sni := strings.ToLower(strings.TrimSpace(req.NewSNI))
+	if !hostnameRE.MatchString(sni) {
+		return ApplyDiff{}, "", refusal("new_sni must be a domain name")
 	}
-	switch kind {
-	case "tunnel":
-		return "/api/v1/tunnels/" + id, nil
-	case "inbound":
-		return "/api/v1/pool/inbounds/" + id, nil
-	default:
-		return "", fmt.Errorf("unsupported target_kind %q (use tunnel or inbound)", kind)
-	}
-}
-
-// Apply performs read-modify-write against the NX Panel API:
-// GET full object -> modify only serverNames/dest -> PUT with Idempotency-Key -> re-GET verify.
-func (a *nxApplier) Apply(ctx context.Context, baseURL, token string, req ApplyRequest) (ApplyDiff, string, error) {
-	if strings.TrimSpace(req.NewSNI) == "" {
-		return ApplyDiff{}, "", errors.New("new_sni is required")
-	}
-	ep, err := endpointForTarget(req.TargetKind, req.TargetID)
+	t, err := loadTarget(ctx, c, req.TargetKind, req.TargetID, req.Profile)
 	if err != nil {
 		return ApplyDiff{}, "", err
-	}
-	cur, err := a.getJSON(ctx, baseURL, token, ep)
-	if err != nil {
-		return ApplyDiff{}, "", err
-	}
-	oldSNI := extractRealitySNI(cur)
-	var affected []string
-	if nodes, ok := cur["nodes"].([]any); ok {
-		for _, n := range nodes {
-			if s, ok := n.(string); ok {
-				affected = append(affected, s)
-			}
-		}
 	}
 	diff := ApplyDiff{
-		TargetKind:    req.TargetKind,
-		TargetID:      req.TargetID,
-		OldSNI:        oldSNI,
-		NewSNI:        strings.TrimSpace(req.NewSNI),
-		AffectedNodes: affected,
+		TargetKind: req.TargetKind, TargetID: req.TargetID, Profile: req.Profile, Name: str(t.row, "name"),
+		OldSNI: t.site.sni(), NewSNI: sni, UsersMustRefresh: req.TargetKind == "inbound",
+	}
+	if req.TargetKind == "inbound" {
+		diff.Name = str(t.row, "tag")
+	}
+	if req.OldSNI != "" && req.OldSNI != diff.OldSNI {
+		return diff, "", refusal("its SNI is now " + diff.OldSNI + ", not " + req.OldSNI + "; refresh and try again")
+	}
+	before := t.names()
+	after, err := before.moved(sni)
+	if err != nil {
+		return diff, "", err
+	}
+	if reflect.DeepEqual(before, after) {
+		return diff, "", refusal("it already uses " + sni)
 	}
 	if req.DryRun {
 		return diff, "", nil
 	}
 
-	// Deep copy previous object for Undo
-	prevBytes, _ := json.Marshal(cur)
-	var prevCopy map[string]any
-	_ = json.Unmarshal(prevBytes, &prevCopy)
-
-	setRealitySNI(cur, diff.NewSNI)
-	idempKey := "jafar-apply-" + randomHex(12)
-	if err := a.putJSON(ctx, baseURL, token, ep, cur, idempKey); err != nil {
+	// Kept before the write, so a crash in between can still be undone.
+	ch := nxChange{ID: randomHex(8), ApplyDiff: diff, Before: before, After: after, CreatedAt: time.Now().Unix()}
+	if err := a.store(append(a.without(""), ch)); err != nil {
 		return diff, "", err
 	}
-
-	// Re-GET to verify the panel persisted the new SNI
-	after, err := a.getJSON(ctx, baseURL, token, ep)
-	if err != nil {
-		return diff, "", fmt.Errorf("apply verify GET failed: %w", err)
+	if err := change(ctx, c, t, req.Profile, after, "jafar-apply-"+ch.ID); err != nil {
+		var answered *panel.Error
+		if errors.As(err, &answered) && answered.Status < 500 {
+			_ = a.store(a.without(ch.ID)) // refused by NX: nothing to undo
+		}
+		return diff, "", err
 	}
-	if got := extractRealitySNI(after); got != diff.NewSNI {
-		return diff, "", fmt.Errorf("apply verification mismatch: panel has %q, expected %q", got, diff.NewSNI)
-	}
-
-	undoID := "undo_" + randomHex(8)
-	a.mu.Lock()
-	a.history[undoID] = UndoSnapshot{
-		ID:         undoID,
-		TargetKind: req.TargetKind,
-		TargetID:   req.TargetID,
-		Endpoint:   ep,
-		OldSNI:     oldSNI,
-		NewSNI:     diff.NewSNI,
-		PrevObject: prevCopy,
-		CreatedAt:  time.Now().Unix(),
-	}
-	a.mu.Unlock()
-	return diff, undoID, nil
+	return diff, ch.ID, nil
 }
 
-// Undo restores the exact pre-apply object via PUT + Idempotency-Key and re-GET verifies.
-func (a *nxApplier) Undo(ctx context.Context, baseURL, token, undoID string) (UndoSnapshot, error) {
+// Undo puts back the fields a change touched. Anything else edited in NX
+// since then stays; a target whose SNI was changed again is refused.
+func (a *nxApplier) Undo(ctx context.Context, c *panel.Client, id string) (nxChange, error) {
 	a.mu.Lock()
-	snap, ok := a.history[undoID]
-	a.mu.Unlock()
-	if !ok {
-		return UndoSnapshot{}, errors.New("undo snapshot not found")
+	defer a.mu.Unlock()
+	var ch *nxChange
+	for i := range a.changes {
+		if a.changes[i].ID == id {
+			ch = &a.changes[i]
+		}
 	}
-	if err := a.putJSON(ctx, baseURL, token, snap.Endpoint, snap.PrevObject, "jafar-undo-"+randomHex(10)); err != nil {
-		return snap, err
+	if ch == nil {
+		return nxChange{}, refusal("this change is no longer kept")
 	}
-	after, err := a.getJSON(ctx, baseURL, token, snap.Endpoint)
+	t, err := loadTarget(ctx, c, ch.TargetKind, ch.TargetID, ch.Profile)
 	if err != nil {
-		return snap, fmt.Errorf("undo verify GET failed: %w", err)
+		return *ch, err
 	}
-	if got := extractRealitySNI(after); got != snap.OldSNI {
-		return snap, fmt.Errorf("undo verification mismatch: panel has %q, expected %q", got, snap.OldSNI)
+	switch now := t.names(); {
+	case reflect.DeepEqual(now, ch.Before): // already back
+	case !reflect.DeepEqual(now, ch.After):
+		return *ch, refusal("its SNI was changed again in NX (now " + t.site.sni() + "); undo would overwrite that")
+	default:
+		// The key is new each time: undoing again after a re-apply is
+		// another request, not a repeat.
+		if err := change(ctx, c, t, ch.Profile, ch.Before, "jafar-undo-"+randomHex(8)); err != nil {
+			return *ch, err
+		}
 	}
-	return snap, nil
+	done := *ch
+	return done, a.store(a.without(id))
 }

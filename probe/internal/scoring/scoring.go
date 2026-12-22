@@ -227,7 +227,7 @@ func Evaluate(in Input, asn *AsnInfo, w Weights, ctx Context) Output {
 	}
 	if sameASN {
 		reasons = append(reasons, "exact ASN match")
-	} else if !isCDN {
+	} else if asn != nil && !isCDN { // unknown network: the caller adds this part
 		reasons = append(reasons, "direct origin")
 	}
 	if !in.HttpRedirectCrossDomain {

@@ -318,7 +318,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
     realityAvgMs: 76.4,
     realityThroughputKbps: 18420,
     attempts: [
@@ -362,7 +362,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
     realityAvgMs: 95.1,
     realityThroughputKbps: 14180,
     attempts: [
@@ -408,7 +408,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
     realityAvgMs: 84.0,
     realityThroughputKbps: 16890,
     attempts: [
@@ -452,7 +452,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
     realityAvgMs: 107.6,
     realityThroughputKbps: 12410,
     attempts: [
@@ -498,7 +498,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
     realityAvgMs: 92.8,
     realityThroughputKbps: 15240,
     attempts: [
@@ -542,7 +542,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 0.875,
+    realitySuccessRate: 87.5,
     realityAvgMs: 118.4,
     realityThroughputKbps: 9840,
     attempts: [
@@ -588,7 +588,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 0.875,
+    realitySuccessRate: 87.5,
     realityAvgMs: 101.2,
     realityThroughputKbps: 11200,
     attempts: [
@@ -632,7 +632,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 0.875,
+    realitySuccessRate: 87.5,
     realityAvgMs: 124.0,
     realityThroughputKbps: 8920,
     attempts: [
@@ -678,7 +678,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 0.875,
+    realitySuccessRate: 87.5,
     realityAvgMs: 123.5,
     realityThroughputKbps: 10540,
     attempts: [
@@ -724,7 +724,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "throttled",
-    realitySuccessRate: 0.625,
+    realitySuccessRate: 62.5,
     realityAvgMs: 186.2,
     realityThroughputKbps: 1840,
     attempts: [
@@ -768,7 +768,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "throttled",
-    realitySuccessRate: 0.5,
+    realitySuccessRate: 50,
     realityAvgMs: 214.0,
     realityThroughputKbps: 920,
     attempts: [
@@ -814,7 +814,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "ok",
-    realitySuccessRate: 0.75,
+    realitySuccessRate: 75,
     realityAvgMs: 88.2,
     realityThroughputKbps: 7450,
     attempts: [
@@ -860,7 +860,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 301,
     httpRedirectCrossDomain: true,
     dpiStatus: "ok",
-    realitySuccessRate: 0.625,
+    realitySuccessRate: 62.5,
     realityAvgMs: 164.0,
     realityThroughputKbps: 6120,
     attempts: [
@@ -907,7 +907,7 @@ export const PREVIEW_RESULTS: ScanResult[] = [
     httpStatus: 200,
     httpRedirectCrossDomain: false,
     dpiStatus: "rst",
-    realitySuccessRate: 0.25,
+    realitySuccessRate: 25,
     realityAvgMs: 91.0,
     realityThroughputKbps: 0,
     attempts: [
@@ -1001,7 +1001,7 @@ export const PREVIEW_STABILITY: DomainStabilityPoint[] = [
     score: 94.1,
     eligible: true,
     tcpAvgMs: 76.2,
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
   },
   {
     scanId: "scan-demo-0b",
@@ -1009,7 +1009,7 @@ export const PREVIEW_STABILITY: DomainStabilityPoint[] = [
     score: 95.3,
     eligible: true,
     tcpAvgMs: 75.0,
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
   },
   {
     scanId: "scan-demo-1",
@@ -1017,7 +1017,7 @@ export const PREVIEW_STABILITY: DomainStabilityPoint[] = [
     score: 96.4,
     eligible: true,
     tcpAvgMs: 74.1,
-    realitySuccessRate: 1.0,
+    realitySuccessRate: 100,
   },
 ];
 

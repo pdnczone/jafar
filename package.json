@@ -1,13 +1,12 @@
 {
   "name": "jafar",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "build:web": "VITE_RUNTIME_MODE=web tsc && VITE_RUNTIME_MODE=web vite build --outDir dist-web",
-    "test:parity": "node scripts/test-hashem-parity.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

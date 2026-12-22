@@ -1,5 +1,6 @@
 import React from "react";
-import * as api from "@/lib/api";
+import { isTauriRuntime } from "@/lib/api";
+import { disconnect } from "@/lib/hashem";
 
 interface ErrorBoundaryState {
   error: Error | null;
@@ -32,7 +33,7 @@ export class ErrorBoundary extends React.Component<
 
   private handleDisconnectAndReload = async () => {
     try {
-      await api.hashemDisconnect();
+      await disconnect();
     } catch {
       // ignore disconnect errors during recovery
     }
@@ -59,7 +60,7 @@ export class ErrorBoundary extends React.Component<
             {this.state.error.message || String(this.state.error)}
           </pre>
           <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-            {api.isTauriRuntime() && (
+            {isTauriRuntime() && (
               <button
                 type="button"
                 onClick={this.handleDisconnectAndReload}

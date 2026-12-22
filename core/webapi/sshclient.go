@@ -361,7 +361,13 @@ func runRemoteProbeStream(ctx context.Context, c *ssh.Client, bin, sub, job stri
 		b, _ := json.Marshal(map[string]string{"type": "error", "message": t})
 		onLine(string(b))
 	}
-	_ = sess.Wait()
+	if err := sess.Wait(); err != nil && ctx.Err() == nil {
+		var exitErr *ssh.ExitError
+		if errors.As(err, &exitErr) {
+			return fmt.Errorf("The probe on the server stopped with code %d", exitErr.ExitStatus())
+		}
+		return fmt.Errorf("The connection to the server was lost during the scan: %w", err)
+	}
 	return nil
 }
 
@@ -402,6 +408,14 @@ func startForeignResponder(ctx context.Context, sv Server, creds sshCreds, probe
 		c.Close()
 		return nil, fmt.Errorf("Failed to open foreign responder channel: %w", err)
 	}
+	// The responder exits when its stdin closes (that is how it notices a lost
+	// SSH session), and without a pipe the ssh package closes it at once.
+	stdin, err := sess.StdinPipe()
+	if err != nil {
+		sess.Close()
+		c.Close()
+		return nil, fmt.Errorf("Failed to open foreign responder channel: %w", err)
+	}
 	stdout, _ := sess.StdoutPipe()
 	cmd := fmt.Sprintf("%s responder --port %d", shellQuote(bin), sv.RealityPort)
 	if err := sess.Start(cmd); err != nil {
@@ -435,6 +449,7 @@ func startForeignResponder(ctx context.Context, sv Server, creds sshCreds, probe
 		}
 	}()
 	stopFn := func() {
+		_ = stdin.Close()
 		_ = sess.Signal(ssh.SIGTERM)
 		_ = sess.Close()
 		// Without a pty the remote process can outlive the channel; end it explicitly.

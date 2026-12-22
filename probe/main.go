@@ -137,11 +137,14 @@ func runScan(ctx context.Context) error {
 				if ctx.Err() != nil {
 					return
 				}
+				mu.Lock()
+				done := completed
+				mu.Unlock()
 				emit(types.ProbeEvent{
 					Type:      "progress",
 					Domain:    domain,
 					Stage:     "probing",
-					Completed: completed,
+					Completed: done,
 					Total:     total,
 				})
 				res := probeDomain(ctx, domain, job, timeout)
@@ -160,11 +163,15 @@ func runScan(ctx context.Context) error {
 		}()
 	}
 
+feed:
 	for _, d := range job.Domains {
-		if ctx.Err() != nil {
-			break
+		// The workers stop on cancel, so a plain send could block forever and
+		// leave the probe running on the server.
+		select {
+		case <-ctx.Done():
+			break feed
+		case ch <- d:
 		}
-		ch <- d
 	}
 	close(ch)
 	wg.Wait()

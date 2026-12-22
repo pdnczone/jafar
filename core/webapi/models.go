@@ -92,6 +92,7 @@ type ScanRun struct {
 	Status           string  `json:"status"`
 	TotalTargets     int64   `json:"totalTargets"`
 	CompletedTargets int64   `json:"completedTargets"`
+	PassedTargets    *int64  `json:"passedTargets,omitempty"` // filled by ListScans
 	ConfigJSON       string  `json:"configJson"`
 	ErrorMessage     *string `json:"errorMessage"`
 	StartedAt        string  `json:"startedAt"`
@@ -190,6 +191,9 @@ type ScanStartInput struct {
 	TimeoutSec      *int     `json:"timeoutSec"`
 	RealityAttempts *int     `json:"realityAttempts"`
 	IncludeLocal    bool     `json:"includeLocal"`
+	// Which servers to use: absent = the first one of that role, "" = none.
+	IranServerID    *string `json:"iranServerId"`
+	ForeignServerID *string `json:"foreignServerId"`
 }
 
 type UiScanEvent struct {

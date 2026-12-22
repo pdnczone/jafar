@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -37,7 +37,6 @@ pub fn spawn_scheduler(
             let interval = Duration::from_secs(settings.schedule_interval_hours as u64 * 3600);
             if last_run.elapsed() >= interval {
                 last_run = Instant::now();
-                cancel_flag.store(false, Ordering::SeqCst);
                 let _ = scanner::run_full_scan(
                     app.clone(),
                     db.clone(),
@@ -51,6 +50,8 @@ pub fn spawn_scheduler(
                         timeout_sec: Some(settings.timeout_sec),
                         reality_attempts: Some(settings.reality_attempts),
                         include_local: settings.include_local_mode,
+                        iran_server_id: None,
+                        foreign_server_id: None,
                     },
                 )
                 .await;

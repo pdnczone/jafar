@@ -2,22 +2,13 @@ package nxclassify
 
 import "testing"
 
-func TestClassifyAndPairs_IranRelayDeOriginReverse(t *testing.T) {
+func TestClassify_IranRelayDeOrigin(t *testing.T) {
 	nodes := []Node{
-		{ID: "n-ir", Name: "Tehran-Shatel-01", Country: "IR", HasRealityInbound: true},
-		{ID: "n-de", Name: "Hetzner-FSN1-02", Country: "DE", HasRealityInbound: false},
+		{ID: "n-ir", Name: "Tehran-Shatel-01", Country: "IR"},
+		{ID: "n-de", Name: "Hetzner-FSN1-02", Country: "DE"},
 	}
 	tunnels := []Tunnel{
-		{
-			ID:               "tun-1",
-			Name:             "tunnel-eu",
-			Mode:             TunnelModeReverse,
-			RelayNodeID:      "n-ir",
-			OriginNodeIDs:    []string{"n-de"},
-			ProfileID:        "prof-1",
-			ProfileIsReality: true,
-			CurrentSNI:       "swcdn.apple.com",
-		},
+		{RelayNodeID: "n-ir", OriginNodeIDs: []string{"n-de"}},
 	}
 
 	cls := ClassifyNodes(nodes, tunnels, nil)
@@ -27,19 +18,6 @@ func TestClassifyAndPairs_IranRelayDeOriginReverse(t *testing.T) {
 	if cls["n-de"].Side != SideAbroad || cls["n-de"].Confidence != ConfidenceHigh {
 		t.Fatalf("expected n-de to be high-confidence Abroad, got %+v", cls["n-de"])
 	}
-
-	pairs := BuildTestPairs(nodes, tunnels, cls)
-	if len(pairs) != 1 {
-		t.Fatalf("expected 1 pair, got %d", len(pairs))
-	}
-	p := pairs[0]
-	// Reverse tunnel: Origin (DE) dials Relay (IR), probe on DE, responder on IR, apply to tunnel profile
-	if p.ProbeNodeID != "n-de" || p.ResponderNodeID != "n-ir" {
-		t.Fatalf("reverse tunnel wrong agent placement: %+v", p)
-	}
-	if p.DialDirection != "abroad_to_iran" || p.ApplyTarget != ApplyTargetTunnelProfile || p.RequiredScope != "tunnels:write" {
-		t.Fatalf("reverse tunnel wrong direction/target: %+v", p)
-	}
 }
 
 func TestClassify_TurkeyRelayConflict(t *testing.T) {
@@ -48,7 +26,7 @@ func TestClassify_TurkeyRelayConflict(t *testing.T) {
 		{ID: "n-de", Name: "Frankfurt-Origin", Country: "DE"},
 	}
 	tunnels := []Tunnel{
-		{ID: "tun-tr", Name: "tunnel-tr", Mode: TunnelModeDirect, RelayNodeID: "n-tr", OriginNodeIDs: []string{"n-de"}},
+		{RelayNodeID: "n-tr", OriginNodeIDs: []string{"n-de"}},
 	}
 
 	cls := ClassifyNodes(nodes, tunnels, nil)
@@ -61,34 +39,13 @@ func TestClassify_TurkeyRelayConflict(t *testing.T) {
 	}
 }
 
-func TestClassifyAndPairs_DirectWithoutTunnels(t *testing.T) {
-	nodes := []Node{
-		{ID: "n-ir", Name: "Iran-Probe", Country: "IR"},
-		{ID: "n-nl", Name: "Vultr-AMS-03", Country: "", HasRealityInbound: true},
-	}
-
-	cls := ClassifyNodes(nodes, nil, nil)
-	if cls["n-nl"].Side != SideAbroad || cls["n-nl"].Confidence != ConfidenceMedium {
-		t.Fatalf("expected non-tunnel REALITY inbound node to be Abroad medium, got %+v", cls["n-nl"])
-	}
-
-	pairs := BuildTestPairs(nodes, nil, cls)
-	if len(pairs) != 1 {
-		t.Fatalf("expected 1 direct pair, got %d", len(pairs))
-	}
-	p := pairs[0]
-	if p.ProbeNodeID != "n-ir" || p.ResponderNodeID != "n-nl" || p.ApplyTarget != ApplyTargetInbound || p.RequiredScope != "pool:write" {
-		t.Fatalf("direct pair mismatch: %+v", p)
-	}
-}
-
 func TestClassify_ConflictingSignalsOriginInIran(t *testing.T) {
 	nodes := []Node{
 		{ID: "n-weird", Name: "Tehran-02", Country: "IR"},
 		{ID: "n-relay", Name: "Tehran-01", Country: "IR"},
 	}
 	tunnels := []Tunnel{
-		{ID: "tun-x", Name: "tunnel-x", Mode: TunnelModeReverse, RelayNodeID: "n-relay", OriginNodeIDs: []string{"n-weird"}},
+		{RelayNodeID: "n-relay", OriginNodeIDs: []string{"n-weird"}},
 	}
 
 	cls := ClassifyNodes(nodes, tunnels, nil)
@@ -102,7 +59,7 @@ func TestClassify_UserPinnedOverride(t *testing.T) {
 		{ID: "n-tr", Name: "Istanbul-Relay", Country: "TR"},
 	}
 	tunnels := []Tunnel{
-		{ID: "tun-tr", Name: "tunnel-tr", Mode: TunnelModeReverse, RelayNodeID: "n-tr"},
+		{RelayNodeID: "n-tr"},
 	}
 	pinned := map[string]Side{"n-tr": SideIran}
 

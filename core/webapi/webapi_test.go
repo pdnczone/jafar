@@ -49,10 +49,11 @@ func TestWebClientRouteParity(t *testing.T) {
 	re := regexp.MustCompile("req<[^>]*>\\(\\s*[\"`]([^\"`]+)[\"`](?:,\\s*\\{\\s*method:\\s*\"([A-Z]+)\")?")
 	sse := regexp.MustCompile("subscribeSse<[^>]*>\\(\\s*\"([^\"]+)\"")
 	webFetch := regexp.MustCompile(`fetch\("api/v1(/[^"]+)",\s*\{\s*method:\s*"([A-Z]+)"`)
+	both := string(src) + string(api)
 	type call struct{ method, path string }
 	var calls []call
 	norm := regexp.MustCompile(`\$\{[^}]+\}`)
-	for _, m := range re.FindAllStringSubmatch(string(src), -1) {
+	for _, m := range re.FindAllStringSubmatch(both, -1) {
 		if m[1] == "${BASE}${path}" || strings.Contains(m[1], "BASE") {
 			continue
 		}
@@ -277,7 +278,8 @@ func TestLocallyBlockedAndHistory(t *testing.T) {
 	_ = a.Store.InsertResult(ScanResult{ID: newID(), ScanID: run.ID, Domain: "blocked.example", Vantage: "iran_vps", DpiStatus: strp("rst"), CreatedAt: "2026-01-01T00:00:00Z"})
 	_ = a.Store.InsertResult(ScanResult{ID: newID(), ScanID: run.ID, Domain: "ok.example", Vantage: "iran_vps", Eligible: true, Score: 80, CreatedAt: "2026-01-01T00:00:00Z"})
 	_ = a.Store.InsertResult(ScanResult{ID: newID(), ScanID: run.ID, Domain: "recovered.example", Vantage: "iran_vps", RealitySuccessRate: &zero, CreatedAt: "2026-01-01T00:00:00Z"})
-	_ = a.Store.InsertResult(ScanResult{ID: newID(), ScanID: run.ID, Domain: "recovered.example", Vantage: "iran_vps", Eligible: true, CreatedAt: "2026-01-02T00:00:00Z"})
+	later, _ := a.Store.CreateScan(nil, nil, true, 1, "{}")
+	_ = a.Store.InsertResult(ScanResult{ID: newID(), ScanID: later.ID, Domain: "recovered.example", Vantage: "iran_vps", Eligible: true, CreatedAt: "2026-01-02T00:00:00Z"})
 	b := a.Store.LocallyBlocked()
 	if !b["blocked.example"] || b["ok.example"] || b["recovered.example"] {
 		t.Fatalf("locally blocked wrong: %v", b)

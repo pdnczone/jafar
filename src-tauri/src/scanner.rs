@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use crate::asn::AsnDb;
 use crate::db::Database;
-use crate::models::{DiscoverStartInput, ScanResult, ScanStartInput};
+use crate::models::{DiscoverStartInput, ScanResult, ScanStartInput, ScoringWeights, Server};
 use crate::parser::{parse_probe_line, DiscoverProbeResult, SniProbeResult};
 use crate::ssh;
 
@@ -75,6 +75,110 @@ pub fn resolve_asn_db_path(app: &AppHandle) -> Option<PathBuf> {
     None
 }
 
+/// Only one scan runs at a time: a second one would share the cancel flag and
+/// fight over the responder port. Freed when dropped, also after a panic.
+struct ScanSlot;
+
+static SCAN_RUNNING: AtomicBool = AtomicBool::new(false);
+
+impl ScanSlot {
+    fn take() -> Result<Self, String> {
+        if SCAN_RUNNING.swap(true, Ordering::SeqCst) {
+            return Err("A scan is already running. Wait for it to finish or cancel it.".into());
+        }
+        Ok(ScanSlot)
+    }
+}
+
+impl Drop for ScanSlot {
+    fn drop(&mut self) {
+        SCAN_RUNNING.store(false, Ordering::SeqCst);
+    }
+}
+
+/// Picks the domains for the REALITY path test: the best 50 foreign and the
+/// best 50 Iranian ones, so neither group crowds out the other.
+fn second_pass(mut list: Vec<(String, f64, bool)>, iranian: &HashSet<String>) -> Vec<String> {
+    list.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    let (mut ir, mut foreign) = (0, 0);
+    list.into_iter()
+        .filter(|(domain, _, eligible)| {
+            let n = if iranian.contains(domain) { &mut ir } else { &mut foreign };
+            if *eligible {
+                *n += 1;
+            }
+            *eligible && *n <= 50
+        })
+        .map(|x| x.0)
+        .collect()
+}
+
+/// Finds the server a scan should use: the given one, the first of that role
+/// when none is named, or None for "" (the user deselected them all).
+fn pick_server(servers: &[Server], role: &str, id: Option<&str>) -> Result<Option<Server>, String> {
+    if id == Some("") {
+        return Ok(None);
+    }
+    let found = servers
+        .iter()
+        .find(|s| s.role == role && id.map_or(true, |id| s.id == id))
+        .cloned();
+    if found.is_none() && id.is_some() {
+        return Err("The selected server no longer exists. Pick another one.".into());
+    }
+    Ok(found)
+}
+
+/// The probe scores a domain before anyone knows which network its address
+/// belongs to (the ASN table lives here) and leaves both network parts neutral:
+/// proximity 0.4, non-CDN 1.0. The score is a weighted sum, so the real values
+/// are applied here as a correction. Keep in step with
+/// probe/internal/scoring/scoring.go and core/webapi/asnscore.go.
+fn apply_asn_score(r: &mut ScanResult, w: &ScoringWeights, foreign: Option<&Server>) {
+    let Some(asn) = r.asn else { return };
+    if !r.eligible {
+        return;
+    }
+    let sum = |w: &ScoringWeights| {
+        w.reality_success + w.latency_jitter + w.asn_proximity + w.non_cdn + w.no_redirect + w.stability
+    };
+    let defaults = ScoringWeights::default();
+    let w = if sum(w) > 0.0 { w } else { &defaults };
+
+    let same_asn = foreign.and_then(|f| f.asn) == Some(asn);
+    let same_country = match (foreign.and_then(|f| f.country.as_deref()), r.country.as_deref()) {
+        (Some(a), Some(b)) => !a.is_empty() && a.eq_ignore_ascii_case(b),
+        _ => false,
+    };
+    let proximity = if same_asn {
+        1.0
+    } else if same_country {
+        0.75
+    } else {
+        0.35
+    };
+    let (non_cdn, note) = if same_asn {
+        (1.0, "exact ASN match")
+    } else if r.is_cdn {
+        (0.2, "CDN")
+    } else {
+        (1.0, "direct origin")
+    };
+    let score = r.score
+        + 100.0 * ((proximity - 0.4) * w.asn_proximity + (non_cdn - 1.0) * w.non_cdn) / sum(w);
+    r.score = (score.clamp(0.0, 100.0) * 10.0).round() / 10.0;
+
+    const CLEAN: &str = "clean TLS 1.3+h2";
+    let reason = r.recommendation_reason.take().unwrap_or_default();
+    r.recommendation_reason = Some(if reason.is_empty() {
+        note.to_string()
+    } else if let Some(head) = reason.strip_suffix(CLEAN) {
+        format!("{}{} · {}", head, note, CLEAN)
+    } else {
+        format!("{} · {}", reason, note)
+    });
+}
+
 fn process_probe_result(
     scan_id: &str,
     probe: SniProbeResult,
@@ -82,6 +186,8 @@ fn process_probe_result(
     sni_map: &HashMap<String, String>,
     db: &Arc<Mutex<Database>>,
     asn_db: &Arc<AsnDb>,
+    weights: &ScoringWeights,
+    foreign: Option<&Server>,
 ) -> ScanResult {
     let primary_ip = probe.resolved_ips.first().cloned();
     let asn_info = primary_ip
@@ -90,7 +196,7 @@ fn process_probe_result(
 
     // Scoring is computed in the shared Go core (probe/internal/scoring);
     // Tauri enriches with offline ASN metadata and persists/displays the scored result.
-    let result = ScanResult {
+    let mut result = ScanResult {
         id: Uuid::new_v4().to_string(),
         scan_id: scan_id.to_string(),
         sni_id: sni_map.get(&probe.domain).cloned(),
@@ -124,11 +230,54 @@ fn process_probe_result(
         reality_throughput_kbps: probe.reality_throughput_kbps,
         created_at: Utc::now().to_rfc3339(),
     };
+    apply_asn_score(&mut result, weights, foreign);
 
     if let Ok(g) = db.lock() {
         let _ = g.insert_scan_result(&result, raw_line);
     }
     result
+}
+
+/// Runs the bundled probe on this computer and hands over its output lines.
+/// Returns Ok after a cancel, which also stops the probe.
+async fn run_local_probe(
+    bin: &std::path::Path,
+    job: &str,
+    cancel: &AtomicBool,
+    mut on_line: impl FnMut(&str),
+) -> Result<(), String> {
+    let mut child = Command::new(bin)
+        .arg("scan")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .kill_on_drop(true)
+        .spawn()
+        .map_err(|e| format!("Failed to start the local probe: {}", e))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(job.as_bytes()).await;
+        let _ = stdin.shutdown().await;
+    }
+    let stdout = child.stdout.take().ok_or("The local probe has no output")?;
+    let mut lines = BufReader::new(stdout).lines();
+    loop {
+        tokio::select! {
+            line = lines.next_line() => match line {
+                Ok(Some(line)) => on_line(&line),
+                _ => break,
+            },
+            _ = tokio::time::sleep(std::time::Duration::from_millis(250)) => {}
+        }
+        if cancel.load(Ordering::SeqCst) {
+            let _ = child.kill().await;
+            return Ok(());
+        }
+    }
+    let status = child.wait().await.map_err(|e| e.to_string())?;
+    if !status.success() {
+        return Err(format!("The local probe stopped unexpectedly ({})", status));
+    }
+    Ok(())
 }
 
 pub async fn run_full_scan(
@@ -138,19 +287,28 @@ pub async fn run_full_scan(
     cancel_flag: Arc<AtomicBool>,
     input: ScanStartInput,
 ) -> Result<String, String> {
+    let slot = ScanSlot::take()?;
+    cancel_flag.store(false, Ordering::SeqCst);
+
     let (settings, servers, snis) = {
         let g = db.lock().map_err(|_| "DB lock poisoned".to_string())?;
         (g.get_settings()?, g.list_servers()?, g.list_snis()?)
     };
 
-    let iran_server = servers.iter().find(|s| s.role == "iran").cloned();
-    let foreign_server = servers.iter().find(|s| s.role == "foreign").cloned();
+    let iran_server = pick_server(&servers, "iran", input.iran_server_id.as_deref())?;
+    let foreign_server = pick_server(&servers, "foreign", input.foreign_server_id.as_deref())?;
 
     if iran_server.is_none() && !input.include_local {
         return Err(
             "Configure an Iran VPS in Servers or enable Local PC mode to run a scan.".to_string(),
         );
     }
+
+    let iranian: HashSet<String> = snis
+        .iter()
+        .filter(|s| s.domain.ends_with(".ir") || s.tags.iter().any(|t| t == "iran"))
+        .map(|s| s.domain.clone())
+        .collect();
 
     let targets: Vec<_> = snis
         .into_iter()
@@ -211,6 +369,7 @@ pub async fn run_full_scan(
     let scan_id_ret = scan_id.clone();
 
     tauri::async_runtime::spawn(async move {
+        let _slot = slot;
         let emit_ev = |ev: UiScanEvent| {
             let _ = app.emit("scan:event", ev);
         };
@@ -218,6 +377,9 @@ pub async fn run_full_scan(
         // 1. Start optional Foreign temporary responder if configured
         let mut responder_guard = None;
         let mut active_foreign_port = foreign_server.as_ref().map(|f| f.reality_port);
+        // Without a responder there is nothing to test the REALITY path
+        // against: every domain would fail and be remembered as blocked.
+        let mut test_path = foreign_server.is_some();
 
         if let Some(ref f_srv) = foreign_server {
             if f_srv.reality_mode == "temp_responder" {
@@ -243,6 +405,7 @@ pub async fn run_full_scan(
                         responder_guard = Some(handle);
                     }
                     Err(e) => {
+                        test_path = false;
                         emit_ev(UiScanEvent {
                             scan_id: scan_id.clone(),
                             event_type: "error".into(),
@@ -251,7 +414,10 @@ pub async fn run_full_scan(
                             stage: Some("responder".into()),
                             completed: None,
                             total: Some(total_targets),
-                            message: Some(format!("Foreign responder error: {}", e)),
+                            message: Some(format!(
+                                "REALITY path test skipped. The test responder did not start on {}: {}",
+                                f_srv.host, e
+                            )),
                             result: None,
                         });
                     }
@@ -291,7 +457,7 @@ pub async fn run_full_scan(
                                         }
                                     }
                                 }
-                                let use_two_pass = domains.len() > 60 && foreign_server.is_some();
+                                let use_two_pass = domains.len() > 60 && test_path;
                                 if foreign_server.is_none() {
                                     emit_ev(UiScanEvent {
                                         scan_id: scan_id.clone(),
@@ -332,7 +498,7 @@ pub async fn run_full_scan(
                                     "timeoutSec": timeout_sec,
                                     "tcpAttempts": if use_two_pass { 1 } else { 3 },
                                     "dohUrl": settings.doh_url,
-                                    "foreignHost": if use_two_pass {
+                                    "foreignHost": if use_two_pass || !test_path {
                                         String::new()
                                     } else {
                                         foreign_server.as_ref().map(|f| f.host.clone()).unwrap_or_default()
@@ -348,11 +514,12 @@ pub async fn run_full_scan(
                                 });
                                 let job_str = job.to_string();
 
-                                let stream_res = ssh::run_remote_probe_stream(
+                                let mut stream_res = ssh::run_remote_probe_stream(
                                     &session,
                                     &remote_bin,
                                     "scan",
                                     &job_str,
+                                    &cancel_flag,
                                     |line| {
                                         if cancel_flag.load(Ordering::SeqCst) {
                                             return;
@@ -372,9 +539,6 @@ pub async fn run_full_scan(
                                                 }),
                                                 "result" => {
                                                     if let Some(p) = ev.result {
-                                                        if let Ok(mut list) = pass1_results_cb.lock() {
-                                                            list.push((p.domain.clone(), p.score, p.eligible));
-                                                        }
                                                         let saved = process_probe_result(
                                                             &scan_id,
                                                             p,
@@ -382,7 +546,12 @@ pub async fn run_full_scan(
                                                             &sni_map,
                                                             &db,
                                                             &asn_db,
+                                                            &settings.weights,
+                                                            foreign_server.as_ref(),
                                                         );
+                                                        if let Ok(mut list) = pass1_results_cb.lock() {
+                                                            list.push((saved.domain.clone(), saved.score, saved.eligible));
+                                                        }
                                                         if let (Ok(g), Some(c)) =
                                                             (db.lock(), ev.completed)
                                                         {
@@ -421,15 +590,11 @@ pub async fn run_full_scan(
                                 )
                                 .await;
 
-                                // Pass 2: full REALITY path test on top 50 eligible domains
+                                // Pass 2: full REALITY path test on the best eligible domains
                                 if stream_res.is_ok() && use_two_pass && !cancel_flag.load(Ordering::SeqCst) {
                                     let top_domains: Vec<String> = {
-                                        let mut list = pass1_results.lock().map(|g| g.clone()).unwrap_or_default();
-                                        list.sort_by(|a, b| {
-                                            b.2.cmp(&a.2)
-                                                .then_with(|| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal))
-                                        });
-                                        list.into_iter().filter(|x| x.2).take(50).map(|x| x.0).collect()
+                                        let list = pass1_results.lock().map(|g| g.clone()).unwrap_or_default();
+                                        second_pass(list, &iranian)
                                     };
                                     if !top_domains.is_empty() {
                                         emit_ev(UiScanEvent {
@@ -463,11 +628,12 @@ pub async fn run_full_scan(
                                             "weights": settings.weights,
                                             "historicalStability": hist_map
                                         });
-                                        let _ = ssh::run_remote_probe_stream(
+                                        stream_res = ssh::run_remote_probe_stream(
                                             &session,
                                             &remote_bin,
                                             "scan",
                                             &job2.to_string(),
+                                            &cancel_flag,
                                             |line| {
                                                 if cancel_flag.load(Ordering::SeqCst) {
                                                     return;
@@ -482,6 +648,8 @@ pub async fn run_full_scan(
                                                                 &sni_map,
                                                                 &db,
                                                                 &asn_db,
+                                                                &settings.weights,
+                                                                foreign_server.as_ref(),
                                                             );
                                                             emit_ev(UiScanEvent {
                                                                 scan_id: scan_id.clone(),
@@ -530,6 +698,9 @@ pub async fn run_full_scan(
             };
             let local_bin = probes_dir.join(local_bin_name);
             if let Err(arch_err) = verify_local_probe_arch(&local_bin) {
+                if iran_server.is_none() {
+                    scan_failed = Some(arch_err.clone());
+                }
                 emit_ev(UiScanEvent {
                     scan_id: scan_id.clone(),
                     event_type: "error".into(),
@@ -541,7 +712,7 @@ pub async fn run_full_scan(
                     message: Some(arch_err),
                     result: None,
                 });
-            } else if local_bin.exists() {
+            } else {
                 emit_ev(UiScanEvent {
                     scan_id: scan_id.clone(),
                     event_type: "status".into(),
@@ -561,7 +732,7 @@ pub async fn run_full_scan(
                     "timeoutSec": timeout_sec,
                     "tcpAttempts": 3,
                     "dohUrl": settings.doh_url,
-                    "foreignHost": foreign_server.as_ref().map(|f| f.host.clone()).unwrap_or_default(),
+                    "foreignHost": foreign_server.as_ref().filter(|_| test_path).map(|f| f.host.clone()).unwrap_or_default(),
                     "foreignPort": active_foreign_port.unwrap_or(443),
                     "foreignAsn": foreign_server.as_ref().and_then(|f| f.asn),
                     "foreignCountry": foreign_server.as_ref().and_then(|f| f.country.clone()).unwrap_or_default(),
@@ -571,52 +742,52 @@ pub async fn run_full_scan(
                     "weights": settings.weights
                 });
 
-                if let Ok(mut child) = Command::new(&local_bin)
-                    .arg("scan")
-                    .stdin(std::process::Stdio::piped())
-                    .stdout(std::process::Stdio::piped())
-                    .stderr(std::process::Stdio::null())
-                    .spawn()
-                {
-                    if let Some(mut stdin) = child.stdin.take() {
-                        let _ = stdin.write_all(job.to_string().as_bytes()).await;
-                        let _ = stdin.shutdown().await;
-                    }
-                    if let Some(stdout) = child.stdout.take() {
-                        let mut lines = BufReader::new(stdout).lines();
-                        while let Ok(Some(line)) = lines.next_line().await {
-                            if cancel_flag.load(Ordering::SeqCst) {
-                                let _ = child.kill().await;
-                                break;
-                            }
-                            if let Ok(ev) = parse_probe_line(&line) {
-                                if ev.event_type == "result" {
-                                    if let Some(p) = ev.result {
-                                        let saved = process_probe_result(
-                                            &scan_id,
-                                            p,
-                                            &line,
-                                            &sni_map,
-                                            &db,
-                                            &asn_db,
-                                        );
-                                        emit_ev(UiScanEvent {
-                                            scan_id: scan_id.clone(),
-                                            event_type: "result".into(),
-                                            vantage: Some("local".into()),
-                                            domain: Some(saved.domain.clone()),
-                                            stage: None,
-                                            completed: ev.completed,
-                                            total: ev.total,
-                                            message: None,
-                                            result: Some(saved),
-                                        });
-                                    }
-                                }
-                            }
+                let local_res = run_local_probe(&local_bin, &job.to_string(), &cancel_flag, |line| {
+                    let Ok(ev) = parse_probe_line(line) else { return };
+                    let Some(p) = ev.result.filter(|_| ev.event_type == "result") else { return };
+                    let saved = process_probe_result(
+                        &scan_id,
+                        p,
+                        line,
+                        &sni_map,
+                        &db,
+                        &asn_db,
+                        &settings.weights,
+                        foreign_server.as_ref(),
+                    );
+                    if iran_server.is_none() {
+                        if let (Ok(g), Some(c)) = (db.lock(), ev.completed) {
+                            let _ = g.update_scan_progress(&scan_id, c);
                         }
                     }
-                    let _ = child.wait().await;
+                    emit_ev(UiScanEvent {
+                        scan_id: scan_id.clone(),
+                        event_type: "result".into(),
+                        vantage: Some("local".into()),
+                        domain: Some(saved.domain.clone()),
+                        stage: None,
+                        completed: ev.completed,
+                        total: ev.total,
+                        message: None,
+                        result: Some(saved),
+                    });
+                })
+                .await;
+                if let Err(e) = local_res {
+                    if iran_server.is_none() {
+                        scan_failed = Some(e.clone());
+                    }
+                    emit_ev(UiScanEvent {
+                        scan_id: scan_id.clone(),
+                        event_type: "error".into(),
+                        vantage: Some("local".into()),
+                        domain: None,
+                        stage: Some("local_probe".into()),
+                        completed: None,
+                        total: Some(total_targets),
+                        message: Some(e),
+                        result: None,
+                    });
                 }
             }
         }
@@ -697,6 +868,7 @@ pub async fn run_foreign_discover(
                             &remote_bin,
                             "discover",
                             &job.to_string(),
+                            &AtomicBool::new(false),
                             |line| {
                                 if let Ok(ev) = parse_probe_line(&line) {
                                     match ev.event_type.as_str() {
@@ -842,4 +1014,112 @@ fn detect_binary_os_arch(b: &[u8]) -> Result<(&'static str, &'static str), Strin
         }
     }
     Err("Unrecognized executable format for sni-probe-local.".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn server(id: &str, role: &str) -> Server {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "name": id, "role": role, "host": "h", "port": 22, "username": "root",
+            "authType": "key", "keyPath": null, "hasSecret": false, "hostKeyFingerprint": null,
+            "hostKeyAlgorithm": null, "realityMode": "temp_responder", "realityPort": 443,
+            "asn": 24940, "org": null, "country": "DE", "lastConnectedAt": null,
+            "createdAt": "", "updatedAt": ""
+        }))
+        .expect("server")
+    }
+
+    fn row(asn: u32, country: &str, is_cdn: bool) -> ScanResult {
+        serde_json::from_value(serde_json::json!({
+            "id": "", "scanId": "", "domain": "x.example", "vantage": "iran_vps", "eligible": true,
+            "score": 80.0, "recommendationReason": "40ms RTT · clean TLS 1.3+h2", "resolvedIps": [],
+            "asn": asn, "country": country, "isCdn": is_cdn, "certValid": true, "certSanMatch": true,
+            "ocspStapling": false, "httpRedirectCrossDomain": false, "createdAt": ""
+        }))
+        .expect("row")
+    }
+
+    // Same cases as TestSecondPass in core/webapi.
+    #[test]
+    fn second_pass_keeps_room_for_both_groups() {
+        let mut list = vec![("bad.ir".to_string(), 100.0, false)];
+        for i in 0..70 {
+            list.push((format!("f{i}.example"), 90.0 - i as f64 / 10.0, true));
+            list.push((format!("i{i}.ir"), 40.0 - i as f64 / 10.0, true));
+        }
+        let iranian = list.iter().filter(|x| x.0.ends_with(".ir")).map(|x| x.0.clone()).collect();
+        let got = second_pass(list, &iranian);
+        assert_eq!(got.len(), 100);
+        assert_eq!(got.iter().filter(|d| iranian.contains(*d)).count(), 50);
+        assert_eq!((got[0].as_str(), got[50].as_str()), ("f0.example", "i0.ir"));
+        assert!(!got.contains(&"bad.ir".to_string()));
+    }
+
+    // Same cases and numbers as TestAsnScore in core/webapi.
+    #[test]
+    fn asn_score() {
+        let de = server("f1", "foreign");
+        let w = ScoringWeights::default();
+        for (mut r, sv, score, reason) in [
+            (row(24940, "DE", false), Some(&de), 89.0, "40ms RTT · exact ASN match · clean TLS 1.3+h2"),
+            (row(1, "DE", false), Some(&de), 85.3, "40ms RTT · direct origin · clean TLS 1.3+h2"),
+            (row(13335, "US", true), Some(&de), 69.7, "40ms RTT · CDN · clean TLS 1.3+h2"),
+            (row(1, "DE", false), None, 79.3, "40ms RTT · direct origin · clean TLS 1.3+h2"),
+        ] {
+            apply_asn_score(&mut r, &w, sv);
+            assert_eq!((r.score, r.recommendation_reason.as_deref()), (score, Some(reason)));
+        }
+        let mut bad = row(24940, "DE", false);
+        bad.eligible = false;
+        bad.score = 0.0;
+        apply_asn_score(&mut bad, &w, Some(&de));
+        assert_eq!(bad.score, 0.0);
+    }
+
+    #[test]
+    fn picks_the_selected_server() {
+        let list = [server("i1", "iran"), server("i2", "iran"), server("f1", "foreign")];
+        let id = |want| pick_server(&list, "iran", want).map(|s| s.map(|s| s.id));
+        assert_eq!(id(None), Ok(Some("i1".into())));
+        assert_eq!(id(Some("i2")), Ok(Some("i2".into())));
+        assert_eq!(id(Some("")), Ok(None));
+        assert!(id(Some("f1")).is_err() && id(Some("gone")).is_err());
+    }
+
+    #[test]
+    fn one_scan_at_a_time() {
+        let first = ScanSlot::take().expect("free");
+        assert!(ScanSlot::take().is_err());
+        drop(first);
+        assert!(ScanSlot::take().is_ok());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn local_probe_cancel_and_exit_code() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("jafar-probe-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let script = |name: &str, body: &str| {
+            let p = dir.join(name);
+            std::fs::write(&p, format!("#!/bin/sh\n{}\n", body)).unwrap();
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            p
+        };
+        let (silent, broken, good) = (script("a", "exec sleep 20"), script("b", "exit 3"), script("c", "echo hi"));
+        let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
+        rt.block_on(async {
+            let started = std::time::Instant::now();
+            assert!(run_local_probe(&silent, "{}", &AtomicBool::new(true), |_| {}).await.is_ok());
+            assert!(started.elapsed().as_secs() < 5, "cancel must not wait for output");
+            let off = AtomicBool::new(false);
+            assert!(run_local_probe(&broken, "{}", &off, |_| {}).await.is_err());
+            let mut got = Vec::new();
+            assert!(run_local_probe(&good, "{}", &off, |l| got.push(l.to_string())).await.is_ok());
+            assert_eq!(got, ["hi"]);
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

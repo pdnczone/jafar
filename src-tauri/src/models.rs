@@ -81,6 +81,9 @@ pub struct ScanRun {
     pub status: String,
     pub total_targets: i64,
     pub completed_targets: i64,
+    /// Domains that passed, seen from the Iran server (else from this PC).
+    #[serde(default)]
+    pub passed_targets: i64,
     pub config_json: String,
     pub error_message: Option<String>,
     pub started_at: String,
@@ -197,6 +200,11 @@ pub struct ScanStartInput {
     pub timeout_sec: Option<u32>,
     pub reality_attempts: Option<u32>,
     pub include_local: bool,
+    /// Which servers to use: None = the first one of that role, "" = none.
+    #[serde(default)]
+    pub iran_server_id: Option<String>,
+    #[serde(default)]
+    pub foreign_server_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

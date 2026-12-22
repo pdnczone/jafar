@@ -5,17 +5,17 @@ import { HomePage, type HomeState } from "@/pages/Home";
 import { ResultsPage } from "@/pages/Results";
 import { Library } from "@/pages/Library";
 import { HashemPage } from "@/pages/Hashem";
+import { NxPage } from "@/pages/Nx";
 import { Settings, type SettingsSection } from "@/pages/Settings";
 import type { NxTopologyLink } from "@/components/jafar/NetworkPathDiagram";
-import { HashemApplyDialog } from "@/components/jafar/HashemApplyDialog";
-import { ConnectHashemDialog } from "@/components/jafar/ConnectHashemDialog";
+import * as hashem from "@/lib/hashem";
+import { ConnectHashemDialog, HashemCertDialog } from "@/components/jafar/ConnectHashemDialog";
 import type { ToastMessage } from "@/components/jafar/Toast";
 import { getGradeInfo } from "@/lib/grades";
 import * as api from "@/lib/api";
+import { nx, type NxTopology } from "@/lib/nx";
 import type {
   AppSettings,
-  HashemConnection,
-  HashemFleet,
   ScanResult,
   ScanRun,
   Server,
@@ -46,6 +46,14 @@ const DEFAULT_SETTINGS: AppSettings = {
   },
 };
 
+function readSavedSelection(): { iranIds?: string[]; foreignIds?: string[] } | null {
+  try {
+    return JSON.parse(localStorage.getItem("jafar:selected-pairs") ?? "null");
+  } catch {
+    return null;
+  }
+}
+
 function readInitialOverrides(): {
   tab: NavTab;
   theme?: "dark" | "light";
@@ -58,8 +66,6 @@ function readInitialOverrides(): {
   discoverOpen: boolean;
   autoDemoScan: boolean;
   nxDemoMode: boolean;
-  hashemMode: "central" | "standalone" | null;
-  hashemApply: "confirm" | "blocked" | "applied" | null;
   collapsed: boolean | null;
 } {
   if (typeof window === "undefined") {
@@ -69,8 +75,6 @@ function readInitialOverrides(): {
       discoverOpen: false,
       autoDemoScan: false,
       nxDemoMode: false,
-      hashemMode: null,
-      hashemApply: null,
       collapsed: null,
     };
   }
@@ -78,7 +82,7 @@ function readInitialOverrides(): {
   const demoAllowed =
     import.meta.env.DEV && !api.isTauriRuntime() && params.get("demo") === "1";
   const rawTab = params.get("tab") as NavTab | null;
-  const validTabs: NavTab[] = ["home", "results", "library", "settings"];
+  const validTabs: NavTab[] = ["home", "results", "library", "hashem", "settings"];
   const tab = rawTab && validTabs.includes(rawTab) ? rawTab : "home";
   const rawTheme = params.get("theme");
   const theme =
@@ -97,7 +101,6 @@ function readInitialOverrides(): {
     "scoring",
     "appearance",
     "security",
-    "nx",
     "about",
   ];
   const settingsSection =
@@ -116,18 +119,6 @@ function readInitialOverrides(): {
   const discoverOpen = demoAllowed && params.get("discover") === "1";
   const autoDemoScan = demoAllowed && params.get("demo_scan") === "1";
   const nxDemoMode = demoAllowed && params.get("nx") === "1";
-  const rawHashem = demoAllowed ? params.get("hashem") : null;
-  const hashemMode =
-    rawHashem === "standalone"
-      ? "standalone"
-      : rawHashem === "1" || rawHashem === "central"
-        ? "central"
-        : null;
-  const rawApply = demoAllowed ? params.get("hashem_apply") : null;
-  const hashemApply =
-    rawApply === "confirm" || rawApply === "blocked" || rawApply === "applied"
-      ? rawApply
-      : null;
   const rawCollapsed = params.get("collapsed");
   const collapsed =
     rawCollapsed === "1" ? true : rawCollapsed === "0" ? false : null;
@@ -143,8 +134,6 @@ function readInitialOverrides(): {
     discoverOpen,
     autoDemoScan,
     nxDemoMode,
-    hashemMode,
-    hashemApply,
     collapsed,
   };
 }
@@ -186,14 +175,14 @@ export function App() {
   const [servers, setServers] = useState<Server[]>([]);
   const [selectedIranIds, setSelectedIranIds] = useState<string[]>([]);
   const [selectedForeignIds, setSelectedForeignIds] = useState<string[]>([]);
+  const knownServerIdsRef = useRef<string[] | null>(null); // null until the first load
   const [snis, setSnis] = useState<SniRecord[]>([]);
   const [scans, setScans] = useState<ScanRun[]>([]);
   const [scanResults, setScanResults] = useState<ScanResult[]>([]);
   const [asnEntriesCount, setAsnEntriesCount] = useState<number>(0);
-  const [hashemConn, setHashemConn] = useState<HashemConnection | null>(null);
-  const [hashemFleet, setHashemFleet] = useState<HashemFleet | null>(null);
-  const [hashemStatus, setHashemStatus] = useState<"disconnected" | "connected" | "revoked" | "cert_changed" | "reconnecting">("disconnected");
-  const [certChangedInfo, setCertChangedInfo] = useState<{ oldFp: string; newFp: string } | null>(null);
+  const [hashemConn, setHashemConn] = useState<hashem.HashemConnection | null>(null);
+  const [hashemFleet, setHashemFleet] = useState<hashem.HashemFleet | null>(null);
+  const [hashemError, setHashemError] = useState<string | null>(null);
   const [connectHashemOpen, setConnectHashemOpen] = useState(false);
   const [pendingScanDomains, setPendingScanDomains] = useState<string[] | null>(null);
   const [scanning, setScanning] = useState(overrides.homeState === "scanning");
@@ -201,9 +190,8 @@ export function App() {
     overrides.homeState === "scanning" ? 0.42 : 0
   );
   const [scanPulse, setScanPulse] = useState(false);
-  const [hashemApplyModal, setHashemApplyModal] = useState<"confirm" | "blocked" | "applied" | null>(
-    overrides.hashemApply
-  );
+  const [nxData, setNxData] = useState<NxTopology | null>(null); // null: not the NX addon
+  const [nxSni, setNxSni] = useState("");
   const [crashReport, setCrashReport] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -225,6 +213,11 @@ export function App() {
         .catch(() => {});
     }
   };
+  // The addon rereads NX every few minutes; opening the page shows the latest.
+  useEffect(() => {
+    void nx.detect().then(setNxData);
+  }, [page]);
+
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((text: string, onUndo?: () => void) => {
@@ -243,47 +236,29 @@ export function App() {
     import.meta.env.VITE_RUNTIME_MODE !== "web" &&
     new URLSearchParams(window.location.search).get("demo") === "1";
 
-  const refreshHashemFleet = useCallback(async () => {
-    try {
-      const conn = await api.hashemGetConnection();
-      setHashemConn(conn);
-      if (!conn) {
-        setHashemFleet(null);
-        setHashemStatus("disconnected");
-        setCertChangedInfo(null);
-        return;
-      }
-      if (conn.status === "cert_changed" && conn.newCertFingerprint) {
-        setHashemStatus("cert_changed");
-        setCertChangedInfo({ oldFp: conn.certFingerprint, newFp: conn.newCertFingerprint });
-        return;
-      }
+  const refreshHashem = useCallback(async () => {
+    let conn = await hashem.getConnection().catch(() => null);
+    if (conn?.status === "connected") {
       try {
-        const fleet = await api.hashemFetchFleet();
-        setHashemFleet(fleet);
-        setHashemStatus("connected");
-        setCertChangedInfo(null);
-      } catch (err) {
-        const raw = String(err);
-        if (raw.includes("CERT_CHANGED:")) {
-          const payload = raw.split("CERT_CHANGED:")[1] ?? "";
-          const [oldFp, newFp] = payload.split("|");
-          setHashemStatus("cert_changed");
-          setCertChangedInfo({ oldFp: oldFp || conn.certFingerprint, newFp: newFp || "" });
-          return;
-        }
-        const msg = raw.toLowerCase();
-        if (msg.includes("revoked") || msg.includes("401") || msg.includes("403") || msg.includes("unauthorized")) {
-          setHashemFleet(null);
-          setHashemStatus("revoked");
-        } else {
-          setHashemStatus("reconnecting");
-        }
+        setHashemFleet(await hashem.loadFleet());
+        setHashemError(null);
+      } catch (e) {
+        setHashemError(hashem.errorText(e));
+        // The sign-in may have ended, or the certificate changed.
+        conn = await hashem.getConnection().catch(() => conn);
       }
-    } catch {
-      // ignore in non-tauri mode
+    } else {
+      setHashemFleet(null);
     }
+    setHashemConn(conn);
   }, []);
+
+  const disconnectHashem = async () => {
+    await hashem.disconnect().catch((e) => showToast(hashem.errorText(e)));
+    setHashemFleet(null);
+    setHashemError(null);
+    await refreshHashem();
+  };
 
   const loadAll = useCallback(async () => {
     try {
@@ -313,8 +288,16 @@ export function App() {
       // Initialize or restore remembered multi-server selection
       const irIds = loadedServers.filter((s) => s.role === "iran").map((s) => s.id);
       const frIds = loadedServers.filter((s) => s.role === "foreign").map((s) => s.id);
-      setSelectedIranIds((prev) => (prev.length ? prev.filter((id) => irIds.includes(id)) : irIds));
-      setSelectedForeignIds((prev) => (prev.length ? prev.filter((id) => frIds.includes(id)) : frIds));
+      const known = knownServerIdsRef.current;
+      const saved = known ? null : readSavedSelection();
+      const keep = (prev: string[], stored: string[] | undefined, ids: string[]) => {
+        if (known) return [...prev.filter((id) => ids.includes(id)), ...ids.filter((id) => !known.includes(id))];
+        const old = (stored ?? []).filter((id) => ids.includes(id));
+        return old.length ? old : ids;
+      };
+      setSelectedIranIds((prev) => keep(prev, saved?.iranIds, irIds));
+      setSelectedForeignIds((prev) => keep(prev, saved?.foreignIds, frIds));
+      knownServerIdsRef.current = [...irIds, ...frIds];
 
       if (loadedScans[0]?.id) {
         const res = await api.getScanResults(loadedScans[0].id);
@@ -322,19 +305,20 @@ export function App() {
       } else {
         setScanResults([]);
       }
-      await refreshHashemFleet();
     } catch (err) {
       console.error("Failed to load initial state:", err);
     }
-  }, [overrides.lang, overrides.theme, refreshHashemFleet]);
+  }, [overrides.lang, overrides.theme]);
 
+  const hashemConnected = hashemConn?.status === "connected";
   useEffect(() => {
-    if (!hashemConn) return;
+    void refreshHashem();
+    if (!hashemConnected) return;
     const id = window.setInterval(() => {
-      refreshHashemFleet();
-    }, 15000);
+      if (!document.hidden) void refreshHashem();
+    }, 60_000);
     return () => window.clearInterval(id);
-  }, [hashemConn, refreshHashemFleet]);
+  }, [hashemConnected, refreshHashem]);
 
   useEffect(() => {
     loadAll();
@@ -416,65 +400,25 @@ export function App() {
     }
   };
 
-  // Merge live Hashem fleet nodes when paired and connected
-  const fleetNodes = Array.isArray(hashemFleet?.nodes) ? hashemFleet.nodes : [];
-  const fleetTunnels = Array.isArray(hashemFleet?.tunnels) ? hashemFleet.tunnels : [];
+  const effectiveServers = overrides.homeState === "not_connected" ? [] : servers;
+  const effectiveIranIds = overrides.homeState === "not_connected" ? [] : selectedIranIds;
+  const effectiveForeignIds = overrides.homeState === "not_connected" ? [] : selectedForeignIds;
 
-  const hashemServers: Server[] =
-    hashemStatus === "connected" && hashemFleet
-      ? fleetNodes.map((n) => ({
-          id: `hashem:${n.id}`,
-          name: n.name,
-          role: n.side === "iran" ? "iran" : "foreign",
-          host: n.ipv4 || n.id,
-          port: 22,
-          username: "hashem",
-          authType: "key",
-          hasSecret: false,
-          realityMode: "existing_xray",
-          realityPort: 443,
-          lastConnectedAt: n.online ? new Date().toISOString() : null,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        }))
-      : [];
-
-  const mergedServers = hashemServers.length > 0 ? hashemServers : servers;
-
-  const effectiveServers =
-    overrides.homeState === "not_connected" ? [] : mergedServers;
-  const effectiveIranIds =
-    overrides.homeState === "not_connected"
-      ? []
-      : hashemServers.length > 0
-        ? hashemServers.filter((s) => s.role === "iran").map((s) => s.id)
-        : selectedIranIds;
-  const effectiveForeignIds =
-    overrides.homeState === "not_connected"
-      ? []
-      : hashemServers.length > 0
-        ? hashemServers.filter((s) => s.role === "foreign").map((s) => s.id)
-        : selectedForeignIds;
-
-  const validHashemTunnels = fleetTunnels.filter(
-    (t) => t.iranNodeId !== "" && t.foreignNodeId !== ""
-  );
-  const liveHashemLinks: NxTopologyLink[] | undefined =
-    hashemStatus === "connected" && hashemFleet && validHashemTunnels.length > 0
-      ? validHashemTunnels.map((t) => ({
-          id: `hashem-tun-${t.id}`,
-          fromServerId:
-            t.mode === "reverse"
-              ? `hashem:${t.foreignNodeId}`
-              : `hashem:${t.iranNodeId}`,
-          toServerId:
-            t.mode === "reverse"
-              ? `hashem:${t.iranNodeId}`
-              : `hashem:${t.foreignNodeId}`,
-          kind: t.mode === "reverse" ? "tunnel_reverse" : "tunnel_direct",
-          label: `${t.name} · ${t.engine}${t.mode ? ` · ${t.mode}` : ""}`,
-        }))
-      : undefined;
+  // Hashem's tunnels between servers that Jafar has too.
+  const ownServerId = (ip: string) => servers.find((s) => s.host === ip)?.id;
+  const hashemLinks = (hashemFleet?.tunnels ?? []).flatMap((x): NxTopologyLink[] => {
+    const iran = ownServerId(x.iran.ip);
+    const foreign = ownServerId(x.foreign.ip);
+    if (!iran || !foreign) return [];
+    const reverse = x.mode === "reverse";
+    return [{
+      id: `hashem-${x.uuid}`,
+      fromServerId: reverse ? foreign : iran,
+      toServerId: reverse ? iran : foreign,
+      kind: reverse ? "tunnel_reverse" : "tunnel_direct",
+      label: `${x.name} · ${x.sni}`,
+    }];
+  });
 
   // Local-vantage rows count only when the scan had no remote vantage.
   const remoteScanResults = scanResults.filter((r) => r.vantage !== "local");
@@ -530,9 +474,8 @@ export function App() {
       usableSniCount={usableSniCount}
       libraryCount={libraryCount}
       settingsNeedsAttention={settingsNeedsAttention}
-      hashemUrl={overrides.hashemMode ? "https://hashem.local:7443/" : hashemConn?.panelUrl ?? null}
-      hashemConnected={Boolean(overrides.hashemMode) || hashemStatus === "connected" || hashemStatus === "reconnecting"}
-      hashemReconnecting={hashemStatus === "reconnecting"}
+      hashemAvailable={nxData === null}
+      nxAvailable={nxData !== null}
       initialCollapsed={overrides.collapsed}
       onQuickScan={() => setPage("home")}
       onCopyTopXray={handleCopyTopXray}
@@ -566,42 +509,6 @@ export function App() {
           </div>
         </div>
       )}
-      {hashemStatus === "revoked" && (
-        <div className="flex items-center justify-between gap-3 border-b border-border bg-[color-mix(in_srgb,var(--fail)_10%,transparent)] px-5 py-2 text-[12px]">
-          <span className="font-medium text-fail-text">
-            {settings.language === "fa"
-              ? "اتصال به پنل هاشم لغو شد (Disconnected). دوباره جفت‌سازی کنید."
-              : "Hashem connection disconnected (device revoked in Hashem). Pair again to reconnect."}
-          </span>
-          <button
-            type="button"
-            onClick={() => setConnectHashemOpen(true)}
-            className="rounded-[6px] border border-[color-mix(in_srgb,var(--fail)_40%,transparent)] px-2.5 py-0.5 font-medium text-fail-text hover:bg-[color-mix(in_srgb,var(--fail)_16%,transparent)]"
-          >
-            {settings.language === "fa" ? "اتصال مجدد" : "Reconnect"}
-          </button>
-        </div>
-      )}
-      {overrides.hashemMode === "standalone" && (
-        <div className="flex items-center justify-between gap-3 border-b border-border bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-5 py-2 text-[12px]">
-          <div className="flex items-center gap-2 text-warn-text">
-            <span className="h-2 w-2 rounded-full bg-warn" />
-            <span>
-              Standalone Hashem (Peer Link · 2 peers) — <b className="font-mono">Vultr-AMS-03</b> needs Hashem ≥ 3.4.0 for foreign REALITY path tests (Iran-side checks active).
-            </span>
-          </div>
-          <a
-            href="#update-peer"
-            onClick={(e) => {
-              e.preventDefault();
-              showToast("Opening Hashem update flow for Vultr-AMS-03…");
-            }}
-            className="shrink-0 rounded-[6px] border border-[color-mix(in_srgb,var(--warn)_45%,transparent)] px-2.5 py-1 font-medium text-warn-text hover:bg-[color-mix(in_srgb,var(--warn)_16%,transparent)]"
-          >
-            Update it ↗
-          </a>
-        </div>
-      )}
       {page === "home" && (
         <HomePage
           servers={effectiveServers}
@@ -614,72 +521,22 @@ export function App() {
           localMode={settings.includeLocalMode}
           isDemoMode={isDemoMode}
           lastScanRelative={lastScanRelative}
-          hashemConn={hashemConn}
-          hashemStatus={hashemStatus === "connected" ? "connected" : hashemStatus === "revoked" ? "revoked" : "disconnected"}
           pendingScanDomains={pendingScanDomains}
           onClearPendingScan={() => setPendingScanDomains(null)}
-          onOpenConnectHashem={() => setConnectHashemOpen(true)}
-          isNxMode={
-            overrides.nxDemoMode ||
-            overrides.hashemMode !== null ||
-            hashemStatus === "connected"
-          }
-          nxLinks={
-            liveHashemLinks
-              ? liveHashemLinks
-              : overrides.hashemMode === "standalone"
-                ? [
-                    {
-                      id: "hashem-peer-1",
-                      fromServerId: "srv-iran-1",
-                      toServerId: "srv-foreign-1",
-                      kind: "tunnel_direct",
-                      label: "peer-1 · frp",
-                    },
-                    {
-                      id: "hashem-peer-2",
-                      fromServerId: "srv-iran-1",
-                      toServerId: "srv-foreign-3",
-                      kind: "tunnel_direct",
-                      label: "peer-2 · needs ≥ 3.4.0",
-                    },
-                  ]
-                : overrides.hashemMode === "central"
-                  ? [
-                      {
-                        id: "hashem-xray-1",
-                        fromServerId: "srv-foreign-1",
-                        toServerId: "srv-iran-1",
-                        kind: "tunnel_reverse",
-                        label: "xray-eu-01 · reverse",
-                      },
-                      {
-                        id: "hashem-xray-2",
-                        fromServerId: "srv-iran-2",
-                        toServerId: "srv-foreign-2",
-                        kind: "tunnel_direct",
-                        label: "xray-de-02 · direct",
-                      },
-                    ]
-                  : overrides.nxDemoMode
-                    ? NX_DEMO_LINKS
-                    : undefined
-          }
-          nxNewNodeIds={
-            overrides.nxDemoMode || overrides.hashemMode === "central"
-              ? ["srv-foreign-3"]
-              : undefined
-          }
-          nxMissingAgentIds={
-            overrides.nxDemoMode
-              ? ["srv-foreign-2"]
-              : overrides.hashemMode === "standalone"
-                ? ["srv-foreign-3"]
-                : undefined
-          }
+          onOpenConnectHashem={nxData === null && !hashemConnected ? () => setConnectHashemOpen(true) : undefined}
+          isNxMode={overrides.nxDemoMode}
+          nxLinks={hashemLinks.length > 0 ? hashemLinks : overrides.nxDemoMode ? NX_DEMO_LINKS : undefined}
           forcedState={overrides.homeState ?? null}
           forcedDialog={overrides.dialog ?? null}
           autoDemoScan={overrides.autoDemoScan}
+          onApplyNx={
+            nxData
+              ? (domain) => {
+                  setNxSni(domain);
+                  setPage("nx");
+                }
+              : undefined
+          }
           onSaveServer={handleSaveServer}
           onRefreshAll={loadAll}
           onOpenLibrary={() => setPage("library")}
@@ -720,8 +577,22 @@ export function App() {
         <HashemPage
           conn={hashemConn}
           fleet={hashemFleet}
-          reconnecting={hashemStatus === "reconnecting"}
-          onRefreshFleet={refreshHashemFleet}
+          fleetError={hashemError}
+          servers={servers}
+          results={primaryScanResults}
+          onRefresh={refreshHashem}
+          onConnect={() => setConnectHashemOpen(true)}
+          onDisconnect={disconnectHashem}
+          onServerAdded={loadAll}
+          onNotify={showToast}
+        />
+      )}
+      {page === "nx" && nxData && (
+        <NxPage
+          data={nxData}
+          onChange={setNxData}
+          results={primaryScanResults}
+          initialSni={nxSni}
           onNotify={showToast}
         />
       )}
@@ -732,114 +603,32 @@ export function App() {
           results={scanResults}
           asnEntriesCount={asnEntriesCount}
           initialSection={overrides.settingsSection}
-          hashemConn={hashemConn}
-          hashemStatus={hashemStatus === "connected" ? "connected" : hashemStatus === "revoked" ? "revoked" : "disconnected"}
-          onOpenConnectHashem={() => setConnectHashemOpen(true)}
-          onDisconnectHashem={async () => {
-            await api.hashemDisconnect();
-            setHashemConn(null);
-            setHashemFleet(null);
-            setHashemStatus("disconnected");
-            showToast(
-              settings.language === "fa"
-                ? "اتصال به پنل هاشم قطع شد"
-                : "Disconnected from Hashem panel"
-            );
-          }}
           onSaveSettings={handleSaveSettings}
           onSaveServer={handleSaveServer}
           onDeleteServer={handleDeleteServer}
           onNotify={showToast}
         />
       )}
-      {hashemStatus === "cert_changed" && certChangedInfo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-[520px] rounded-[8px] border border-fail/50 bg-surface p-5 shadow-2xl">
-            <h3 className="text-[16px] font-semibold text-fail-text">
-              {settings.language === "fa" ? "گواهی TLS پنل هاشم تغییر کرده است" : "Panel certificate changed"}
-            </h3>
-            <p className="mt-1.5 text-[13px] text-muted">
-              {settings.language === "fa"
-                ? "همگام‌سازی متوقف شد. پیش از ادامه، اثر انگشت جدید را با «هاشم ← تنظیمات ← اپلیکیشن‌های متصل» مقایسه کنید."
-                : "Syncing has stopped. Compare the new fingerprint with Hashem → Settings → Connected apps before trusting it."}
-            </p>
-            <div className="mt-4 space-y-2.5 text-[12px]">
-              <div>
-                <div className="mb-1 text-muted">{settings.language === "fa" ? "اثر انگشت قبلی (پین‌شده)" : "Previous pinned fingerprint"}</div>
-                <div dir="ltr" className="rounded-[6px] border border-border bg-bg p-2.5 font-mono text-muted break-all">
-                  {certChangedInfo.oldFp}
-                </div>
-              </div>
-              <div>
-                <div className="mb-1 font-medium text-fail-text">{settings.language === "fa" ? "اثر انگشت جدید سرور" : "New server fingerprint"}</div>
-                <div dir="ltr" className="rounded-[6px] border border-fail/40 bg-fail/10 p-2.5 font-mono text-text break-all">
-                  {certChangedInfo.newFp}
-                </div>
-              </div>
-            </div>
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={async () => {
-                  await api.hashemDisconnect();
-                  setHashemConn(null);
-                  setHashemFleet(null);
-                  setHashemStatus("disconnected");
-                  setCertChangedInfo(null);
-                }}
-                className="h-9 rounded-[8px] border border-border bg-raised px-3.5 text-[13px] font-medium text-text hover:bg-surface"
-              >
-                {settings.language === "fa" ? "قطع اتصال" : "Disconnect"}
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const updated = await api.hashemTrustNewCert(certChangedInfo.newFp);
-                  setHashemConn(updated);
-                  setCertChangedInfo(null);
-                  await refreshHashemFleet();
-                  showToast(
-                    settings.language === "fa"
-                      ? "گواهی جدید پین شد"
-                      : "New panel certificate pinned"
-                  );
-                }}
-                className="h-9 rounded-[8px] bg-fail px-3.5 text-[13px] font-semibold text-white hover:brightness-110"
-              >
-                {settings.language === "fa" ? "اعتماد به گواهی جدید" : "Trust new certificate"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {connectHashemOpen && (
-        <ConnectHashemDialog
-          onClose={() => setConnectHashemOpen(false)}
-          onPaired={async (conn) => {
-            setHashemConn(conn);
-            setHashemStatus("connected");
-            await refreshHashemFleet();
-            showToast(
-              settings.language === "fa"
-                ? `متصل به هاشم (${conn.panelVersion})`
-                : `Connected to Hashem (${conn.panelVersion})`
-            );
+      {hashemConn?.status === "cert_changed" && hashemConn.newCertFingerprint && (
+        <HashemCertDialog
+          conn={hashemConn}
+          onDisconnect={disconnectHashem}
+          onTrust={async () => {
+            await hashem.trustNewCert(hashemConn.newCertFingerprint!);
+            await refreshHashem();
           }}
         />
       )}
-      <HashemApplyDialog
-        open={hashemApplyModal !== null}
-        mode={hashemApplyModal ?? "confirm"}
-        tunnelName="xray-eu-01"
-        oldSni="www.samsung.com"
-        newSni={hashemApplyModal === "blocked" ? "bad-cert.example.com" : "www.hetzner.com"}
-        affectedCustomers={14}
-        onConfirm={() => {
-          setHashemApplyModal("applied");
-          showToast("Applied www.hetzner.com to xray-eu-01 (audit: via_jafar)");
-        }}
-        onClose={() => setHashemApplyModal(null)}
-      />
+      {connectHashemOpen && (
+        <ConnectHashemDialog
+          last={hashemConn}
+          onClose={() => setConnectHashemOpen(false)}
+          onConnected={() => {
+            setPage("hashem");
+            void refreshHashem();
+          }}
+        />
+      )}
     </AppShell>
   );
 }

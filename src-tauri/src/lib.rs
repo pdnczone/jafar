@@ -143,10 +143,9 @@ pub fn run() {
             commands::list_local_ssh_keys,
             commands::update_sni_database,
             hashem::hashem_get_connection,
-            hashem::hashem_pair,
+            hashem::hashem_login,
             hashem::hashem_trust_new_cert,
-            hashem::hashem_signed_request,
-            hashem::hashem_fetch_fleet,
+            hashem::hashem_request,
             hashem::hashem_disconnect,
         ])
         .run(tauri::generate_context!())

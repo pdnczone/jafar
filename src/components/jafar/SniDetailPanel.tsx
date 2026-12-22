@@ -17,6 +17,7 @@ import type { DomainStabilityPoint, ScanResult } from "@/lib/types";
 import { getGradeInfo } from "@/lib/grades";
 import { GradeBadge } from "./GradeBadge";
 import { SignalStrip, deriveAttempts } from "./SignalStrip";
+import { formatRealityRate, passedWall } from "@/lib/reality";
 import { SplitCopySniButton } from "./BestSnisList";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -80,7 +81,7 @@ export function SniDetailPanel({
     {
       icon: Shield,
       label: t("home.stepWall"),
-      ok: primary.eligible && (primary.realitySuccessRate ?? 0) >= 0.6,
+      ok: passedWall(primary),
     },
     { icon: ServerIcon, label: t("home.stepAbroad"), ok: primary.eligible },
     {
@@ -213,14 +214,18 @@ export function SniDetailPanel({
                   <span
                     className={cn(
                       "inline-flex items-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[11px] whitespace-nowrap",
-                      s.ok
+                      s.ok === null
+                        ? "border-border text-muted"
+                        : s.ok
                         ? "border-[color-mix(in_srgb,var(--ok)_35%,transparent)] bg-[color-mix(in_srgb,var(--ok)_8%,transparent)] text-text"
                         : "border-[color-mix(in_srgb,var(--fail)_35%,transparent)] bg-[color-mix(in_srgb,var(--fail)_8%,transparent)] text-fail-text"
                     )}
                   >
                     <Icon className="h-3 w-3 text-muted" strokeWidth={1.5} />
                     <span>{s.label}</span>
-                    {s.ok ? (
+                    {s.ok === null ? (
+                      <span aria-label="not tested">–</span>
+                    ) : s.ok ? (
                       <Check className="h-3 w-3 text-ok-text" strokeWidth={2} />
                     ) : (
                       <X className="h-3 w-3 text-fail-text" strokeWidth={2} />
@@ -245,9 +250,7 @@ export function SniDetailPanel({
               <div className="flex items-center justify-between text-[12px]">
                 <span className="font-medium text-text">{t("detail.vantageIran")}</span>
                 <bdi dir="ltr" className="font-mono text-muted tabular-nums">
-                  {primary.realitySuccessRate != null
-                    ? `${Math.round(primary.realitySuccessRate * 100)}%`
-                    : "—"}
+                  {formatRealityRate(primary.realitySuccessRate)}
                 </bdi>
               </div>
               <div className="mt-2">
@@ -273,9 +276,7 @@ export function SniDetailPanel({
               <div className="flex items-center justify-between text-[12px]">
                 <span className="font-medium text-text">{t("detail.vantageLocal")}</span>
                 <bdi dir="ltr" className="font-mono text-muted tabular-nums">
-                  {localResult?.realitySuccessRate != null
-                    ? `${Math.round(localResult.realitySuccessRate * 100)}%`
-                    : "—"}
+                  {formatRealityRate(localResult?.realitySuccessRate)}
                 </bdi>
               </div>
               {localResult && localAttempts ? (
@@ -404,9 +405,7 @@ export function SniDetailPanel({
                 <span className="text-muted">REALITY path (DPI / rate / ms / speed)</span>
                 <bdi dir="ltr" className="font-mono text-text tabular-nums">
                   {(primary.dpiStatus ?? "—").toUpperCase()} ·{" "}
-                  {primary.realitySuccessRate != null
-                    ? `${Math.round(primary.realitySuccessRate * 100)}%`
-                    : "—"}{" "}
+                  {formatRealityRate(primary.realitySuccessRate)}{" "}
                   · {primary.realityAvgMs != null ? `${Math.round(primary.realityAvgMs)}ms` : "—"} ·{" "}
                   {formatThroughput(primary.realityThroughputKbps)}
                 </bdi>
@@ -462,7 +461,7 @@ export function SniDetailPanel({
                     History ({history.length} past scans)
                   </div>
                   <div className="space-y-1">
-                    {history.slice(0, 6).map((pt) => (
+                    {[...history].reverse().slice(0, 6).map((pt) => (
                       <div
                         key={pt.scanId}
                         dir="ltr"
@@ -471,7 +470,7 @@ export function SniDetailPanel({
                         <span>{pt.startedAt.slice(0, 16).replace("T", " ")}</span>
                         <span className="text-text">
                           score {pt.score.toFixed(0)} · {pt.tcpAvgMs != null ? `${Math.round(pt.tcpAvgMs)}ms` : "—"} ·{" "}
-                          {pt.realitySuccessRate != null ? `${Math.round(pt.realitySuccessRate * 100)}%` : "—"}
+                          {formatRealityRate(pt.realitySuccessRate)}
                         </span>
                       </div>
                     ))}

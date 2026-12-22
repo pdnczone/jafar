@@ -120,7 +120,10 @@ func Run(
 			wg.Wait()
 			return nil
 		case <-ticker.C:
-			jobs <- ip
+			select { // the workers stop on cancel; never block on them
+			case <-ctx.Done():
+			case jobs <- ip:
+			}
 		}
 	}
 	close(jobs)

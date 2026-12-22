@@ -19,7 +19,7 @@ import type {
 // Relative on purpose: the server panel lives under a random base path.
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) || "api/v1";
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
+export async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
     ...init,

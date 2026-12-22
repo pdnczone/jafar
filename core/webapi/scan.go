@@ -22,6 +22,7 @@ type App struct {
 	ProbesDir string // sni-probe-linux-{amd64,arm64}
 	LocalBin  string // probe run on this server ("local" vantage)
 	SniDBURLs []SniDBSource
+	hashem    *hashemLink // nil unless Options.HashemLink
 
 	scanEvents     *hub[UiScanEvent]
 	discoverEvents *hub[UiDiscoverEvent]
@@ -37,6 +38,8 @@ type Options struct {
 	AsnDBPath string
 	ProbesDir string
 	LocalBin  string
+	// HashemLink serves /hashem: the NX addon has a panel of its own.
+	HashemLink bool
 }
 
 func New(opts Options) (*App, error) {
@@ -54,6 +57,9 @@ func New(opts Options) (*App, error) {
 		if name, err := probeFileForArch(runtime.GOARCH); err == nil {
 			a.LocalBin = filepath.Join(a.ProbesDir, name)
 		}
+	}
+	if opts.HashemLink {
+		a.hashem = openHashemLink(opts.DataDir)
 	}
 	if opts.AsnDBPath != "" {
 		go func() {
@@ -82,7 +88,7 @@ func (a *App) scanEvent(scanID, typ, vantage string) UiScanEvent {
 	return ev
 }
 
-func (a *App) processProbeResult(scanID string, p *probeResult, sniMap map[string]string) ScanResult {
+func (a *App) processProbeResult(scanID string, p *probeResult, sniMap map[string]string, w ScoringWeights, foreign *Server) ScanResult {
 	r := ScanResult{
 		ID: newID(), ScanID: scanID, Domain: p.Domain, Vantage: firstNonEmpty(p.Vantage, "iran_vps"),
 		Eligible: p.Eligible, DisqualifyReason: optStr(p.DisqualifyReason), Score: p.Score,
@@ -106,6 +112,7 @@ func (a *App) processProbeResult(scanID string, p *probeResult, sniMap map[strin
 			r.ASN, r.ASNOrg, r.Country, r.IsCDN = &asn, strp(info.Org), strp(info.Country), info.IsCDN
 		}
 	}
+	applyAsnScore(&r, w, foreign)
 	_ = a.Store.InsertResult(r)
 	return r
 }
@@ -123,6 +130,23 @@ func (a *App) CancelScan() {
 	if a.scanCancel != nil {
 		a.scanCancel()
 	}
+}
+
+// pickServer finds the server a scan should use: the given one, the first of
+// that role when none is named, or nil for "" (the user deselected them all).
+func pickServer(servers []Server, role string, id *string) (*Server, error) {
+	if id != nil && *id == "" {
+		return nil, nil
+	}
+	for i := range servers {
+		if servers[i].Role == role && (id == nil || servers[i].ID == *id) {
+			return &servers[i], nil
+		}
+	}
+	if id != nil {
+		return nil, errors.New("The selected server no longer exists. Pick another one.")
+	}
+	return nil, nil
 }
 
 // StartScan mirrors run_full_scan: it validates, creates the scan record and
@@ -145,14 +169,15 @@ func (a *App) StartScan(in ScanStartInput) (string, error) {
 
 	settings := a.Store.Settings()
 	servers := a.Store.ListServers()
-	var iran, foreign *Server
-	for i := range servers {
-		if servers[i].Role == "iran" && iran == nil {
-			iran = &servers[i]
-		}
-		if servers[i].Role == "foreign" && foreign == nil {
-			foreign = &servers[i]
-		}
+	iran, err := pickServer(servers, "iran", in.IranServerID)
+	if err != nil {
+		release()
+		return "", err
+	}
+	foreign, err := pickServer(servers, "foreign", in.ForeignServerID)
+	if err != nil {
+		release()
+		return "", err
 	}
 	if iran == nil && !in.IncludeLocal {
 		release()
@@ -271,6 +296,9 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 
 	var responder *foreignResponder
 	foreignPort := 443
+	// Without a responder there is nothing to test the REALITY path against:
+	// every domain would fail and be remembered as blocked. Skip that part.
+	testPath := foreign != nil
 	if foreign != nil {
 		foreignPort = foreign.RealityPort
 		if foreign.RealityMode == "temp_responder" {
@@ -282,8 +310,9 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 			if err != nil {
 				ev := a.scanEvent(scanID, "error", "foreign_vps")
 				ev.Stage, ev.Total = strp("responder"), i64p(total)
-				ev.Message = strp("Foreign responder error: " + err.Error())
+				ev.Message = strp("REALITY path test skipped. The test responder did not start on " + foreign.Host + ": " + err.Error())
 				a.emitScan(ev)
+				testPath = false
 			} else {
 				responder = r
 				foreignPort = r.Port
@@ -292,10 +321,11 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 	}
 
 	var failed *string
-	onResult := func(vantage, stage string, line string, completedCounts bool) {
+	// onResult returns the stored result of a "result" line, else nil.
+	onResult := func(vantage, stage string, line string, completedCounts bool) *ScanResult {
 		var ev probeEvent
 		if json.Unmarshal([]byte(line), &ev) != nil {
-			return
+			return nil
 		}
 		switch ev.Type {
 		case "progress":
@@ -304,9 +334,9 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 			a.emitScan(out)
 		case "result":
 			if ev.Result == nil {
-				return
+				return nil
 			}
-			saved := a.processProbeResult(scanID, ev.Result, sniMap)
+			saved := a.processProbeResult(scanID, ev.Result, sniMap, settings.Weights, foreign)
 			if completedCounts && ev.Completed != nil {
 				a.Store.UpdateScanProgress(scanID, *ev.Completed)
 			}
@@ -316,11 +346,13 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 				out.Stage = strp(stage)
 			}
 			a.emitScan(out)
+			return &saved
 		case "error":
 			out := a.scanEvent(scanID, "error", vantage)
 			out.Domain, out.Completed, out.Total, out.Message = optStr(ev.Domain), ev.Completed, ev.Total, optStr(ev.Message)
 			a.emitScan(out)
 		}
+		return nil
 	}
 
 	// 1. Remote Iran server over SSH (when one is configured).
@@ -329,7 +361,7 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 		ev.Stage, ev.Completed, ev.Total = strp("deploying"), i64p(0), i64p(total)
 		ev.Message = strp(fmt.Sprintf("Connecting to Iran VPS (%s) & verifying sni-probe checksum...", iran.Host))
 		a.emitScan(ev)
-		if msg := a.runRemoteIran(ctx, scanID, *iran, foreign, foreignPort, settings, domains, total, workers, timeout, realityAttempts, onResult); msg != "" {
+		if msg := a.runRemoteIran(ctx, scanID, *iran, foreign, foreignPort, testPath, settings, domains, total, workers, timeout, realityAttempts, onResult); msg != "" {
 			failed = strp(msg)
 		}
 	}
@@ -353,7 +385,7 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 				ev.Message = strp("Running the uTLS Chrome probe from this server...")
 			}
 			a.emitScan(ev)
-			job := a.job(domains, "local", workers, timeout, 3, realityAttempts, settings, foreign, foreignPort, foreign != nil, nil)
+			job := a.job(domains, "local", workers, timeout, 3, realityAttempts, settings, foreign, foreignPort, testPath, nil)
 			if err := runLocalProbe(ctx, a.LocalBin, "scan", job, func(line string) { onResult("local", "", line, iran == nil) }); err != nil && ctx.Err() == nil {
 				if iran == nil {
 					failed = strp(err.Error())
@@ -380,11 +412,36 @@ func (a *App) runScan(ctx context.Context, scanID string, in ScanStartInput, set
 	a.emitScan(done)
 }
 
+type pass1 struct {
+	domain   string
+	score    float64
+	eligible bool
+}
+
+func isIranian(domain string, tags []string) bool {
+	return strings.HasSuffix(domain, ".ir") || contains(tags, "iran")
+}
+
+// secondPass picks the domains for the REALITY path test: the best 50 foreign
+// and the best 50 Iranian ones, so neither group crowds out the other.
+func secondPass(p1 []pass1, iranian map[string]bool) []string {
+	sort.SliceStable(p1, func(i, j int) bool { return p1[i].score > p1[j].score })
+	var out []string
+	n := map[bool]int{}
+	for _, p := range p1 {
+		if ir := iranian[p.domain]; p.eligible && n[ir] < 50 {
+			n[ir]++
+			out = append(out, p.domain)
+		}
+	}
+	return out
+}
+
 // runRemoteIran runs the desktop's Iran-VPS pipeline, including the
 // two-pass mode for large lists. It returns a failure message or "".
-func (a *App) runRemoteIran(ctx context.Context, scanID string, iran Server, foreign *Server, foreignPort int,
+func (a *App) runRemoteIran(ctx context.Context, scanID string, iran Server, foreign *Server, foreignPort int, testPath bool,
 	settings AppSettings, domains []string, total int64, workers, timeout, realityAttempts int,
-	onResult func(vantage, stage, line string, completedCounts bool)) string {
+	onResult func(vantage, stage, line string, completedCounts bool) *ScanResult) string {
 
 	c, _, e := dialSSH(ctx, iran, false, a.creds(iran.ID))
 	if e != nil {
@@ -405,7 +462,7 @@ func (a *App) runRemoteIran(ctx context.Context, scanID string, iran Server, for
 			hist[d] = v
 		}
 	}
-	twoPass := len(domains) > 60 && foreign != nil
+	twoPass := len(domains) > 60 && testPath
 	status := a.scanEvent(scanID, "status", "iran_vps")
 	status.Completed, status.Total = i64p(0), i64p(total)
 	if foreign == nil {
@@ -418,44 +475,27 @@ func (a *App) runRemoteIran(ctx context.Context, scanID string, iran Server, for
 		a.emitScan(status)
 	}
 
-	type pass1 struct {
-		domain   string
-		score    float64
-		eligible bool
-	}
-	var mu sync.Mutex
 	var p1 []pass1
 	tcp, ra := 3, realityAttempts
 	if twoPass {
 		tcp, ra = 1, 0
 	}
-	job := a.job(domains, "iran_vps", workers, timeout, tcp, ra, settings, foreign, foreignPort, !twoPass, hist)
+	job := a.job(domains, "iran_vps", workers, timeout, tcp, ra, settings, foreign, foreignPort, testPath && !twoPass, hist)
 	streamErr := runRemoteProbeStream(ctx, c, bin, "scan", job, func(line string) {
 		if ctx.Err() != nil {
 			return
 		}
-		var ev probeEvent
-		if json.Unmarshal([]byte(line), &ev) == nil && ev.Type == "result" && ev.Result != nil {
-			mu.Lock()
-			p1 = append(p1, pass1{ev.Result.Domain, ev.Result.Score, ev.Result.Eligible})
-			mu.Unlock()
+		if r := onResult("iran_vps", "", line, true); r != nil {
+			p1 = append(p1, pass1{r.Domain, r.Score, r.Eligible})
 		}
-		onResult("iran_vps", "", line, true)
 	})
 
 	if streamErr == nil && twoPass && ctx.Err() == nil {
-		sort.SliceStable(p1, func(i, j int) bool {
-			if p1[i].eligible != p1[j].eligible {
-				return p1[i].eligible
-			}
-			return p1[i].score > p1[j].score
-		})
-		var top []string
-		for _, p := range p1 {
-			if p.eligible && len(top) < 50 {
-				top = append(top, p.domain)
-			}
+		iranian := map[string]bool{}
+		for _, s := range a.Store.ListSnis() {
+			iranian[s.Domain] = isIranian(s.Domain, s.Tags)
 		}
+		top := secondPass(p1, iranian)
 		if len(top) > 0 {
 			ev := a.scanEvent(scanID, "status", "iran_vps")
 			ev.Stage, ev.Completed, ev.Total = strp("pass2_reality"), i64p(0), i64p(int64(len(top)))
@@ -466,7 +506,7 @@ func (a *App) runRemoteIran(ctx context.Context, scanID string, iran Server, for
 				w = 8
 			}
 			job2 := a.job(top, "iran_vps", w, timeout, 3, realityAttempts, settings, foreign, foreignPort, true, hist)
-			_ = runRemoteProbeStream(ctx, c, bin, "scan", job2, func(line string) {
+			streamErr = runRemoteProbeStream(ctx, c, bin, "scan", job2, func(line string) {
 				if ctx.Err() != nil {
 					return
 				}

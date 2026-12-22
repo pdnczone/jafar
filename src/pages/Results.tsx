@@ -14,9 +14,11 @@ import {
   Table2,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import type { ScanResult, ScanRun, Server } from "@/lib/types";
+import type { DomainStabilityPoint, ScanResult, ScanRun, Server } from "@/lib/types";
+import { formatRealityRate } from "@/lib/reality";
+import { rankTrends } from "@/lib/trends";
 import { getGradeInfo, type GradeLetter } from "@/lib/grades";
-import { BestSnisList } from "@/components/jafar/BestSnisList";
+import { BestSnisList, TrendBadge } from "@/components/jafar/BestSnisList";
 import { GradeBadge } from "@/components/jafar/GradeBadge";
 import { SignalStrip, deriveAttempts } from "@/components/jafar/SignalStrip";
 import { LatencySparkline } from "@/components/jafar/LatencySparkline";
@@ -70,8 +72,21 @@ export function ResultsPage({
   const [sortDesc, setSortDesc] = useState(true);
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
 
-  const iranServers = useMemo(() => servers.filter((s) => s.role === "iran"), [servers]);
-  const foreignServers = useMemo(() => servers.filter((s) => s.role === "foreign"), [servers]);
+  const [previousResults, setPreviousResults] = useState<ScanResult[] | null>(null);
+  const [histories, setHistories] = useState<Record<string, DomainStabilityPoint[]>>({});
+
+  const selectedScan = scans.find((s) => s.id === selectedScanId);
+  const previousScan = scans
+    .slice(scans.findIndex((s) => s.id === selectedScanId) + 1)
+    .find((s) => s.status === "completed");
+  const iranServers = useMemo(
+    () => servers.filter((s) => s.id === selectedScan?.iranServerId),
+    [servers, selectedScan?.iranServerId]
+  );
+  const foreignServers = useMemo(
+    () => servers.filter((s) => s.id === selectedScan?.foreignServerId),
+    [servers, selectedScan?.foreignServerId]
+  );
 
   useEffect(() => {
     let active = true;
@@ -128,6 +143,45 @@ export function ResultsPage({
     }
     return { primaryRows: irans.length > 0 ? irans : results, localByDomain: locals };
   }, [results]);
+
+  // "vs previous run": rank changes against the completed scan before this one
+  useEffect(() => {
+    setPreviousResults(null);
+    if (!comparePrev || !previousScan?.id) return;
+    let active = true;
+    api
+      .getScanResults(previousScan.id)
+      .then((rows) => active && setPreviousResults(rows))
+      .catch((e) => active && setError(String(e)));
+    return () => {
+      active = false;
+    };
+  }, [comparePrev, previousScan?.id]);
+
+  const trends = useMemo(
+    () => (previousResults ? rankTrends(results, previousResults) : undefined),
+    [results, previousResults]
+  );
+
+  // History tab: past scans of the top rows
+  const historyRows = useMemo(() => primaryRows.slice(0, 8), [primaryRows]);
+  useEffect(() => {
+    if (viewMode !== "history") return;
+    let active = true;
+    Promise.all(
+      historyRows.map((r) =>
+        api
+          .getDomainHistory(r.domain)
+          .then((pts) => [r.domain, pts] as const)
+          .catch(() => [r.domain, []] as const)
+      )
+    ).then((list) => {
+      if (active) setHistories(Object.fromEntries(list) as Record<string, DomainStabilityPoint[]>);
+    });
+    return () => {
+      active = false;
+    };
+  }, [viewMode, historyRows]);
 
   const gradeCounts = useMemo(() => {
     const counts: Record<GradeLetter, number> = { A: 0, B: 0, C: 0, F: 0 };
@@ -240,7 +294,7 @@ export function ResultsPage({
           r.score.toFixed(1),
           r.eligible,
           r.dpiStatus ?? "",
-          r.realitySuccessRate != null ? Math.round(r.realitySuccessRate * 100) + "%" : "",
+          r.realitySuccessRate != null ? Math.round(r.realitySuccessRate) + "%" : "",
           r.realityAvgMs ?? "",
           r.realityThroughputKbps ?? "",
           r.tcpMinMs ?? "",
@@ -322,7 +376,7 @@ export function ResultsPage({
                 >
                   {scans.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.startedAt.slice(0, 16).replace("T", " ")} · {servers.length || 1} {servers.length === 1 ? "server" : "servers"} · {s.totalTargets} SNIs
+                      {s.startedAt.slice(0, 16).replace("T", " ")} · {s.totalTargets} SNIs · {s.status}
                     </option>
                   ))}
                 </select>
@@ -331,9 +385,11 @@ export function ResultsPage({
               {/* Compare toggle */}
               <button
                 type="button"
+                disabled={!previousScan}
+                aria-pressed={comparePrev}
                 onClick={() => setComparePrev((c) => !c)}
                 className={cn(
-                  "h-8 rounded-[6px] border px-2.5 text-[12px] font-medium transition-colors",
+                  "h-8 rounded-[6px] border px-2.5 text-[12px] font-medium transition-colors disabled:opacity-45",
                   comparePrev
                     ? "border-accent bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-accent-text"
                     : "border-border bg-surface text-muted hover:text-text"
@@ -525,6 +581,7 @@ export function ResultsPage({
                 iranServers={iranServers}
                 foreignServers={foreignServers}
                 selectedDomain={selectedDomain}
+                trends={trends}
                 onSelectRow={(item) => setSelectedDomain(item.domain)}
               />
             </div>
@@ -591,7 +648,8 @@ export function ResultsPage({
                       <td className="ps-5 pe-3">
                         <bdi dir="ltr" className={cn("font-mono", !row.eligible && "text-muted line-through")}>
                           {row.domain}
-                        </bdi>
+                        </bdi>{" "}
+                        <TrendBadge trend={trends?.get(row.domain) ?? null} />
                       </td>
                       <td className="px-3">
                         <GradeBadge grade={getGradeInfo(row)} size="sm" />
@@ -649,7 +707,7 @@ export function ResultsPage({
                       {(!advancedMode || visibleCols.reality) && (
                         <td className="px-3 text-end">
                           <bdi dir="ltr" className="font-mono text-[12px] tabular-nums">
-                            {row.realitySuccessRate != null ? `${Math.round(row.realitySuccessRate * 100)}%` : "—"}
+                            {formatRealityRate(row.realitySuccessRate)}
                           </bdi>
                         </td>
                       )}
@@ -672,19 +730,10 @@ export function ResultsPage({
             /* History Tab: per-SNI stability sparklines & grade changes over last N runs */
             <div className="space-y-3 p-5">
               <div className="divide-y divide-border rounded-[8px] border border-border bg-surface">
-                {primaryRows.slice(0, 8).map((row, idx) => {
+                {historyRows.map((row) => {
                   const grade = getGradeInfo(row);
-                  const prevGrades: GradeLetter[] =
-                    idx === 0
-                      ? ["A", "A", "A", "A"]
-                      : idx === 3
-                        ? ["A", "A", "B", "C"]
-                        : idx >= 6
-                          ? ["C", "C", "F", "F"]
-                          : ["B", "B", "A", grade.letter];
-                  const spark = row.latencySeries?.length
-                    ? row.latencySeries
-                    : [84, 82, 85, 81, 79, 80];
+                  const points = (histories[row.domain] ?? []).slice(-10);
+                  const spark = points.flatMap((p) => (p.tcpAvgMs != null ? [p.tcpAvgMs] : []));
 
                   return (
                     <div
@@ -700,11 +749,12 @@ export function ResultsPage({
                       </div>
 
                       <div className="flex items-center gap-5">
-                        {/* Grade trail over last 4 runs */}
+                        {/* Grades of the last 5 scans, oldest first */}
                         <div dir="ltr" className="flex items-center gap-1 font-mono text-[11px]">
-                          {prevGrades.map((g, i) => (
+                          {points.slice(-5).map((p) => ({ p, g: getGradeInfo(p).letter })).map(({ p, g }) => (
                             <span
-                              key={i}
+                              key={p.scanId}
+                              title={p.startedAt.slice(0, 16).replace("T", " ")}
                               className={cn(
                                 "rounded-[4px] border border-border px-1.5 py-0.5",
                                 g === "A" || g === "B"

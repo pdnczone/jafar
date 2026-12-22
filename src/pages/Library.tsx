@@ -266,11 +266,16 @@ export function Library({
             <Button
               size="sm"
               variant="outline"
-              onClick={() => onScanDomains?.([])}
+              disabled={filtered.length === 0}
+              onClick={() =>
+                onScanDomains?.(filtered.length < snis.length ? filtered.map((s) => s.domain) : [])
+              }
               className="h-8 px-2.5"
             >
               <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Scan all</span>
+              <span>
+                {filtered.length < snis.length ? `Scan these ${filtered.length}` : "Scan all"}
+              </span>
             </Button>
 
             {/* Add SNIs split button */}

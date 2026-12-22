@@ -1,3 +1,4 @@
+import { primaryVantageRows } from "@/lib/trends";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
@@ -14,7 +15,6 @@ import {
   Laptop,
   Layers,
   MoreHorizontal,
-  Network,
   Palette,
   Plus,
   Radar,
@@ -28,7 +28,6 @@ import {
 } from "lucide-react";
 import type {
   AppSettings,
-  HashemConnection,
   ScanResult,
   Server,
   ServerInput,
@@ -52,7 +51,6 @@ export type SettingsSection =
   | "scoring"
   | "appearance"
   | "security"
-  | "nx"
   | "about";
 
 interface SettingsProps {
@@ -61,10 +59,6 @@ interface SettingsProps {
   results: ScanResult[];
   asnEntriesCount: number;
   initialSection?: SettingsSection;
-  hashemConn?: HashemConnection | null;
-  hashemStatus?: "disconnected" | "connected" | "revoked";
-  onOpenConnectHashem?: () => void;
-  onDisconnectHashem?: () => Promise<void>;
   onSaveSettings: (next: AppSettings) => Promise<void>;
   onSaveServer?: (input: ServerInput) => Promise<void>;
   onDeleteServer?: (id: string) => Promise<void>;
@@ -234,10 +228,6 @@ export function Settings({
   results,
   asnEntriesCount,
   initialSection = "general",
-  hashemConn = null,
-  hashemStatus = "disconnected",
-  onOpenConnectHashem,
-  onDisconnectHashem,
   onSaveSettings,
   onSaveServer: _onSaveServer,
   onDeleteServer,
@@ -291,12 +281,11 @@ export function Settings({
     ...(isWebRuntime()
       ? [{ id: "security" as const, label: t("settings.secSecurity"), icon: KeyRound }]
       : []),
-    { id: "nx", label: t("settings.secNxPanel"), icon: Network },
     { id: "about", label: t("settings.secAbout"), icon: Info },
   ];
 
   const liveTop3 = useMemo(() => {
-    const primary = results.filter((r) => r.vantage !== "local" && r.eligible);
+    const primary = primaryVantageRows(results).filter((r) => r.eligible);
     const w = draft.weights;
     const sum =
       w.realitySuccess +
@@ -308,7 +297,7 @@ export function Settings({
 
     return [...primary]
       .map((r) => {
-        const realityPart = (r.realitySuccessRate ?? 0.5) * 100;
+        const realityPart = r.realitySuccessRate ?? 50;
         const latPart = Math.max(0, 100 - ((r.tcpAvgMs ?? 150) - 50) * 0.6);
         const asnPart = r.country === "DE" ? 95 : 70;
         const cdnPart = r.isCdn ? 30 : 100;
@@ -868,96 +857,6 @@ export function Settings({
                 }
               />
               <WebSecuritySection isFa={isFa} />
-            </div>
-          )}
-
-          {/* 7. HASHEM & NX PANEL */}
-          {section === "nx" && (
-            <div className="space-y-6">
-              <div className="flex items-start justify-between gap-3">
-                <SectionHeader
-                  title={isFa ? "پنل هاشم / NX" : "Hashem & NX Panel"}
-                  subtitle={
-                    isFa
-                      ? "اتصال امن به پنل هاشم با کلید دستگاه Ed25519 و همگام‌سازی خودکار سرورها و تانل‌ها."
-                      : "Pair with Hashem using an Ed25519 device key (stored in OS keychain) to sync servers and tunnels automatically."
-                  }
-                />
-                {hashemConn && hashemStatus === "connected" ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-9 border-fail/40 text-fail-text hover:bg-fail/10"
-                    onClick={() => onDisconnectHashem?.()}
-                  >
-                    {isFa ? "قطع اتصال" : "Disconnect"}
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    className="h-9"
-                    onClick={() => onOpenConnectHashem?.()}
-                  >
-                    {isFa ? "اتصال به هاشم" : "Connect Hashem"}
-                  </Button>
-                )}
-              </div>
-
-              <SettingsGroup title={isFa ? "اتصال هاشم" : "Hashem connection"}>
-                <SettingRow
-                  label={isFa ? "وضعیت" : "Status"}
-                  hint={
-                    hashemStatus === "connected" && hashemConn
-                      ? isFa
-                        ? `متصل با نقش ${hashemConn.role}`
-                        : `Connected as ${hashemConn.role}`
-                      : hashemStatus === "revoked"
-                        ? isFa
-                          ? "این دستگاه در هاشم لغو شده است"
-                          : "Device was revoked from Hashem Connected apps"
-                        : isFa
-                          ? "به هیچ پنل هاشمی متصل نیست"
-                          : "Not connected to a Hashem panel"
-                  }
-                >
-                  {hashemStatus === "connected" ? (
-                    <Badge variant="ok">{isFa ? "متصل" : "Connected"}</Badge>
-                  ) : hashemStatus === "revoked" ? (
-                    <Badge variant="fail">{isFa ? "قطع‌شده (لغو)" : "Disconnected"}</Badge>
-                  ) : (
-                    <Badge variant="outline">{isFa ? "متصل نیست" : "Not connected"}</Badge>
-                  )}
-                </SettingRow>
-                {hashemConn && (
-                  <>
-                    <SettingRow label={isFa ? "آدرس پنل" : "Panel URL"} hint={`Hashem ${hashemConn.panelVersion}`}>
-                      <bdi dir="ltr" className="font-mono text-[13px] text-text">
-                        {hashemConn.panelUrl}
-                      </bdi>
-                    </SettingRow>
-                    <SettingRow label={isFa ? "نام دستگاه" : "Device name"} hint={hashemConn.deviceId}>
-                      <span className="text-[13px] text-text">{hashemConn.deviceName}</span>
-                    </SettingRow>
-                    <SettingRow label={isFa ? "آخرین همگام‌سازی" : "Last sync"}>
-                      <bdi dir="ltr" className="font-mono text-[12px] text-muted">
-                        {hashemConn.lastSyncAt ||
-                          hashemConn.pairedAt ||
-                          (hashemConn.lastSync
-                            ? new Date(hashemConn.lastSync * 1000).toLocaleString()
-                            : "—")}
-                      </bdi>
-                    </SettingRow>
-                  </>
-                )}
-              </SettingsGroup>
-
-              <SettingsGroup title="Agent resource limits">
-                <SettingRow label="CPU priority & memory cap" hint="Keeps probes invisible to VPN users on panel nodes">
-                  <bdi dir="ltr" className="font-mono text-[12px] text-muted">
-                    nice 15 · 128 MB · CPU &lt; 70% · max 8
-                  </bdi>
-                </SettingRow>
-              </SettingsGroup>
             </div>
           )}
 

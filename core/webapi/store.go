@@ -179,12 +179,24 @@ func (s *Store) addHistory(r ScanResult) {
 	if r.DpiStatus != nil {
 		dpi = *r.DpiStatus
 	}
-	s.history[r.Domain] = append(s.history[r.Domain], historyPoint{
+	p := historyPoint{
 		ScanID: r.ScanID, Vantage: r.Vantage, Eligible: r.Eligible, Score: r.Score,
 		TcpAvgMs: r.TcpAvgMs, RealitySuccessRate: r.RealitySuccessRate, DpiStatus: dpi, CreatedAt: r.CreatedAt,
-	})
+	}
+	// A two-pass scan tests its best domains twice; the second result replaces
+	// the first instead of counting as another scan.
+	pts := s.history[r.Domain]
+	for i := range pts {
+		if pts[i].ScanID == p.ScanID && pts[i].Vantage == p.Vantage {
+			pts[i] = p
+			return
+		}
+	}
+	s.history[r.Domain] = append(pts, p)
 }
 
+// readResults returns one result per domain and vantage: the file is
+// append-only, and the second pass of a scan re-tests its best domains.
 func (s *Store) readResults(scanID string) []ScanResult {
 	f, err := os.Open(s.resultsPath(scanID))
 	if err != nil {
@@ -192,13 +204,21 @@ func (s *Store) readResults(scanID string) []ScanResult {
 	}
 	defer f.Close()
 	var out []ScanResult
+	at := map[[2]string]int{}
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 0, 64<<10), 4<<20)
 	for sc.Scan() {
 		var r ScanResult
-		if json.Unmarshal(sc.Bytes(), &r) == nil {
-			out = append(out, r)
+		if json.Unmarshal(sc.Bytes(), &r) != nil {
+			continue
 		}
+		k := [2]string{r.Domain, r.Vantage}
+		if i, ok := at[k]; ok {
+			out[i] = r
+			continue
+		}
+		at[k] = len(out)
+		out = append(out, r)
 	}
 	return out
 }
@@ -590,6 +610,9 @@ func (s *Store) UpsertSniDB(raw []byte) (int, error) {
 		notes := "Verified TLS 1.3 + X25519 + h2"
 		if e.Country != nil && *e.Country == "IR" {
 			notes = "Iranian domain (TLS 1.3 + X25519 + h2 verified). Useful for Iran-relay tunnels; for direct setups REALITY dest is dialed from abroad so foreign domains usually score higher."
+			if contains(tags, "iran-only") {
+				notes = "Iranian domain that does not answer from abroad. Only a scan from Iran shows whether it works, and a foreign server cannot use it as its REALITY dest."
+			}
 		} else if e.Issuer != nil && *e.Issuer != "" {
 			notes = fmt.Sprintf("Verified TLS 1.3 + X25519 + h2 (CA: %s)", *e.Issuer)
 		}
@@ -691,7 +714,28 @@ func (s *Store) ListScans() []ScanRun {
 	if n > 50 {
 		n = 50
 	}
-	return append([]ScanRun{}, s.scans[:n]...)
+	out := append([]ScanRun{}, s.scans[:n]...)
+	passed := map[[2]string]int64{} // scan, vantage -> passed domains
+	remote := map[string]bool{}     // scans with results from an Iran server
+	for _, pts := range s.history {
+		for _, p := range pts {
+			if p.Vantage == "iran_vps" {
+				remote[p.ScanID] = true
+			}
+			if p.Eligible {
+				passed[[2]string{p.ScanID, p.Vantage}]++
+			}
+		}
+	}
+	for i := range out {
+		vantage := "local"
+		if remote[out[i].ID] {
+			vantage = "iran_vps"
+		}
+		n := passed[[2]string{out[i].ID, vantage}]
+		out[i].PassedTargets = &n
+	}
+	return out
 }
 
 // ScanResults returns results ordered like the desktop query:
@@ -725,13 +769,21 @@ func (s *Store) scanStartedAt(id string) string {
 	return ""
 }
 
-// DomainHistory: Iran-vantage points for one domain, oldest first, max 30.
+// DomainHistory: Iran-server points for one domain, or this machine's own
+// when no Iran server ever tested it. Oldest first, max 30.
 func (s *Store) DomainHistory(domain string) []DomainStabilityPoint {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	out := []DomainStabilityPoint{}
+	vantage := "local"
 	for _, p := range s.history[domain] {
-		if p.Vantage != "iran_vps" {
+		if p.Vantage == "iran_vps" {
+			vantage = p.Vantage
+			break
+		}
+	}
+	for _, p := range s.history[domain] {
+		if p.Vantage != vantage {
 			continue
 		}
 		out = append(out, DomainStabilityPoint{

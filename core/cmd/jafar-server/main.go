@@ -445,6 +445,8 @@ if (m) {
 		AsnDBPath: *asnDBPath,
 		ProbesDir: *probesDir,
 		LocalBin:  *probeBin,
+
+		HashemLink: true,
 	})
 	if err != nil {
 		log.Fatalf("jafar-server: cannot open data store: %v", err)

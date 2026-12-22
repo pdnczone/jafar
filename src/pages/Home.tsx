@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import * as api from "@/lib/api";
 import type {
-  HashemConnection,
   ScanResult,
   ScanRun,
   Server,
@@ -25,6 +24,7 @@ import type {
   ServerRole,
 } from "@/lib/types";
 import { getGradeInfo, type GradeInfo } from "@/lib/grades";
+import { primaryVantageRows } from "@/lib/trends";
 import {
   NetworkPathDiagram,
   type NxTopologyLink,
@@ -50,15 +50,13 @@ interface HomePageProps {
   isDemoMode?: boolean;
   currentActiveSni?: string;
   lastScanRelative?: string | null;
-  hashemConn?: HashemConnection | null;
-  hashemStatus?: "disconnected" | "connected" | "revoked";
   pendingScanDomains?: string[] | null;
   onClearPendingScan?: () => void;
   onOpenConnectHashem?: () => void;
   isNxMode?: boolean;
   nxLinks?: NxTopologyLink[];
-  nxNewNodeIds?: string[];
-  nxMissingAgentIds?: string[];
+  /** Set in the NX addon: opens the NX page with this SNI. */
+  onApplyNx?: (domain: string) => void;
   forcedState?: HomeState | null;
   forcedDialog?: "empty" | "filled" | "connecting" | "tofu" | "error" | null;
   autoDemoScan?: boolean;
@@ -77,6 +75,13 @@ interface LiveFeedItem {
 }
 
 const SPRING_CALM = { type: "spring" as const, stiffness: 380, damping: 34, mass: 0.9 };
+// The server a scan should use: the first selected one, "" when all are
+// deselected.
+function pickedServerId(list: Server[], selected: string[]): string | undefined {
+  if (list.length === 0) return undefined;
+  return list.find((s) => selected.includes(s.id))?.id ?? "";
+}
+
 const SERVER_PANEL = import.meta.env.VITE_RUNTIME_MODE === "web";
 
 const DEMO_TREND_VALUES = [58, 62, 60, 65, 71, 68, 74, 77, 79, 80];
@@ -175,15 +180,12 @@ export function HomePage({
   isDemoMode = false,
   currentActiveSni,
   lastScanRelative,
-  hashemConn = null,
-  hashemStatus = "disconnected",
   pendingScanDomains = null,
   onClearPendingScan,
   onOpenConnectHashem,
   isNxMode = false,
   nxLinks,
-  nxNewNodeIds,
-  nxMissingAgentIds,
+  onApplyNx,
   forcedState,
   forcedDialog = null,
   autoDemoScan = false,
@@ -211,10 +213,7 @@ export function HomePage({
   const iranServers = useMemo(() => servers.filter((s) => s.role === "iran"), [servers]);
   const foreignServers = useMemo(() => servers.filter((s) => s.role === "foreign"), [servers]);
 
-  const primaryResults = useMemo(
-    () => allResults.filter((r) => r.vantage !== "local" || iranServers.length === 0),
-    [allResults, iranServers.length]
-  );
+  const primaryResults = useMemo(() => primaryVantageRows(allResults), [allResults]);
 
   const [localOnlyChosen, setLocalOnlyChosen] = useState(false);
 
@@ -254,9 +253,6 @@ export function HomePage({
     forcedDialog ? "iran" : null
   );
   const [preset, setPreset] = useState<"all" | "last" | "primary">("all");
-  const [applyModalDomain, setApplyModalDomain] = useState<string | null>(null);
-  const [appliedBackup, setAppliedBackup] = useState<{ oldSni: string; newSni: string; target: string } | null>(null);
-  const [agentModalServer, setAgentModalServer] = useState<Server | null>(null);
 
   // Real live scan state
   const [liveResults, setLiveResults] = useState<ScanResult[]>([]);
@@ -272,6 +268,85 @@ export function HomePage({
   );
 
   const state: HomeState = forcedState ?? internalState;
+
+  const stopListening = useCallback(() => {
+    unlistenRef.current?.();
+    unlistenRef.current = null;
+  }, []);
+
+  const finishScan = useCallback(
+    (stage?: string | null, message?: string | null) => {
+      stopListening();
+      setInternalState("done");
+      setMapCollapsed(true);
+      setLiveStatusMsg(null);
+      if (stage === "failed" && message) setScanErrorMsg(message);
+      if (stage === "completed") onScanSuccessPulse?.();
+      onRefreshAll?.();
+    },
+    [stopListening, onScanSuccessPulse, onRefreshAll]
+  );
+
+  const listenToScan = useCallback(async () => {
+    stopListening();
+    unlistenRef.current = await api.listenScanEvents((ev) => {
+      if (ev.total && ev.total > 0) setLiveTotal(ev.total);
+      if (ev.completed != null) setLiveCompleted(ev.completed);
+      if (ev.eventType === "status" && ev.message) {
+        setLiveStatusMsg(ev.message);
+      } else if (ev.eventType === "result" && ev.result) {
+        const r = ev.result;
+        setLiveResults((prev) => {
+          const filtered = prev.filter((x) => !(x.domain === r.domain && x.vantage === r.vantage));
+          return [...filtered, r];
+        });
+      } else if (ev.eventType === "error" && ev.message && !ev.domain) {
+        setScanErrorMsg(ev.message);
+      } else if (ev.eventType === "done") {
+        finishScan(ev.stage, ev.message);
+      }
+    });
+  }, [stopListening, finishScan]);
+
+  // Opening this page (after another tab, or a browser refresh) picks up a scan
+  // that is still running, or the results of one that ended in the meantime.
+  const shownScanRef = useRef(scans[0]);
+  const finishScanRef = useRef(finishScan);
+  finishScanRef.current = finishScan;
+  useEffect(() => {
+    if (isDemoMode || forcedState) return;
+    let active = true;
+    const findRunning = async () => (await api.listScans()).find((s) => s.status === "running");
+    (async () => {
+      const latest = (await api.listScans())[0];
+      if (!active || !latest) return;
+      if (latest.status !== "running") {
+        const shown = shownScanRef.current;
+        if (shown && (shown.id !== latest.id || shown.status !== latest.status)) onRefreshAll?.();
+        return;
+      }
+      if (unlistenRef.current) return; // this page just started it
+      setInternalState("scanning");
+      setMapCollapsed(false);
+      setLiveTotal(latest.totalTargets);
+      setLiveCompleted(latest.completedTargets);
+      await listenToScan();
+      if (!active) return stopListening();
+      const rows = await api.getScanResults(latest.id);
+      if (!active) return;
+      setLiveResults((prev) => [
+        ...rows.filter((r) => !prev.some((x) => x.domain === r.domain && x.vantage === r.vantage)),
+        ...prev,
+      ]);
+      // It may have ended before we were listening.
+      if (!(await findRunning()) && active && unlistenRef.current) finishScanRef.current();
+    })().catch(() => {});
+    return () => {
+      active = false;
+    };
+    // Only when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const startRealOrDemoScan = useCallback(
     async (overrideDomains?: string[] | null) => {
@@ -291,49 +366,25 @@ export function HomePage({
       setInternalState("scanning");
 
       try {
-        if (unlistenRef.current) {
-          unlistenRef.current();
-          unlistenRef.current = null;
-        }
-        const unlisten = await api.listenScanEvents((ev) => {
-          if (ev.total && ev.total > 0) setLiveTotal(ev.total);
-          if (ev.completed != null) setLiveCompleted(ev.completed);
-          if (ev.eventType === "status" && ev.message) {
-            setLiveStatusMsg(ev.message);
-          } else if (ev.eventType === "result" && ev.result) {
-            const r = ev.result;
-            setLiveResults((prev) => {
-              const filtered = prev.filter((x) => !(x.domain === r.domain && x.vantage === r.vantage));
-              return [...filtered, r];
-            });
-          } else if (ev.eventType === "error" && ev.message && !ev.domain) {
-            setScanErrorMsg(ev.message);
-          } else if (ev.eventType === "done") {
-            setInternalState("done");
-            setMapCollapsed(true);
-            setLiveStatusMsg(null);
-            onScanSuccessPulse?.();
-            onRefreshAll?.();
-            if (unlistenRef.current) {
-              unlistenRef.current();
-              unlistenRef.current = null;
-            }
-          }
-        });
-        unlistenRef.current = unlisten;
+        await listenToScan();
 
-        const includeLocal = localMode || iranServers.length === 0;
+        const iranServerId = pickedServerId(iranServers, selectedIranIds);
+        const foreignServerId = pickedServerId(foreignServers, selectedForeignIds);
+        const includeLocal = localMode || iranServers.length === 0 || iranServerId === "";
         await api.startScan({
           targetMode: overrideDomains && overrideDomains.length > 0 ? "selected" : "all",
           domains: overrideDomains && overrideDomains.length > 0 ? overrideDomains : undefined,
           includeLocal,
+          iranServerId,
+          foreignServerId,
         });
       } catch (err) {
-        setScanErrorMsg(String(err));
+        stopListening();
+        setScanErrorMsg(err instanceof Error ? err.message : String(err));
         setInternalState("ready");
       }
     },
-    [isDemoMode, isFa, iranServers.length, localMode, onRefreshAll, onScanSuccessPulse, totalSniCount]
+    [isDemoMode, isFa, iranServers, foreignServers, selectedIranIds, selectedForeignIds, localMode, listenToScan, stopListening, totalSniCount]
   );
 
   // Trigger scan immediately when user clicked "Scan selected" / "Scan all" from Library
@@ -489,6 +540,17 @@ export function HomePage({
   const selectedIranServers = iranServers.filter((s) => selectedIranIds.includes(s.id));
   const selectedForeignServers = foreignServers.filter((s) => selectedForeignIds.includes(s.id));
 
+  // The one server per side that the shown results come from.
+  const testedServers = (role: ServerRole) => {
+    const [list, selected] =
+      role === "iran" ? [iranServers, selectedIranServers] : [foreignServers, selectedForeignServers];
+    if (state === "scanning" || isDemoMode) return selected.slice(0, 1);
+    const id = role === "iran" ? scans[0]?.iranServerId : scans[0]?.foreignServerId;
+    return list.filter((s) => s.id === id);
+  };
+  const selectedServers = [...selectedIranServers, ...selectedForeignServers];
+  const severalSelected = selectedIranServers.length > 1 || selectedForeignServers.length > 1;
+
   const applyPreset = (p: "all" | "last" | "primary") => {
     setPreset(p);
     if (p === "all") {
@@ -531,12 +593,12 @@ export function HomePage({
   const trendValues = useMemo(() => {
     if (isDemoMode) return DEMO_TREND_VALUES;
     const completed = scans
-      .filter((s) => s.status === "completed" && s.totalTargets > 0)
+      .filter((s) => s.status === "completed" && s.totalTargets > 0 && s.passedTargets != null)
       .slice(0, 10)
       .reverse();
     if (completed.length < 2) return [];
     return completed.map((s) =>
-      Math.round((s.completedTargets / Math.max(s.totalTargets, 1)) * 100)
+      Math.round(((s.passedTargets ?? 0) / Math.max(s.totalTargets, 1)) * 100)
     );
   }, [isDemoMode, scans]);
 
@@ -591,7 +653,7 @@ export function HomePage({
           </p>
 
           {/* Three clear setup choices: Add Iran server / Test from this PC / Connect Hashem */}
-          <div className="mt-8 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className={cn("mt-8 grid w-full grid-cols-1 gap-4", onOpenConnectHashem ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
             <button
               type="button"
               onClick={() => setModalRole("iran")}
@@ -631,21 +693,23 @@ export function HomePage({
               </div>
             </button>
 
-            <button
-              type="button"
-              onClick={() => onOpenConnectHashem?.()}
-              className="group flex flex-col items-start rounded-[8px] border border-border bg-surface p-5 text-start transition-all duration-150 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border bg-raised text-accent-text">
-                <Link2 className="h-5 w-5" strokeWidth={1.5} />
-              </div>
-              <div className="mt-4 text-[15px] font-semibold text-text">
-                {isFa ? "اتصال به پنل هاشم" : "Connect Hashem"}
-              </div>
-              <div className="mt-1 text-[12.5px] text-muted">
-                {isFa ? "دریافت خودکار سرورها و تانل‌ها" : "Import servers & tunnels automatically"}
-              </div>
-            </button>
+            {onOpenConnectHashem && (
+              <button
+                type="button"
+                onClick={onOpenConnectHashem}
+                className="group flex flex-col items-start rounded-[8px] border border-border bg-surface p-5 text-start transition-all duration-150 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border bg-raised text-accent-text">
+                  <Link2 className="h-5 w-5" strokeWidth={1.5} />
+                </div>
+                <div className="mt-4 text-[15px] font-semibold text-text">
+                  {isFa ? "اتصال به پنل هاشم" : "Connect Hashem"}
+                </div>
+                <div className="mt-1 text-[12.5px] text-muted">
+                  {isFa ? "دیدن تانل‌ها و تغییر SNI آن‌ها" : "See your tunnels and change their SNI"}
+                </div>
+              </button>
+            )}
           </div>
         </div>
 
@@ -672,7 +736,7 @@ export function HomePage({
     <div className="relative flex h-full w-full flex-col overflow-y-auto bg-bg">
       <div className="mx-auto flex w-full max-w-[1220px] flex-col gap-6 px-4 py-5 pb-24 sm:px-6 md:pb-8">
         {/* 3-step setup progress strip (always clickable, never a dead end) */}
-        {!hashemConn && (iranServers.length === 0 || foreignServers.length === 0) && (
+        {(iranServers.length === 0 || foreignServers.length === 0) && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-surface px-3.5 py-2.5">
             <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
               <button
@@ -728,15 +792,26 @@ export function HomePage({
                 {isFa ? "اسکن" : "Scan"}
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenConnectHashem?.()}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-bg px-2.5 py-1 text-[12px] font-medium text-muted hover:border-accent hover:text-text"
-            >
-              <Link2 className="h-3.5 w-3.5 text-accent-text" />
-              {isFa ? "اتصال به هاشم" : "Connect Hashem"}
-            </button>
+            {onOpenConnectHashem && (
+              <button
+                type="button"
+                onClick={onOpenConnectHashem}
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-bg px-2.5 py-1 text-[12px] font-medium text-muted hover:border-accent hover:text-text"
+              >
+                <Link2 className="h-3.5 w-3.5 text-accent-text" />
+                {isFa ? "اتصال به هاشم" : "Connect Hashem"}
+              </button>
+            )}
           </div>
+        )}
+
+        {severalSelected && !isDemoMode && (
+          <p className="text-[12px] text-muted">
+            {isFa ? "هر اسکن از یک سرور ایران به یک سرور خارج تست می‌کند: " : "Each scan tests one Iran server to one server abroad: "}
+            <bdi dir="ltr" className="font-mono text-text">
+              {[selectedIranServers[0]?.name, selectedForeignServers[0]?.name].filter(Boolean).join(" → ")}
+            </bdi>
+          </p>
         )}
 
         {/* Preset bar + quick add slots above the multi-server map */}
@@ -763,42 +838,36 @@ export function HomePage({
                 {item.label}
               </button>
             ))}
-            {!hashemConn && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setModalRole("iran")}
-                  className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-dashed border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  {isFa ? "سرور ایران" : "Iran"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalRole("foreign")}
-                  className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-dashed border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  {isFa ? "سرور خارج" : "Foreign"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenConnectHashem?.()}
-                  className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
-                >
-                  <Link2 className="h-3.5 w-3.5 text-accent-text" />
-                  {isFa ? "هاشم" : "Hashem"}
-                </button>
-              </>
+            <button
+              type="button"
+              onClick={() => setModalRole("iran")}
+              className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-dashed border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {isFa ? "سرور ایران" : "Iran"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalRole("foreign")}
+              className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-dashed border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {isFa ? "سرور خارج" : "Foreign"}
+            </button>
+            {onOpenConnectHashem && (
+              <button
+                type="button"
+                onClick={onOpenConnectHashem}
+                className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 text-[12px] text-muted hover:border-accent hover:text-text"
+              >
+                <Link2 className="h-3.5 w-3.5 text-accent-text" />
+                {isFa ? "هاشم" : "Hashem"}
+              </button>
             )}
           </div>
 
           <span className="text-[12px] text-muted">
-            {hashemStatus === "connected" && hashemConn
-              ? isFa
-                ? `هاشم متصل (${hashemConn.panelVersion})`
-                : `Hashem ${hashemConn.panelVersion}`
-              : lastScanRelative
+            {lastScanRelative
                 ? t("home.lastScan", { time: lastScanRelative })
                 : t("home.lastScanNever")}
           </span>
@@ -848,12 +917,9 @@ export function HomePage({
           collapsed={state === "done" && mapCollapsed}
           vertical={isMobile}
           nxLinks={nxLinks}
-          nxNewNodeIds={nxNewNodeIds}
-          nxMissingAgentIds={nxMissingAgentIds}
           onToggleCollapse={() => setMapCollapsed((c) => !c)}
           onToggleIran={toggleIran}
           onToggleForeign={toggleForeign}
-          onEnableAgent={(srv) => setAgentModalServer(srv)}
         />
 
         {/* Hero Scan Button <-> Shared-layout morph to Segmented Progress Bar + Cancel */}
@@ -974,9 +1040,7 @@ export function HomePage({
                     className="h-6 w-auto text-accent-fg"
                   />
                   <span className="text-[16px] font-semibold">
-                    {selectedServerCount > 2
-                      ? t("home.scanServers", { count: selectedServerCount })
-                      : t("home.scanCta")}
+                    {t("home.scanCta")}
                   </span>
                 </span>
                 <kbd
@@ -991,32 +1055,16 @@ export function HomePage({
         </div>
 
         {/* Fuller Home: Two-column layout on wide screens (Best SNIs left, Fleet/Config/Changes/Trend right), 24px gap */}
-        {appliedBackup && (
-          <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[color-mix(in_srgb,var(--ok)_40%,transparent)] bg-[color-mix(in_srgb,var(--ok)_10%,transparent)] px-4 py-2.5 text-[13px]">
-            <span className="text-text">
-              Applied <bdi dir="ltr" className="font-mono font-medium">{appliedBackup.newSni}</bdi> to{" "}
-              <bdi dir="ltr" className="font-mono">{appliedBackup.target}</bdi>
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setAppliedBackup(null)}
-            >
-              Undo
-            </Button>
-          </div>
-        )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left (wider): Ranked Best SNIs Leaderboard */}
           <div className="lg:col-span-8">
             <BestSnisList
               results={activeResults}
-              iranServers={selectedIranServers}
-              foreignServers={selectedForeignServers}
+              iranServers={testedServers("iran")}
+              foreignServers={testedServers("foreign")}
               scanning={state === "scanning"}
-              isNxMode={isNxMode}
-              onApplyNx={(domain) => setApplyModalDomain(domain)}
+              onApplyNx={onApplyNx}
               onAddMoreSnis={onOpenLibrary}
             />
           </div>
@@ -1035,7 +1083,7 @@ export function HomePage({
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <bdi dir="ltr" className="truncate font-mono text-[13px] text-text">
-                    {appliedBackup ? appliedBackup.newSni : currentActiveSni}
+                    {currentActiveSni}
                   </bdi>
                   <span
                     className={cn(
@@ -1053,63 +1101,25 @@ export function HomePage({
               </div>
             )}
 
-            {/* Fleet status: compact summary ("5 of 5 ready") + dots; list only problem servers */}
-            {(() => {
-              const allSelected = [...selectedIranServers, ...selectedForeignServers];
-              const problemServers = allSelected.filter((s) =>
-                (nxMissingAgentIds ?? []).includes(s.id)
-              );
-              const readyCount = allSelected.length - problemServers.length;
-              return (
-                <div className="rounded-[8px] border border-border bg-surface p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[13px] font-medium text-text">
-                      {t("home.fleetStatus")}
-                    </h3>
-                    <bdi dir="ltr" className="font-mono text-[12px] text-ok-text tabular-nums">
-                      {readyCount}/{allSelected.length} {isFa ? "آماده" : "ready"}
-                    </bdi>
-                  </div>
-                  <div className="mt-2.5 flex items-center gap-2">
-                    {allSelected.map((srv) => {
-                      const hasIssue = (nxMissingAgentIds ?? []).includes(srv.id);
-                      return (
-                        <span
-                          key={srv.id}
-                          title={`${srv.name} — ${hasIssue ? "Agent missing" : "Agent ready"}`}
-                          className={cn(
-                            "h-2.5 w-2.5 rounded-full",
-                            hasIssue ? "bg-warn" : "bg-ok"
-                          )}
-                        />
-                      );
-                    })}
-                  </div>
-                  {problemServers.length > 0 && (
-                    <div className="mt-3 space-y-1.5 border-t border-border pt-2.5">
-                      {problemServers.map((srv) => (
-                        <div
-                          key={srv.id}
-                          className="flex items-center justify-between gap-2 text-[12px]"
-                        >
-                          <bdi dir="ltr" className="truncate font-mono text-warn-text">
-                            {srv.name}
-                          </bdi>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setAgentModalServer(srv)}
-                            className="h-6 px-2 text-[11px]"
-                          >
-                            Enable testing
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+            {/* Fleet status: a server is ready once it has really connected */}
+            <div className="rounded-[8px] border border-border bg-surface p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[13px] font-medium text-text">{t("home.fleetStatus")}</h3>
+                <bdi dir="ltr" className="font-mono text-[12px] text-ok-text tabular-nums">
+                  {selectedServers.filter((s) => s.lastConnectedAt).length}/{selectedServers.length}{" "}
+                  {isFa ? "آماده" : "ready"}
+                </bdi>
+              </div>
+              <div className="mt-2.5 flex items-center gap-2">
+                {selectedServers.map((srv) => (
+                  <span
+                    key={srv.id}
+                    title={`${srv.name}: ${srv.lastConnectedAt ? "ready" : "not connected yet"}`}
+                    className={cn("h-2.5 w-2.5 rounded-full", srv.lastConnectedAt ? "bg-ok" : "bg-muted")}
+                  />
+                ))}
+              </div>
+            </div>
 
             {/* What changed */}
             {changes.length > 0 && (
@@ -1177,9 +1187,7 @@ export function HomePage({
           >
             <JafarLogo variant="mark" className="h-5 w-auto text-accent-fg" />
             <span>
-              {selectedServerCount > 2
-                ? t("home.scanServers", { count: selectedServerCount })
-                : t("home.scanCta")}
+              {t("home.scanCta")}
             </span>
           </button>
         </div>
@@ -1197,99 +1205,6 @@ export function HomePage({
               await onRefreshAll?.();
             }}
           />
-        )}
-      </AnimatePresence>
-
-      {/* NX Apply Diff + Confirm Modal */}
-      <AnimatePresence>
-        {applyModalDomain && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setApplyModalDomain(null);
-            }}
-          >
-            <div className="w-full max-w-[440px] rounded-[8px] border border-border bg-surface p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-[15px] font-semibold text-text">Apply SNI to tunnel profile</h3>
-                <button
-                  type="button"
-                  onClick={() => setApplyModalDomain(null)}
-                  className="text-muted hover:text-text"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="space-y-2 rounded-[6px] border border-border bg-bg p-3 font-mono text-[12px]">
-                <div className="text-muted">Target: tunnel-eu · profile #1 (REALITY)</div>
-                <div className="text-muted">Affected nodes: Tehran-Shatel-01, Hetzner-FSN1-02</div>
-                <div className="pt-1 text-fail-text">- {currentActiveSni ?? "—"}</div>
-                <div className="text-ok-text">+ {applyModalDomain}</div>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" size="sm" onClick={() => setApplyModalDomain(null)}>
-                  Cancel
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setAppliedBackup({
-                      oldSni: currentActiveSni ?? "—",
-                      newSni: applyModalDomain,
-                      target: "tunnel-eu (profile #1)",
-                    });
-                    setApplyModalDomain(null);
-                  }}
-                >
-                  Confirm & Apply
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* NX Enable Testing (SSH or One-Line Install Command) Modal */}
-      <AnimatePresence>
-        {agentModalServer && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setAgentModalServer(null);
-            }}
-          >
-            <div className="w-full max-w-[480px] rounded-[8px] border border-border bg-surface p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-[15px] font-semibold text-text">
-                  Enable testing · <bdi dir="ltr" className="font-mono">{agentModalServer.name}</bdi>
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setAgentModalServer(null)}
-                  className="text-muted hover:text-text"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="space-y-2 rounded-[6px] border border-border bg-bg p-3">
-                <div className="text-[12px] font-medium text-text">Copy install command</div>
-                <pre dir="ltr" className="overflow-x-auto font-mono text-[11px] text-muted">
-                  {`curl -fsSL https://jafar.local/install-agent.sh | bash -s -- --token jfr_once_8k9x2`}
-                </pre>
-                <div className="text-[11px] text-warn-text">
-                  Note: Open the temporary responder port in your firewall; NX Panel does not open ports.
-                </div>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" size="sm" onClick={() => setAgentModalServer(null)}>
-                  Install over SSH
-                </Button>
-                <Button size="sm" onClick={() => setAgentModalServer(null)}>
-                  Copy command
-                </Button>
-              </div>
-            </div>
-          </div>
         )}
       </AnimatePresence>
     </div>

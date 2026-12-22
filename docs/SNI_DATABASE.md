@@ -34,12 +34,15 @@ Every clean candidate is checked by `scripts/build-sni-db.go`:
 Iranian domains are tagged `iran` (`country: "IR"`) and kept visible with a contextual note:
 
 - Fit **Iran-relay tunnels** and **international internet shutdowns**.
+- A large scan sends the best 50 foreign **and** the best 50 Iranian domains to the REALITY path (tunnel) test.
+- Entries tagged `iran-only` are hosted in Iran and did not answer from abroad at build time. Only a scan from Iran can judge them.
 - In a **direct REALITY setup**, the foreign server dials `dest` itself, so an Iran-only host may be slower or unreachable from abroad.
 
 ## Rebuilding
 
 ```bash
-go run scripts/build-sni-db.go
+go run scripts/build-sni-db.go         # everything
+go run scripts/build-sni-db.go -iran   # only add new sites from scripts/iran-candidates.txt
 ```
 
 ## Over-the-Air Updates

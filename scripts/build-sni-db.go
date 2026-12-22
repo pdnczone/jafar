@@ -4,17 +4,23 @@ import (
 	"archive/zip"
 	"bufio"
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"crypto/tls"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -351,13 +357,195 @@ func fetchPeterLoweTrackers(into map[string]string) int {
 	return added
 }
 
+// iranCandidates reads scripts/iran-candidates.txt: "[category]" lines, then
+// one site per line.
+func iranCandidates() []candidate {
+	b, err := os.ReadFile(filepath.Join("scripts", "iran-candidates.txt"))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	kinds := map[string]candidate{
+		"iranian":   {provider: "Iranian E-Commerce & Services", tags: []string{"iran", "iranian-service"}},
+		"education": {provider: "Iranian Universities & Education", tags: []string{"iran", "education"}},
+		"finance":   {provider: "Iranian Banking & Finance", tags: []string{"iran", "bank-gov"}},
+	}
+	var out []candidate
+	cat := ""
+	for _, line := range strings.Split(string(b), "\n") {
+		line = strings.ToLower(strings.TrimSpace(line))
+		if line == "" || line[0] == '#' {
+			continue
+		}
+		if line[0] == '[' {
+			cat = strings.Trim(line, "[]")
+			continue
+		}
+		c := kinds[cat]
+		c.domain, c.category, c.country, c.source = line, cat, "IR", "iranian-top-sites"
+		out = append(out, c)
+	}
+	return out
+}
+
+// iranRanges are the IPv4 ranges registered in Iran, from the bundled table.
+func iranRanges() [][2]uint32 {
+	f, err := os.Open(filepath.Join("src-tauri", "resources", "asn", "ip2asn-v4-u32.tsv.gz"))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	defer f.Close()
+	zr, err := gzip.NewReader(f)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	var out [][2]uint32
+	sc := bufio.NewScanner(zr)
+	for sc.Scan() {
+		p := strings.Split(sc.Text(), "\t")
+		if len(p) < 4 || p[3] != "IR" {
+			continue
+		}
+		a, err1 := strconv.ParseUint(p[0], 10, 32)
+		b, err2 := strconv.ParseUint(p[1], 10, 32)
+		if err1 == nil && err2 == nil {
+			out = append(out, [2]uint32{uint32(a), uint32(b)})
+		}
+	}
+	return out
+}
+
+// checkIranSite checks the bare name, then www. A site hosted in Iran that
+// never answers from here is kept with the tag "iran-only": many Iranian
+// sites ignore foreign visitors, and only a scan from Iran can judge them.
+func checkIranSite(c candidate, iran [][2]uint32) (SniEntry, bool) {
+	site := c.domain
+	silent := ""
+	for _, d := range []string{site, "www." + site} {
+		ips, err := net.LookupIP(d)
+		if err != nil || len(ips) == 0 {
+			continue
+		}
+		c.domain = d
+		if e, ok := checkDomain(c); ok {
+			return e, true
+		}
+		ip4 := ips[0].To4()
+		if silent != "" || ip4 == nil {
+			continue
+		}
+		n := binary.BigEndian.Uint32(ip4)
+		if !slices.ContainsFunc(iran, func(r [2]uint32) bool { return r[0] <= n && n <= r[1] }) {
+			continue
+		}
+		// Any TLS answer means it can be judged from here, and it failed. The
+		// TCP connect alone proves nothing: a VPN here accepts every address.
+		conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 8 * time.Second}, "tcp", net.JoinHostPort(d, "443"),
+			&tls.Config{ServerName: d, InsecureSkipVerify: true})
+		if err == nil {
+			_ = conn.Close()
+			continue
+		}
+		var ne net.Error
+		if errors.As(err, &ne) && ne.Timeout() {
+			silent = d
+		}
+	}
+	if silent == "" {
+		return SniEntry{}, false
+	}
+	return SniEntry{
+		Domain: silent, Category: c.category, Provider: c.provider, Country: c.country,
+		Tags: append(append([]string{}, c.tags...), "iran-only"), Source: c.source,
+	}, true
+}
+
+// addIranSites checks the Iranian candidates and adds the good ones to list.
+func addIranSites(list []SniEntry, blocklist map[string]string) []SniEntry {
+	have := map[string]bool{}
+	for _, e := range list {
+		have[registrableDomain(e.Domain)] = true
+	}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, 60)
+	iran := iranRanges()
+	for _, c := range iranCandidates() {
+		reg := registrableDomain(c.domain)
+		if have[reg] || blocklist[reg] != "" {
+			continue
+		}
+		have[reg] = true
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			if e, ok := checkIranSite(c, iran); ok {
+				mu.Lock()
+				list = append(list, e)
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	return list
+}
+
+// writeDatabase sorts and writes the list with its checksum file.
+func writeDatabase(db SniDatabase) string {
+	sort.Slice(db.Entries, func(i, j int) bool {
+		a, b := db.Entries[i], db.Entries[j]
+		if a.Country != b.Country {
+			return a.Country < b.Country
+		}
+		return a.Domain < b.Domain
+	})
+	db.Kept = len(db.Entries)
+	db.GeneratedAt = time.Now().UTC().Format(time.RFC3339)
+	outPath := filepath.Join("src-tauri", "resources", "sni-db.json")
+	b, _ := json.MarshalIndent(db, "", "  ")
+	if err := os.WriteFile(outPath, b, 0644); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	sum := sha256.Sum256(b)
+	shaHex := hex.EncodeToString(sum[:])
+	if err := os.WriteFile(filepath.Join("src-tauri", "resources", "sni-db.sha256"), []byte(shaHex+"  sni-db.json\n"), 0644); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	return shaHex
+}
+
 func main() {
+	iranOnly := flag.Bool("iran", false, "Only check scripts/iran-candidates.txt and add the good ones to the current list")
+	flag.Parse()
 	blocklist := map[string]string{}
 	nIran := loadBlocklistFile(filepath.Join("scripts", "iran-blocked.txt"), blocklist, "iran-blocked")
 	nTrackLocal := loadBlocklistFile(filepath.Join("scripts", "ad-trackers.txt"), blocklist, "ad-tracker")
 	nTrackRemote := fetchPeterLoweTrackers(blocklist)
 	fmt.Printf("Loaded blocklists: iran-blocked=%d, ad-trackers-local=%d, peter-lowe=%d (total unique=%d)\n",
 		nIran, nTrackLocal, nTrackRemote, len(blocklist))
+
+	if *iranOnly {
+		var db SniDatabase
+		b, err := os.ReadFile(filepath.Join("src-tauri", "resources", "sni-db.json"))
+		if err == nil {
+			err = json.Unmarshal(b, &db)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		before := len(db.Entries)
+		db.Entries = addIranSites(db.Entries, blocklist)
+		writeDatabase(db)
+		fmt.Printf("Added %d Iranian sites\n", len(db.Entries)-before)
+		return
+	}
 
 	seen := map[string]bool{}
 	var all []candidate
@@ -450,36 +638,20 @@ func main() {
 	}
 	wg.Wait()
 
-	sort.Slice(kept, func(i, j int) bool {
-		if kept[i].Country != kept[j].Country {
-			return kept[i].Country < kept[j].Country
-		}
-		return kept[i].Domain < kept[j].Domain
-	})
+	kept = addIranSites(kept, blocklist)
 
 	db := SniDatabase{
-		Schema:      1,
-		GeneratedAt: time.Now().UTC().Format(time.RFC3339),
+		Schema: 1,
 		Sources: []string{
 			"Curated REALITY targets (Cloud/CDN, Software/Updates, Gaming, News, E-Commerce, Education)",
 			"Iranian Top Services, Universities & Banking/Gov",
 			"Tranco Top-Sites List (https://tranco-list.eu/)",
 		},
 		Checked: len(all),
-		Kept:    len(kept),
 		Entries: kept,
 	}
 
-	outPath := filepath.Join("src-tauri", "resources", "sni-db.json")
-	_ = os.MkdirAll(filepath.Dir(outPath), 0755)
-	b, _ := json.MarshalIndent(db, "", "  ")
-	if err := os.WriteFile(outPath, b, 0644); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	sum := sha256.Sum256(b)
-	shaHex := hex.EncodeToString(sum[:])
-	_ = os.WriteFile(filepath.Join("src-tauri", "resources", "sni-db.sha256"), []byte(shaHex+"  sni-db.json\n"), 0644)
+	shaHex := writeDatabase(db)
 
 	byCat := map[string]int{}
 	byCountry := map[string]int{}

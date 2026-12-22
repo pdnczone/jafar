@@ -15,8 +15,9 @@ export function deriveAttempts(result: ScanResult, count = 8): AttemptSample[] {
   if (result.attempts && result.attempts.length > 0) {
     return result.attempts;
   }
-  const rate = result.realitySuccessRate ?? (result.eligible ? 1 : 0);
-  const okCount = Math.round(rate * count);
+  // Not tested: leave every tick pending instead of showing a made-up pass.
+  if (result.realitySuccessRate == null && result.eligible) return [];
+  const okCount = Math.round(((result.realitySuccessRate ?? 0) / 100) * count);
   const failStatus =
     result.dpiStatus === "rst"
       ? "rst"

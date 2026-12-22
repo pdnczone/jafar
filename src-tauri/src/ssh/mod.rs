@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -607,6 +608,7 @@ pub async fn run_remote_probe_stream<F>(
     remote_bin: &str,
     subcommand: &str,
     stdin_json: &str,
+    cancel: &AtomicBool,
     mut on_line: F,
 ) -> Result<(), String>
 where
@@ -631,7 +633,20 @@ where
         .map_err(|e| format!("Failed to close probe stdin: {}", e))?;
 
     let mut buffer = String::new();
-    while let Some(msg) = channel.wait().await {
+    let mut exit_code = None;
+    loop {
+        if cancel.load(Ordering::SeqCst) {
+            let _ = channel.signal(russh::Sig::TERM).await;
+            let _ = channel.close().await;
+            return Ok(());
+        }
+        let msg = tokio::select! {
+            msg = channel.wait() => match msg {
+                Some(msg) => msg,
+                None => break,
+            },
+            _ = tokio::time::sleep(Duration::from_millis(250)) => continue,
+        };
         match msg {
             ChannelMsg::Data { data } => {
                 buffer.push_str(&String::from_utf8_lossy(&data));
@@ -651,14 +666,21 @@ where
                     );
                 }
             }
-            ChannelMsg::ExitStatus { .. } => {}
+            ChannelMsg::ExitStatus { exit_status } => exit_code = Some(exit_status),
             _ => {}
         }
     }
     if !buffer.trim().is_empty() {
         on_line(buffer.trim().to_string());
     }
-    Ok(())
+    if cancel.load(Ordering::SeqCst) {
+        return Ok(());
+    }
+    match exit_code {
+        Some(0) => Ok(()),
+        Some(code) => Err(format!("The probe on the server stopped with code {}", code)),
+        None => Err("The connection to the server was lost during the scan".into()),
+    }
 }
 
 pub struct ForeignResponderHandle {
@@ -857,5 +879,40 @@ mod live_ssh_tests {
         let (r, _) = test_server_ssh_with_creds(&mk_srv("127.0.0.1", port, &user, "key", Some(pub_path)), true, None, None).await;
         println!("CASE public_key_selected => status={} code={:?} msg={}", r.status, r.error_code, r.message);
         assert_eq!(r.error_code.as_deref(), Some("public_key_selected"));
+    }
+
+    /// Needs a real SSH server: JAFAR_TEST_SSH_PORT, _USER, _GOOD_KEY and
+    /// JAFAR_TEST_SCRIPT (a shell script that runs its first argument).
+    #[tokio::test]
+    #[ignore]
+    async fn remote_probe_stream() {
+        let env = |k: &str| std::env::var(k).unwrap();
+        let port = env("JAFAR_TEST_SSH_PORT").parse().unwrap();
+        let srv = mk_srv("127.0.0.1", port, &env("JAFAR_TEST_SSH_USER"), "key", Some(env("JAFAR_TEST_SSH_GOOD_KEY")));
+        let (session, _) = connect_ssh_with_creds(&srv, true, None, None).await.map_err(|e| e.message).unwrap();
+        let bin = env("JAFAR_TEST_SCRIPT");
+        let cancel = AtomicBool::new(false);
+
+        let mut lines = vec![];
+        let r = run_remote_probe_stream(&session, &bin, "ok", "{\"a\":1}", &cancel, |l| lines.push(l)).await;
+        assert_eq!((r, lines), (Ok(()), vec!["{\"a\":1}".to_string(), "last".to_string()]));
+
+        let r = run_remote_probe_stream(&session, &bin, "fail", "", &cancel, |_| {}).await;
+        println!("fail => {r:?}");
+        assert!(r.is_err());
+
+        for mode in ["quiet", "busy"] {
+            cancel.store(false, Ordering::SeqCst);
+            let started = std::time::Instant::now();
+            let (r, _) = tokio::join!(
+                run_remote_probe_stream(&session, &bin, mode, "", &cancel, |_| {}),
+                async {
+                    tokio::time::sleep(Duration::from_millis(700)).await;
+                    cancel.store(true, Ordering::SeqCst);
+                }
+            );
+            assert_eq!(r, Ok(()));
+            assert!(started.elapsed() < Duration::from_secs(3), "{mode}: {:?}", started.elapsed());
+        }
     }
 }

@@ -53,38 +53,33 @@
   "name": "Jafar",
   "publisher": "pdnczone",
   "requires": {
-    "panel": "\u003e=0.0.3"
+    "panel": ">=0.3.0"
   },
   "scopes": [
     {
-      "purpose": "Discover NX nodes and classify them into Iran and Abroad zones on the network map.",
+      "purpose": "List your nodes and sort them into Iran and abroad.",
       "scope": "nodes:read"
     },
     {
-      "purpose": "Detect tunnel topology (relay/origin roles and reverse vs direct test direction).",
+      "purpose": "List tunnels and the REALITY SNI each of their profiles uses.",
       "scope": "tunnels:read"
     },
     {
-      "purpose": "Inspect REALITY templates attached to nodes.",
-      "scope": "templates:read"
-    },
-    {
-      "purpose": "Read direct REALITY inbounds on standalone nodes.",
+      "purpose": "List REALITY inbounds and the SNI each one uses.",
       "scope": "pool:read"
     },
     {
-      "purpose": "Apply a tested SNI to a tunnel REALITY profile (with diff confirmation and Undo).",
+      "purpose": "Change the SNI of a tunnel profile you confirm, and undo it.",
       "scope": "tunnels:write"
     },
     {
-      "purpose": "Apply a tested SNI to a direct REALITY inbound (with diff confirmation and Undo).",
+      "purpose": "Change the SNI of an inbound you confirm, and undo it.",
       "scope": "pool:write"
     }
   ],
   "setup": "/nx/setup",
-  "signature": "GwFI4b5WO92f1egV7SG9ZPau2x0G/r3BYmBat7fm1fNGZV84fN1GWb+oTxswJ3HbzMrQAjw1ejXGgqegRS+fAA==",
   "slug": "jafar",
   "ui": "/",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "webhook": "/nx/events"
 }

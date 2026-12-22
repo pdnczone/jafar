@@ -30,7 +30,7 @@ import (
 )
 
 const (
-	jafarVersion   = "1.1.0"
+	jafarVersion   = "1.2.0"
 	maxFailedLogin = 5
 	lockoutDur     = 15 * time.Minute
 	sessionTTL     = 12 * time.Hour

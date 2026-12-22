@@ -1,6 +1,6 @@
 services:
   jafar-addon:
-    image: ghcr.io/pdnczone/jafar-addon:1.1.0
+    image: ghcr.io/pdnczone/jafar-addon:${NX_ADDON_VERSION:-1.2.0}
     container_name: jafar-addon
     restart: unless-stopped
     ports:

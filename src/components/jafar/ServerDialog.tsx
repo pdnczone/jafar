@@ -27,6 +27,8 @@ interface ServerDialogProps {
   mode?: DialogMode;
   initialRole: ServerRole;
   existingServer?: Server | null;
+  /** Fills in a new server's name and address. */
+  prefill?: { name: string; host: string };
   onClose: () => void;
   onSaved: (server: Server) => Promise<void> | void;
 }
@@ -80,6 +82,7 @@ export function ServerDialog({
   mode = "add",
   initialRole,
   existingServer = null,
+  prefill,
   onClose,
   onSaved,
 }: ServerDialogProps) {
@@ -118,8 +121,8 @@ export function ServerDialog({
   useEffect(() => {
     if (!open) return;
     setRole(existingServer?.role ?? initialRole);
-    setName(existingServer?.name ?? "");
-    setHost(existingServer?.host ?? "");
+    setName(existingServer?.name ?? prefill?.name ?? "");
+    setHost(existingServer?.host ?? prefill?.host ?? "");
     setPort(String(existingServer?.port ?? 22));
     setUsername(existingServer?.username ?? "root");
     setAuthType(existingServer?.authType ?? "key");
@@ -145,7 +148,7 @@ export function ServerDialog({
 
     const timer = window.setTimeout(() => hostInputRef.current?.focus(), 20);
     return () => window.clearTimeout(timer);
-  }, [open, initialRole, existingServer]);
+  }, [open, initialRole, existingServer, prefill]);
 
   // Esc closes dialog
   useEffect(() => {

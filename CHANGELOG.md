@@ -2,6 +2,33 @@
 
 All notable changes to Jafar are documented in this file.
 
+## [1.2.0] — 2026-12-22
+
+### Added
+- **New Hashem page, in the desktop app and the Linux web panel.** Sign in with your Hashem user name and password (two-factor codes work). It lists the REALITY tunnels and servers, changes a tunnel's SNI on both ends, restores the old one if the tunnel does not come back up, and undoes a change later. A server from Hashem can be added to Jafar for scanning.
+- **NX Panel page.** Lists the nodes, REALITY tunnel profiles and REALITY inbounds of your NX panel, changes an SNI after a preview and a confirmation, and undoes it. Undo survives a restart.
+- `install.sh` installs, updates and removes the NX addon with the arguments NX Panel gives it, as a systemd service or a Docker stack.
+- 223 more Iranian sites in the SNI list (293 in all). Sites that only answer inside Iran are marked `iran-only`.
+- A large scan now sends the best 50 foreign and the best 50 Iranian sites to the tunnel test, not only the first 50.
+
+### Changed
+- The standalone Linux panel's service is now `jafar-panel.service`. Newer Hashem releases delete a service named `jafar.service`, which stopped Jafar on the same server. Updating moves it over and keeps the data.
+- Connecting Hashem no longer replaces your own servers in Jafar.
+
+### Fixed
+- Jafar works with Hashem releases that no longer include the Jafar addon.
+- The add-server window shows its labels instead of internal names like `dialog.hostLabel`.
+- Changing an SNI in NX used addresses and fields that NX does not have, so it never worked.
+- A scan whose tunnel test could not start no longer marks every site as blocked, and a lost server connection is reported.
+- Cancelling a scan stops it at once.
+- Results show real history instead of made-up ranks and charts. A server that never connected is no longer shown as ready.
+- Updating the Linux server restarts it, and the installer prints the right username and address.
+
+### Removed
+- Pairing with a code and the old Hashem pages, most of whose buttons sent requests Hashem does not have.
+- The "install agent" command for NX nodes: there is no agent.
+- The `templates:read` scope, which was never used. The addon now needs NX Panel 0.3.0 or later.
+
 ## [1.1.0] — 2026-12-14
 
 ### Fixed

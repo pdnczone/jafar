@@ -29,7 +29,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/pdnczone/jafar/main/install.
 - **Tested where it matters.** Lists of "good SNIs" go stale in days and were never tested on your network. Jafar tests from your own Iran servers and your own internet, to your own foreign servers.
 - **The same ClientHello as your clients.** The REALITY path test uses a real Chrome fingerprint (uTLS), so the filter sees exactly what it sees from `fp=chrome`.
 - **One answer, not a spreadsheet.** Each SNI gets a grade from A to F and a one-line reason. Copy the winner as an SNI, as `realitySettings`, or as a full inbound.
-- **Fits your panel.** Runs inside [Hashem](https://github.com/pdnczone/hashem-panel) and NX Panel, picks up your servers and tunnels on its own, and can apply a new SNI to a tunnel with automatic rollback.
+- **Fits your panel.** Connects to [Hashem](https://github.com/pdnczone/hashem-panel) and runs inside NX Panel, shows your servers and tunnels, and can apply a new SNI to a tunnel with automatic rollback.
 
 ## How it works
 
@@ -91,9 +91,13 @@ xattr -dr com.apple.quarantine /Applications/Jafar.app
 
 On Windows, choose **More info → Run anyway**.
 
-### Inside Hashem
+### With Hashem
 
-Open **Jafar** in Hashem's menu and press **Install**. Your Hashem servers and tunnels appear in Jafar without any setup, and you open it from Hashem without a second login. You can also connect the Jafar desktop app to Hashem via **Settings → Connected apps** for full remote control of your fleet.
+Open **Hashem** in Jafar (desktop app or Linux web panel) and sign in with your Hashem address, user name and password. The password is not saved and nothing is installed on Hashem. You see your REALITY tunnels and servers, and can change a tunnel's SNI on both ends; if the tunnel does not come back up, the old SNI is restored. Changing Xray tunnels needs Hashem Pro.
+
+### Inside Hashem 3.4 – 3.5.0
+
+Open **Jafar** in Hashem's menu and press **Install**. This works in Hashem 3.4 and 3.5.0 only; later releases no longer include Jafar.
 
 ### NX Panel addon
 
@@ -133,7 +137,7 @@ jafar uninstall         Remove Jafar
 
 - **Linux server:** Ubuntu 20.04+, Debian 11+ or a RHEL-family system, `amd64` or `arm64`, root access.
 - **Desktop:** macOS 11+, Windows 10+, or a recent 64-bit Linux.
-- **For the REALITY path test:** a foreign server you can reach by SSH, or one linked through Hashem.
+- **For the REALITY path test:** a foreign server you can reach by SSH.
 
 ## Build from source
 
@@ -151,7 +155,7 @@ npm install
 npm run tauri dev
 ```
 
-Tests: `(cd core && go test -race ./...)`, `(cd probe && go test ./...)`, `(cd addon && go test ./...)`, `(cd src-tauri && cargo test)` and `npm run test:parity && npm run build`.
+Tests: `(cd core && go test -race ./...)`, `(cd probe && go test ./...)`, `(cd addon && go test ./...)`, `(cd src-tauri && cargo test)` and `npm run build`.
 
 Server bundles (web panel, `jafar-server`, probes, SNI list and ASN table): `./scripts/build-hashem-bundle.sh <version>`.
 

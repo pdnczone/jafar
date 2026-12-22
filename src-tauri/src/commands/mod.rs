@@ -168,7 +168,6 @@ pub async fn start_scan(
     state: State<'_, AppState>,
     input: ScanStartInput,
 ) -> Result<String, String> {
-    state.scan_cancel.store(false, Ordering::SeqCst);
     scanner::run_full_scan(
         app,
         state.db.clone(),
@@ -373,8 +372,8 @@ pub async fn update_sni_database(
         ),
         (
             "pdnczone-mirror",
-            "https://pdnczone.com/dl/jafar/sni-db.json",
-            "https://pdnczone.com/dl/jafar/sni-db.sha256",
+            "https://pdnczone.com/dl/github.com/pdnczone/jafar/releases/latest/download/sni-db.json",
+            "https://pdnczone.com/dl/github.com/pdnczone/jafar/releases/latest/download/sni-db.sha256",
         ),
     ];
 

@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-13T12:06:28Z",
+  "generatedAt": "2026-12-22T16:34:15Z",
   "sources": [
     "Curated REALITY targets (Cloud/CDN, Software/Updates, Gaming, News, E-Commerce, Education)",
     "Iranian Top Services, Universities \u0026 Banking/Gov",
     "Tranco Top-Sites List (https://tranco-list.eu/)"
   ],
   "checked": 8812,
-  "kept": 617,
+  "kept": 840,
   "entries": [
     {
       "domain": "1password.com",
@@ -6574,7 +6574,211 @@
       "issuer": "Amazon RSA 2048 M04"
     },
     {
+      "domain": "30book.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "7learn.com",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "aftabnews.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "agah.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "alaatv.com",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "alef.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "ana.press",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "anardoni.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "aparat.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "arzdigital.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "arzinja.info",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "asiatech.cloud",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "atu.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "avalform.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "azaronline.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "azki.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "azkivam.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "bahesab.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
       "country": "IR",
@@ -6622,6 +6826,30 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "bankpasargad.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "bartarinha.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
       "domain": "basalam.com",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6632,6 +6860,78 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "YE1"
+    },
+    {
+      "domain": "basu.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "beeptunes.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "berozkala.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "beytoote.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "bimebazar.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "bimeh.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
       "domain": "bitpin.ir",
@@ -6646,6 +6946,54 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "blogfa.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "borna.news",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "bourse24.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "boursenews.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
       "domain": "cafebazaar.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6658,6 +7006,54 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "cdn.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "cedarmaps.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "chabokan.net",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "charter118.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
       "domain": "chetor.com",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6668,6 +7064,114 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "YR1"
+    },
+    {
+      "domain": "chmail.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "civilica.com",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "click.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "dade2.net",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "daneshjooyar.com",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "darmankade.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "dbazi.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "delino.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "didar.me",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
       "domain": "digiato.com",
@@ -6692,6 +7196,42 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "digikalajet.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "digipay.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "digistyle.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
     },
     {
       "domain": "divar.ir",
@@ -6730,6 +7270,54 @@
       "issuer": "YR1"
     },
     {
+      "domain": "drsaina.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "ecoiran.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "eghamat24.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "eghtesadonline.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
       "domain": "eitaa.com",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6754,7 +7342,79 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "entekhabcenter.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "esam.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "etemadonline.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "excoino.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "exir.io",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
       "domain": "faradars.org",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "faradeed.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
       "country": "IR",
@@ -6778,7 +7438,31 @@
       "issuer": "YR2"
     },
     {
+      "domain": "farsroid.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
       "domain": "fidibo.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "filmnet.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
       "country": "IR",
@@ -6814,6 +7498,498 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "footballi.net",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "formaloo.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "gadgetnews.net",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "gajmarket.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "gamefa.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "gapfilm.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "getandroid.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "ghasedak24.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "git.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "goftino.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "gooshi.online",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "gsm.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "guilan.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "hamrah-mechanic.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "hamrahcard.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "hamravesh.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "hamshahrionline.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "hidoctor.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "hostiran.net",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "iau.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "iau.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "ibena.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "ifb.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "ikco.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "ilna.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "imna.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "iqna.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "iranestekhdam.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "iranhotelonline.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "iranicaserver.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "iraninsurance.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "iranketab.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "irantalent.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "irfarabi.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "iribnews.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "LiteSSL Pro RSA CA 2025"
+    },
+    {
+      "domain": "irnic.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "itna.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "jahannews.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "jamejamonline.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "janebi.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "jibit.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
       "domain": "jobinja.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6838,7 +8014,163 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "kanoon.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "karboom.io",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "karlancer.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "karnaval.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "ketabrah.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "khabarban.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "khabarfoori.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "khabarvarzeshi.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "khodro45.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "kifpool.me",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
       "domain": "kilid.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "kojaro.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "konkur.in",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "lastsecond.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
       "country": "IR",
@@ -6862,7 +8194,247 @@
       "issuer": "YE2"
     },
     {
+      "domain": "limoo.host",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
       "domain": "maktabkhooneh.org",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "maktabsharif.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "malltina.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "map.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "mashreghnews.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "meghdadit.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "melipayamak.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "melkradar.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "melovaz.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "metafootball.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "metrix.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "miare.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "mihanwebhost.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "milli.gold",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "mizanonline.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "mobile.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "mobit.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "modiseh.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "mofidonline.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "mopon.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
       "country": "IR",
@@ -6886,6 +8458,18 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "mui.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum OV TLS G2 R39 CA"
+    },
+    {
       "domain": "myket.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6896,6 +8480,42 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "namnak.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "navaar.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "navasan.net",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
     },
     {
       "domain": "neshan.org",
@@ -6910,6 +8530,78 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "netafraz.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "netbarg.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "nic.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "niniban.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "ninisite.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "nobat.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
       "domain": "nobitex.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6922,7 +8614,151 @@
       "issuer": "LiteSSL Pro RSA CA 2025"
     },
     {
+      "domain": "off.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "otaghak.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "p30download.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "pars.host",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "parscoders.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "parsgreen.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "parsian-bank.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "parsonline.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "parspack.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "payping.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "peivast.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "persianleague.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "pishgaman.net",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
       "country": "IR",
@@ -6946,6 +8782,42 @@
       "issuer": "YR1"
     },
     {
+      "domain": "porsline.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE1"
+    },
+    {
+      "domain": "qmb.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "qom.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "quera.org",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6956,6 +8828,366 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "YR1"
+    },
+    {
+      "domain": "rade.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "rahavard365.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "raja.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "rajanews.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "raychat.io",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "refah-bank.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "respina24.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum OV TLS G2 R39 CA"
+    },
+    {
+      "domain": "rokna.net",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "roocket.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "rubika.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "sabanet.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "sabzlearn.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "safar724.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Sectigo Public Server Authentication CA DV R36"
+    },
+    {
+      "domain": "saipacorp.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "sakhtafzarmag.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "sanjesh.org",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "sarzamindownload.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "seratnews.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "setare.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "shab.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "shahrsakhtafzar.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "shana.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "sharghdaily.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "shixon.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "sibapp.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "sibapp.net",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
+    },
+    {
+      "domain": "sibirani.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "sid.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "sms.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "snapp.doctor",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
     },
     {
       "domain": "snapp.ir",
@@ -6970,6 +9202,18 @@
       "issuer": "YR1"
     },
     {
+      "domain": "snapp.market",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "snappfood.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -6980,6 +9224,42 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "snapppay.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
+      "domain": "snapptrip.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "snn.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
     },
     {
       "domain": "soft98.ir",
@@ -6994,6 +9274,66 @@
       "issuer": "YR2"
     },
     {
+      "domain": "sotoon.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum OV TLS G2 R39 CA"
+    },
+    {
+      "domain": "sums.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "taaghche.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "tabdeal.org",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "taghvim.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "WE6"
+    },
+    {
       "domain": "takhfifan.com",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -7001,6 +9341,42 @@
       "tags": [
         "iran",
         "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "talahost.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "tamasha.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "tamland.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
       ],
       "source": "iranian-top-sites",
       "issuer": "Certum DV TLS G2 R39 CA"
@@ -7018,6 +9394,90 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "tara360.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum OV TLS G2 R39 CA"
+    },
+    {
+      "domain": "technogold.gold",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "technolife.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "tejaratefarda.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "tejaratnews.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "telewebion.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "LiteSSL Pro RSA CA 2025"
+    },
+    {
+      "domain": "tiva.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
       "domain": "torob.com",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -7028,6 +9488,30 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "torobpay.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "tsetmc.com",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
     },
     {
       "domain": "tums.ac.ir",
@@ -7042,6 +9526,18 @@
       "issuer": "YR1"
     },
     {
+      "domain": "uok.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "ut.ac.ir",
       "category": "education",
       "provider": "Iranian Universities",
@@ -7049,6 +9545,30 @@
       "tags": [
         "iran",
         "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "vajehyab.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "vandar.io",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
       ],
       "source": "iranian-top-sites",
       "issuer": "Certum DV TLS G2 R39 CA"
@@ -7076,6 +9596,30 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "LiteSSL Pro RSA CA 2025"
+    },
+    {
+      "domain": "wallgold.ir",
+      "category": "finance",
+      "provider": "Iranian Banking \u0026 Finance",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "bank-gov"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "way2pay.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
     },
     {
       "domain": "www.aparat.com",
@@ -7150,6 +9694,18 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "www.e-estekhdam.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "www.eghtesadnews.com",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -7174,6 +9730,18 @@
       "issuer": "YE1"
     },
     {
+      "domain": "www.ettelaat.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "www.filimo.com",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -7184,6 +9752,18 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "www.ion.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE1"
     },
     {
       "domain": "www.iranhost.com",
@@ -7294,6 +9874,18 @@
       "issuer": "Certum DV TLS G2 R39 CA"
     },
     {
+      "domain": "www.mums.ac.ir",
+      "category": "education",
+      "provider": "Iranian Universities \u0026 Education",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "education"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
       "domain": "www.namava.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -7307,6 +9899,30 @@
     },
     {
       "domain": "www.paziresh24.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "www.shahrekhabar.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "Certum DV TLS G2 R39 CA"
+    },
+    {
+      "domain": "www.snapp.express",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
       "country": "IR",
@@ -7390,6 +10006,54 @@
       "issuer": "YR1"
     },
     {
+      "domain": "yasdl.com",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
+    },
+    {
+      "domain": "yjc.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service",
+        "iran-only"
+      ],
+      "source": "iranian-top-sites"
+    },
+    {
+      "domain": "zanbil.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR1"
+    },
+    {
+      "domain": "zarebin.ir",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YE2"
+    },
+    {
       "domain": "zibal.ir",
       "category": "iranian",
       "provider": "Iranian E-Commerce \u0026 Services",
@@ -7412,6 +10076,18 @@
       ],
       "source": "iranian-top-sites",
       "issuer": "YR1"
+    },
+    {
+      "domain": "zoomtech.org",
+      "category": "iranian",
+      "provider": "Iranian E-Commerce \u0026 Services",
+      "country": "IR",
+      "tags": [
+        "iran",
+        "iranian-service"
+      ],
+      "source": "iranian-top-sites",
+      "issuer": "YR2"
     }
   ]
 }

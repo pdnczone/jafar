@@ -26,7 +26,22 @@ impl Database {
             .map_err(|e| format!("Failed to open SQLite database: {}", e))?;
         let db = Self { conn };
         db.init()?;
+        db.close_interrupted_scans()?;
         Ok(db)
+    }
+
+    /// A scan lives inside the app, so one still marked as running at startup
+    /// was cut off when the app closed.
+    fn close_interrupted_scans(&self) -> Result<(), String> {
+        self.conn
+            .execute(
+                "UPDATE scans SET status = 'failed', finished_at = ?1,
+                        error_message = 'The app was closed during this scan'
+                 WHERE status = 'running'",
+                params![Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+        Ok(())
     }
 
     pub fn open_in_memory() -> Result<Self, String> {
@@ -221,7 +236,10 @@ impl Database {
                 }
             }
             let tags_json = serde_json::to_string(&tags).unwrap_or_else(|_| "[]".to_string());
-            let notes = if entry.country.as_deref() == Some("IR") {
+            let notes = if tags.iter().any(|t| t == "iran-only") {
+                "Iranian domain that does not answer from abroad. Only a scan from Iran shows whether it works, and a foreign server cannot use it as its REALITY dest."
+                    .to_string()
+            } else if entry.country.as_deref() == Some("IR") {
                 "Iranian domain (TLS 1.3 + X25519 + h2 verified). Useful for Iran-relay tunnels; for direct setups REALITY dest is dialed from abroad so foreign domains usually score higher."
                     .to_string()
             } else if let Some(ref iss) = entry.issuer {
@@ -680,6 +698,14 @@ impl Database {
 
     pub fn insert_scan_result(&self, res: &ScanResult, raw_json: &str) -> Result<(), String> {
         let ips_json = serde_json::to_string(&res.resolved_ips).unwrap_or_else(|_| "[]".into());
+        // The second pass of a scan re-tests its best domains; its result
+        // replaces the first one.
+        self.conn
+            .execute(
+                "DELETE FROM scan_results WHERE scan_id = ?1 AND domain = ?2 AND vantage = ?3",
+                params![res.scan_id, res.domain, res.vantage],
+            )
+            .map_err(|e| e.to_string())?;
         self.conn
             .execute(
                 "INSERT INTO scan_results
@@ -760,8 +786,17 @@ impl Database {
                 "SELECT r.scan_id, s.started_at, r.score, r.eligible, r.tcp_avg_ms, r.reality_success_rate
                  FROM scan_results r
                  JOIN scans s ON s.id = r.scan_id
-                 WHERE r.domain = ?1 AND r.vantage = 'iran_vps'
-                 ORDER BY s.started_at ASC LIMIT 30",
+                 WHERE r.domain = ?1
+                   -- this PC's own results when no Iran server ever tested it
+                   AND r.vantage = CASE WHEN EXISTS (
+                         SELECT 1 FROM scan_results x
+                         WHERE x.domain = ?1 AND x.vantage = 'iran_vps')
+                       THEN 'iran_vps' ELSE 'local' END
+                   -- older versions stored both passes of a scan
+                   AND r.rowid = (SELECT MAX(d.rowid) FROM scan_results d
+                                  WHERE d.scan_id = r.scan_id AND d.domain = r.domain
+                                    AND d.vantage = r.vantage)
+                 ORDER BY s.started_at DESC LIMIT 30",
             )
             .map_err(|e| e.to_string())?;
 
@@ -782,6 +817,7 @@ impl Database {
         for item in rows {
             list.push(item.map_err(|e| e.to_string())?);
         }
+        list.reverse(); // the latest 30, oldest first
         Ok(list)
     }
 
@@ -820,7 +856,13 @@ impl Database {
             .prepare(
                 "SELECT id, iran_server_id, foreign_server_id, include_local, status,
                         total_targets, completed_targets, config_json, error_message,
-                        started_at, finished_at
+                        started_at, finished_at,
+                        (SELECT COUNT(DISTINCT r.domain) FROM scan_results r
+                         WHERE r.scan_id = scans.id AND r.eligible = 1
+                           AND r.vantage = CASE WHEN EXISTS (
+                                 SELECT 1 FROM scan_results x
+                                 WHERE x.scan_id = scans.id AND x.vantage = 'iran_vps')
+                               THEN 'iran_vps' ELSE 'local' END)
                  FROM scans ORDER BY started_at DESC LIMIT 50",
             )
             .map_err(|e| e.to_string())?;
@@ -839,6 +881,7 @@ impl Database {
                     error_message: row.get(8)?,
                     started_at: row.get(9)?,
                     finished_at: row.get(10)?,
+                    passed_targets: row.get(11)?,
                 })
             })
             .map_err(|e| e.to_string())?;
@@ -861,8 +904,12 @@ impl Database {
                         cert_expiry, ocsp_stapling, http_status, http_redirect_cross_domain,
                         dpi_status, reality_success_rate, reality_avg_ms, reality_throughput_kbps,
                         created_at
-                 FROM scan_results
+                 FROM scan_results r
                  WHERE scan_id = ?1
+                   -- older versions stored both passes of a scan
+                   AND r.rowid = (SELECT MAX(d.rowid) FROM scan_results d
+                                  WHERE d.scan_id = r.scan_id AND d.domain = r.domain
+                                    AND d.vantage = r.vantage)
                  ORDER BY eligible DESC, score DESC, domain ASC",
             )
             .map_err(|e| e.to_string())?;
@@ -1067,6 +1114,87 @@ mod tests {
         let mut got: Vec<_> = blocked.into_iter().collect();
         got.sort();
         assert_eq!(got, vec!["blocked.example".to_string(), "newly.example".to_string()]);
+    }
+
+    #[test]
+    fn second_pass_replaces_first() {
+        let db = Database::open_in_memory().expect("open db");
+        let scan = db.create_scan(None, None, false, 1, "{}").expect("scan");
+        let first = result_row(&scan, "x.example", "iran_vps", true, "ok", "2026-01-01T00:00:00Z");
+        let second = result_row(&scan, "x.example", "iran_vps", false, "timeout", "2026-01-01T00:01:00Z");
+        let local = result_row(&scan, "x.example", "local", true, "ok", "2026-01-01T00:02:00Z");
+        for r in [&first, &second, &local] {
+            db.insert_scan_result(r, "{}").expect("insert");
+        }
+        let check = || {
+            let rows = db.get_scan_results(&scan).expect("results");
+            assert_eq!(rows.len(), 2);
+            assert!(rows.iter().any(|r| r.id == second.id) && rows.iter().any(|r| r.id == local.id));
+            let hist = db.get_domain_history("x.example").expect("history");
+            assert_eq!(hist.len(), 1);
+            assert!(!hist[0].eligible);
+            assert_eq!(db.list_scans().expect("scans")[0].passed_targets, 0);
+        };
+        check();
+        // Rows written by an older version: both passes are in the table.
+        db.conn
+            .execute_batch(
+                "CREATE TEMP TABLE t AS SELECT * FROM scan_results WHERE vantage = 'iran_vps';
+                 UPDATE t SET id = 'old', eligible = 1;
+                 INSERT INTO scan_results SELECT * FROM t;
+                 UPDATE t SET id = 'new', eligible = 0;
+                 INSERT INTO scan_results SELECT * FROM t;",
+            )
+            .expect("old rows");
+        let rows = db.get_scan_results(&scan).expect("results");
+        assert_eq!(rows.iter().filter(|r| r.vantage == "iran_vps").count(), 1);
+        assert!(rows.iter().any(|r| r.id == "new"));
+        assert_eq!(db.get_domain_history("x.example").expect("history").len(), 1);
+    }
+
+    #[test]
+    fn local_only_scan_has_history_and_pass_count() {
+        let db = Database::open_in_memory().expect("open db");
+        let scan = db.create_scan(None, None, true, 1, "{}").expect("scan");
+        db.insert_scan_result(&result_row(&scan, "x.example", "local", true, "ok", "2026-01-01T00:00:00Z"), "{}")
+            .expect("insert");
+        assert_eq!(db.get_domain_history("x.example").expect("history").len(), 1);
+        assert_eq!(db.list_scans().expect("scans")[0].passed_targets, 1);
+    }
+
+    #[test]
+    fn history_keeps_the_latest_scans() {
+        let db = Database::open_in_memory().expect("open db");
+        for i in 0..35 {
+            let scan = db.create_scan(None, None, false, 1, "{}").expect("scan");
+            db.conn
+                .execute(
+                    "UPDATE scans SET started_at = ?2 WHERE id = ?1",
+                    params![scan, format!("2026-01-01T00:{:02}:00Z", i)],
+                )
+                .expect("date");
+            db.insert_scan_result(&result_row(&scan, "x.example", "iran_vps", true, "ok", "2026-01-01T00:00:00Z"), "{}")
+                .expect("insert");
+        }
+        let hist = db.get_domain_history("x.example").expect("history");
+        assert_eq!(hist.len(), 30);
+        assert_eq!(hist[0].started_at, "2026-01-01T00:05:00Z");
+        assert_eq!(hist[29].started_at, "2026-01-01T00:34:00Z");
+    }
+
+    #[test]
+    fn interrupted_scan_is_closed_on_start() {
+        let path = std::env::temp_dir().join(format!("jafar-test-{}.db", Uuid::new_v4()));
+        let scan = {
+            let db = Database::open(&path).expect("open");
+            db.create_scan(None, None, true, 1, "{}").expect("scan")
+        };
+        let run = Database::open(&path).expect("reopen").list_scans().expect("scans").remove(0);
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{}", path.display(), ext));
+        }
+        assert_eq!((run.id, run.status.as_str()), (scan, "failed"));
+        assert!(run.finished_at.is_some());
     }
 
     #[test]

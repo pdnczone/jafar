@@ -1,5 +1,5 @@
 import type { SniHunterClient } from "./client/interface";
-import { httpClient } from "./client/httpClient";
+import { httpClient, req } from "./client/httpClient";
 import { previewClient } from "./client/previewClient";
 import { tauriClient } from "./client/tauriClient";
 
@@ -44,11 +44,6 @@ export const listenScanEvents = client.listenScanEvents.bind(client);
 export const listenDiscoverEvents = client.listenDiscoverEvents.bind(client);
 
 import type {
-  HashemConnection,
-  HashemFleet,
-  HashemFleetNode,
-  HashemFleetTunnel,
-  HashemPairResponse,
   ServerInput,
   SniDbUpdateResult,
   SshKeyInspection,
@@ -69,13 +64,10 @@ export async function verifyAndSaveServer(
     });
   }
   if (import.meta.env.VITE_RUNTIME_MODE === "web") {
-    const res = await fetch("api/v1/servers/verify", {
+    return req<VerifyAndSaveResponse>("/servers/verify", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ input, trustNewHost, trustChangedKey }),
     });
-    if (!res.ok) throw new Error(await res.text());
-    return res.json();
   }
   return {
     test: {
@@ -126,187 +118,6 @@ export async function listLocalSshKeys(): Promise<string[]> {
     return invoke<string[]>("list_local_ssh_keys");
   }
   return [];
-}
-
-export async function hashemGetConnection(): Promise<HashemConnection | null> {
-  if (isTauriRuntime()) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    return invoke<HashemConnection | null>("hashem_get_connection");
-  }
-  return null;
-}
-
-export async function hashemPair(
-  panelUrl: string,
-  code: string,
-  deviceName: string,
-  _totpCode: string | null,
-  trustCertFp: string | null,
-  trustMode: "pin" | "webpki" = "pin"
-): Promise<HashemPairResponse> {
-  if (isTauriRuntime()) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    try {
-      return await invoke<HashemPairResponse>("hashem_pair", {
-        panelUrl,
-        code,
-        deviceName,
-        trustCertFp,
-        trustMode,
-      });
-    } catch (err) {
-      return { status: "error", errorCode: "network_error", message: String(err) };
-    }
-  }
-  return {
-    status: "error",
-    errorCode: "no_backend",
-    message: "Hashem pairing requires the Jafar desktop app.",
-  };
-}
-
-export async function hashemTrustNewCert(newFingerprint: string): Promise<HashemConnection> {
-  if (isTauriRuntime()) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    return invoke<HashemConnection>("hashem_trust_new_cert", { newFingerprint });
-  }
-  throw new Error("Hashem certificate re-pin requires the Jafar desktop app.");
-}
-
-export async function hashemSignedRequest<T = unknown>(
-  method: string,
-  apiPath: string,
-  bodyJson?: unknown
-): Promise<T> {
-  if (isTauriRuntime()) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    return invoke<T>("hashem_signed_request", {
-      method,
-      apiPath,
-      bodyJson: bodyJson ?? null,
-    });
-  }
-  // When running as the Hashem addon inside jafar-server, proxy through /api/hashem/proxy
-  const resp = await fetch(`/api/hashem/proxy${apiPath.startsWith("/") ? apiPath : `/${apiPath}`}`, {
-    method: method.toUpperCase(),
-    headers: bodyJson !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: bodyJson !== undefined ? JSON.stringify(bodyJson) : undefined,
-    credentials: "same-origin",
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) {
-    const code = data?.code ? `${data.code}: ` : "";
-    throw new Error(`${code}${data?.message || data?.error || `HTTP ${resp.status}`}`);
-  }
-  return data as T;
-}
-
-export function normalizeHashemFleet(raw: unknown): HashemFleet {
-  if (!raw || typeof raw !== "object") {
-    return { nodes: [], tunnels: [] };
-  }
-  const obj = raw as Record<string, unknown>;
-  const rawNodes = Array.isArray(obj.nodes)
-    ? obj.nodes
-    : Array.isArray(obj.servers)
-      ? obj.servers
-      : [];
-
-  const nodes: HashemFleetNode[] = rawNodes
-    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
-    .map((n) => ({
-      id: String(n.id ?? ""),
-      name: String(n.name ?? n.ipv4 ?? n.id ?? "server"),
-      side: typeof n.side === "string" ? n.side : "",
-      ipv4: typeof n.ipv4 === "string" && n.ipv4 ? n.ipv4 : undefined,
-      online: Boolean(n.online),
-      kind: typeof n.kind === "string" ? n.kind : undefined,
-      hashemVersion:
-        typeof n.hashemVersion === "string"
-          ? n.hashemVersion
-          : typeof n.hashem_version === "string"
-            ? n.hashem_version
-            : undefined,
-    }));
-
-  const rawTunnels = Array.isArray(obj.tunnels) ? obj.tunnels : [];
-  const tunnels: HashemFleetTunnel[] = rawTunnels
-    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
-    .map((t) => {
-      const xray =
-        t.xray && typeof t.xray === "object" ? (t.xray as Record<string, unknown>) : undefined;
-      return {
-        id: String(t.id ?? ""),
-        name: String(t.name ?? t.id ?? "tunnel"),
-        engine: String(t.engine ?? ""),
-        iranNodeId:
-          t.iranNodeId != null
-            ? String(t.iranNodeId)
-            : t.iran_server_id != null
-              ? String(t.iran_server_id)
-              : "",
-        foreignNodeId:
-          t.foreignNodeId != null
-            ? String(t.foreignNodeId)
-            : t.foreign_server_id != null
-              ? String(t.foreign_server_id)
-              : "",
-        mode:
-          typeof t.mode === "string"
-            ? t.mode
-            : typeof xray?.mode === "string"
-              ? xray.mode
-              : undefined,
-        sni:
-          typeof t.sni === "string"
-            ? t.sni
-            : typeof xray?.sni === "string"
-              ? xray.sni
-              : undefined,
-        up:
-          typeof t.up === "boolean"
-            ? t.up
-            : typeof xray?.up === "boolean"
-              ? xray.up
-              : typeof t.healthy === "boolean"
-                ? t.healthy
-                : undefined,
-        healthy:
-          typeof t.healthy === "boolean"
-            ? t.healthy
-            : typeof xray?.up === "boolean"
-              ? xray.up
-              : undefined,
-      };
-    });
-
-  return {
-    panelVersion:
-      typeof obj.panelVersion === "string"
-        ? obj.panelVersion
-        : typeof obj.panel_version === "string"
-          ? obj.panel_version
-          : undefined,
-    hashem_version: typeof obj.hashem_version === "string" ? obj.hashem_version : undefined,
-    nodes,
-    tunnels,
-  };
-}
-
-export async function hashemFetchFleet(): Promise<HashemFleet> {
-  if (isTauriRuntime()) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    const raw = await invoke<unknown>("hashem_fetch_fleet");
-    return normalizeHashemFleet(raw);
-  }
-  throw new Error("Hashem fleet requires the Jafar desktop app.");
-}
-
-export async function hashemDisconnect(): Promise<void> {
-  if (isTauriRuntime()) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    return invoke<void>("hashem_disconnect");
-  }
 }
 
 export async function updateSniDatabase(): Promise<SniDbUpdateResult> {

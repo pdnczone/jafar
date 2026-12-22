@@ -117,6 +117,9 @@ var Routes = []string{
 // Authentication is applied by the caller.
 func (a *App) Handler() http.Handler {
 	mux := http.NewServeMux()
+	if a.hashem != nil {
+		a.hashem.routes(mux)
+	}
 
 	mux.HandleFunc("GET /servers", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, a.Store.ListServers())
@@ -428,7 +431,7 @@ type SniDBSource struct{ Name, DBURL, HashURL string }
 
 var defaultSniDBSources = []SniDBSource{
 	{"github", "https://github.com/pdnczone/jafar/releases/latest/download/sni-db.json", "https://github.com/pdnczone/jafar/releases/latest/download/sni-db.sha256"},
-	{"pdnczone-mirror", "https://pdnczone.com/dl/jafar/sni-db.json", "https://pdnczone.com/dl/jafar/sni-db.sha256"},
+	{"pdnczone-mirror", "https://pdnczone.com/dl/github.com/pdnczone/jafar/releases/latest/download/sni-db.json", "https://pdnczone.com/dl/github.com/pdnczone/jafar/releases/latest/download/sni-db.sha256"},
 }
 
 type SniDBUpdateResult struct {
