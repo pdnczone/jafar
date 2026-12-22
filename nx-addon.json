@@ -53,7 +53,7 @@
   "name": "Jafar",
   "publisher": "pdnczone",
   "requires": {
-    "panel": ">=0.3.0"
+    "panel": "\u003e=0.3.0"
   },
   "scopes": [
     {
@@ -78,6 +78,7 @@
     }
   ],
   "setup": "/nx/setup",
+  "signature": "I6mGfuJK5BjjHF1Ixaxg8qzlBeSwFpVvkqOx59NAa+Gaa4yMGQIZrZ8C3OtoJBkBELoV1V09ATDCJRN0gs1QBQ==",
   "slug": "jafar",
   "ui": "/",
   "version": "1.2.0",
